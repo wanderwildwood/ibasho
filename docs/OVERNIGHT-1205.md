@@ -310,6 +310,32 @@
   - A person whose key has changed is not offered "Ask where ... is now" at all (and is skipped
     by ask-everyone); it comes back after Trust. Alternative: a line "Trust their key to ask".
 
+- Hunt round 4 (12-05, about 07:20):
+  - Turning the connection off under Finding this phone now also pauses family sharing on the
+    server, as the sharing switch does: the people this phone shares with read "paused" and an
+    ask gets "this person has paused sharing" instead of waiting for nothing; the copies on the
+    server go, as with any pause. On again lifts the pause and sends the last place at once.
+    Alternative: leave the server as it is and only say it on this phone.
+  - With the connection off, "Your place" says so first on the main screen and on Sharing my
+    place, and a tap opens Finding this phone (its switch is in the title bar). Alternative: a
+    "Turn it on" button right there.
+  - Ringing when lost is an optional page in the join wizard (after the battery pages, before
+    sharing), skipped when both are already allowed. No line on the main screen while ringing
+    is not allowed. About now says "a ring once you allow it, a lock if you turn it on".
+    Alternative: a quiet "Ring when lost: not allowed yet" line under Settings.
+  - Ticks the server could not take (no network, say) are put back, and the screen says the
+    change failed. Alternative: keep the tick and send it with the next upload.
+  - A join that got no answer logs in with its own password (at once, then after 3 and 10
+    seconds). Still nothing: the password is kept (encrypted, with the server and name), and
+    joining again with the same name logs in to that account if it was made. Alternative:
+    throw it away as before and tell the person to pick another name.
+  - The family key is the "sharing key" everywhere; the Server screen's is the "account key".
+  - The Server screen's protocol v2 section shows only where the move can be made (an old v1
+    account on a 0.17 server); its wording is unchanged for that case.
+  - The move upload ("soon after this phone starts moving") stops listening while Share my place
+    is off. The regular upload under Finding this phone is left as it is. Alternative: also stop
+    the regular upload when sharing is off.
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -966,3 +992,67 @@ sharing with everyone). Its push address is the built-in Mozilla one: catch it b
 asks it. Ada-Pike (hunt 3's account) was left behind by `pm clear`. Ana shared again at 06:00
 ET (with 18), her key is her own again. Scratch on koeda: /tmp/hunt-e2e-1205/plant-joined.sh
 (reads or plants settings 139/140 in the emulator app's settings.json; prints only those two).
+
+## Hunt round 4: fixes (12-05, about 07:20)
+
+App: 8 commits on mock/family-main-1205 (d130a49e .. 15dc8af9). Server: 1 commit on
+family-ask-1205 (e5eaebd, the privacy notice); go test and the web build pass on koeda, and the
+:8643 rig runs the new binary (DB and CA kept; RIG.md updated). 341 app unit tests pass (8 new);
+with four of the fixes broken on purpose (Trust pinning the server's key, the catch-up gate, the
+connection-off line, the lost-answer decision) four tests failed, then passed once restored.
+Debug build (signed APK sha256 349b5358...c3ed) installed on emulator-5644 and checked there;
+shots `fix4-*.png` in the handoff folder.
+
+- Connection off (account Nina-Birch, push caught): the title-bar switch under Finding this
+  phone, off. The log says "Connection off: sharing paused on the server"; `rig.sh ana family`
+  reads Nina-Birch askState=paused; `ana ask` gets 403 "this person has paused sharing". The main
+  screen's first row says the connection is off and nothing is sent (fix4-conn-off-main); a pull
+  keeps sharing on (the server's pause is not taken for a switch-off). Sharing my place says
+  "On, but the connection is turned off ..." (fix4-conn-off-sharing); a tap opens Finding this
+  phone. Switch on: "Connection on: sharing goes on", the last place went to 20 of 20 at once,
+  askState=can, the main screen's last page reads "shared with everyone here"
+  (fix4-conn-on-main-last), and an ask from Ana was answered and acked within seconds.
+- Ages: left alone after a pull at 06:59:36, the three entries read "2 min ago" at 07:02:06
+  (posted 06:59:25), nobody touching the screen (fix4-ages-ticking).
+- Join with "While using the app" (pm clear, rig invite, name Nina-Cove): "Not now" on all the
+  time, the new ring page (fix4-join-ring), both permissions through Android's pages ("One of
+  the two allowed", then "Allowed": fix4-join-ring-half, fix4-join-ring-all), Done. No catch-up
+  ran ("SteadySharing" absent from the log). Background location granted with `pm grant`, the
+  app brought back: "uploading now" at 07:09:13, shared with 21 of 21 at 07:09:17, askState=can
+  (before: not askable for up to 10 minutes).
+- Privacy notice, through Settings > Server > Log in (embedded page): heading "Whereabouts",
+  "What does family sharing store?" with the plaintext and encrypted lists (fix4-privacy-dialog,
+  fix4-privacy-family, fix4-privacy-family2). Cancelled there.
+- Server screen (Nina-Cove): no protocol v2 section; page 1 ends after Log out (fix4-server-p1);
+  "Delete account" is the last row, outlined (fix4-server-last). The first build here had a long
+  "Account key (...)" label that squeezed the key to nothing and ran the row past a page
+  (fix4-server-p1b, fix4-server-p2-broken); fixed with the label "Account key:" (15dc8af9).
+- Place editor: new place, page 2 opens on "Size" with its five sizes (fix4-place-new-p2); a saved
+  place in edit mode, page 1 ends after "Type the coordinates" and page 2 opens on "Size"
+  (fix4-place-edit-p1, -p2).
+- Trust: Ana's key swapped for Brook's on the rig, Ana's screen opened (new sharing key 06343...),
+  Ana's real key put back on the server while the screen stayed open, Trust pressed: the phone
+  pinned 06343... (the key shown) and now flags the server's 64111... as changed
+  (fix4-trust-swapped). Trusted again with her real key on screen; her key is back and checked.
+
+Not verified on screen:
+- Leaving a screen during "Saving..." (the rig answers too fast to leave in time) and a tick the
+  server refuses: code only, as finishOnceStarted was tested in round 3.
+- The move upload stopping with sharing: the emulator has no significant-motion sensor.
+- A join whose answer is lost: not reproduced (it needs the server to commit and the answer to be
+  dropped); the decision is unit-tested, the login path is the app's ordinary login.
+- A ring sent from the web page to Nina-Cove (the account's password lives only on the phone);
+  the two permissions it needs are granted.
+
+Found, not fixed:
+- The Server screen's page 4 ends on the "Location source" heading, its text and boxes on page
+  5 (the XML paging keeps whole rows, but a heading and its row are separate views there; older
+  than tonight). Same kind of fix as the place editor's Size, in XML.
+- With "While using the app" only, the regular upload's own first run (started when joining)
+  still tries a locate that fails; it is the regular job, not a catch-up, and holds nothing up.
+
+Rig and emulator after this round: the emulator app is account **Nina-Cove** (Mozilla push
+address: catch it before anyone asks it), sharing with everyone, one place "School". Nina-Birch
+is logged out with its push address restored. The :8643 server runs e5eaebd (sha256
+ab54db35...8a3c); the 05:01 binary is kept as `.prev-0501`, the DB copy from before in
+`db-backup-20261205-privacy/`. Scratch on koeda: /tmp/hunt-e2e-1205/keyswap.py.
