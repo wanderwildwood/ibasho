@@ -138,4 +138,13 @@ class NotesLogicTest {
         // A clock set back an hour does not hold the move upload off for an hour.
         assertEquals(Motion.UploadNow(t0 + gap), SteadyLogic.onMotion(t0, t0 + 60 * min, 0))
     }
+
+    @Test fun noMoveUploadWithoutANetwork() {
+        val gap = SteadyLogic.MOTION_GAP_MILLIS
+        // Moving out of coverage: no locate (it could not be sent); listen again after a gap.
+        assertEquals(Motion.Wait(t0 + gap), SteadyLogic.onMotion(t0, -1, 0, online = false))
+        assertEquals(Motion.Wait(t0 + gap), SteadyLogic.onMotion(t0, t0 - 6 * min, t0 - 16 * min, online = false))
+        // Back in coverage: the move upload goes as before.
+        assertEquals(Motion.UploadNow(t0 + gap), SteadyLogic.onMotion(t0, t0 - 6 * min, t0 - 16 * min, online = true))
+    }
 }

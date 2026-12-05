@@ -16,6 +16,7 @@ import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.SteadyLogic.Motion
 import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.services.ServerLocationUploadService
+import com.wanderwildwood.ibasho.utils.NetworkUtils
 import com.wanderwildwood.ibasho.utils.log
 import java.util.concurrent.TimeUnit
 
@@ -118,6 +119,7 @@ object SteadySharing {
             now,
             (settings.get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong(),
             (settings.get(Settings.SET_STEADY_MOTION_LAST) as Number).toLong(),
+            online = NetworkUtils.isNetworkAvailable(context),
         )
         val rearmAt = when (decision) {
             is Motion.UploadNow -> {
@@ -127,7 +129,7 @@ object SteadySharing {
                 decision.rearmAt
             }
             is Motion.Wait -> {
-                context.log().d(TAG, "Moved, but too soon after the last upload")
+                context.log().d(TAG, "Moved, but too soon after the last upload, or no network")
                 decision.rearmAt
             }
         }

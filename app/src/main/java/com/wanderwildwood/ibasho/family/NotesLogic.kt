@@ -142,7 +142,10 @@ object SteadyLogic {
      * phone (any upload), [lastMotionUpload] when a move last caused one; either may be 0 or -1
      * for never. The listener is one-shot, so the answer always says when to listen again.
      */
-    fun onMotion(nowMillis: Long, lastUpload: Long, lastMotionUpload: Long): Motion {
+    fun onMotion(nowMillis: Long, lastUpload: Long, lastMotionUpload: Long, online: Boolean = true): Motion {
+        // No network: a locate now would run the GPS and then fail to send. Nothing counts as
+        // sent, and the listener waits one gap before trying again.
+        if (!online) return Motion.Wait(nowMillis + MOTION_GAP_MILLIS)
         val earliest = maxOf(
             if (lastUpload > 0) lastUpload + AFTER_UPLOAD_MILLIS else 0L,
             if (lastMotionUpload > 0) lastMotionUpload + MOTION_GAP_MILLIS else 0L,
