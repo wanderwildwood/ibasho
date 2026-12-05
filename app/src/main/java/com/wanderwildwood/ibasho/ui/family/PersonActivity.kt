@@ -266,9 +266,11 @@ private fun PersonScreen(name: String, resumes: Int) {
         }
 
         // "Where are you now?" for this one person: a button when the server can wake their
-        // phone, otherwise a plain line saying why not (an iPhone updates on its own).
+        // phone, otherwise a plain line saying why not (an iPhone updates on its own). Nothing
+        // while their key has changed: Trust above comes first, and asking returns after it.
         when {
-            AskLogic.askable(row.person) -> {
+            keyChanged -> Unit
+            AskLogic.askable(row.person, keyChanged) -> {
                 item {
                     OutlinedButtonMMD(
                         modifier = Modifier.fillMaxWidth(),

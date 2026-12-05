@@ -84,6 +84,13 @@ object AskLogic {
     fun askable(person: FamilyPerson): Boolean = person.canAsk && person.askState == "can"
 
     /**
+     * Whether to ask this person as this phone sees them: not while their key has changed. Their
+     * fresh place could not be shown until the new key is trusted, so asking would only wake their
+     * phone, and the button sat beside the one that matters, Trust (hunt 12-05).
+     */
+    fun askable(person: FamilyPerson, keyChanged: Boolean): Boolean = !keyChanged && askable(person)
+
+    /**
      * What pressing "Where are you now?" says for someone who cannot be asked, without asking;
      * null if askable or unknown. A press notes it, so it replaces what an earlier ask said.
      */

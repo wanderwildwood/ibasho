@@ -27,6 +27,13 @@ class AskLogicTest {
         assertFalse(AskLogic.askable(FamilyPerson("tomas", "K", false)))
     }
 
+    @Test fun notAskedWhileTheirKeyHasChanged() {
+        val ana = FamilyPerson("ana", "K", false, canAsk = true, askState = "can")
+        assertTrue(AskLogic.askable(ana, keyChanged = false))
+        // Her fresh place could not be shown until her new key is trusted.
+        assertFalse(AskLogic.askable(ana, keyChanged = true))
+    }
+
     @Test fun standingLinesForThoseWhoCannotBeAsked() {
         assertEquals(Outcome.ON_ITS_OWN, AskLogic.standing(FamilyPerson("nina", "K", false, false, "no_push")))
         assertEquals(Outcome.ASKING_OFF, AskLogic.standing(FamilyPerson("nina", "K", false, false, "asking_off")))

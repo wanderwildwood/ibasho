@@ -284,8 +284,10 @@ private fun People(resumes: Int) {
         scope.launch {
             val rows = HomeLogic.order(l.rows, l.me)
             for (row in rows) {
-                if (AskLogic.askable(row.person)) repo.ask(row.person.name)
-                else AskLogic.standing(row.person)?.let { repo.noteStanding(row.person.name, it) }
+                val keyChanged = row.keyChanged || row.seen == Seen.KeyChanged
+                if (AskLogic.askable(row.person, keyChanged)) repo.ask(row.person.name)
+                // A changed key: their entry already says so, and Trust is on their screen.
+                else if (!keyChanged) AskLogic.standing(row.person)?.let { repo.noteStanding(row.person.name, it) }
             }
             asking = false
             askedAt = System.currentTimeMillis()
@@ -436,7 +438,7 @@ private fun People(resumes: Int) {
         ) {
             // Asks when the server can wake someone's phone; with an older server, or nobody who
             // can be asked, it looks again at what the server holds, as before.
-            val canAsk = look?.rows.orEmpty().any { AskLogic.askable(it.person) }
+            val canAsk = look?.rows.orEmpty().any { AskLogic.askable(it.person, it.keyChanged || it.seen == Seen.KeyChanged) }
             OutlinedButtonMMD(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { look?.takeIf { canAsk }?.let { askAll(it) } ?: again() },
