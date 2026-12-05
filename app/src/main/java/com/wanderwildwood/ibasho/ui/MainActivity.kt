@@ -64,6 +64,8 @@ import com.wanderwildwood.ibasho.ui.family.stateText
 import com.wanderwildwood.ibasho.ui.family.whereText
 import com.wanderwildwood.ibasho.ui.join.InviteActivity
 import com.wanderwildwood.ibasho.ui.join.JoinActivity
+import com.wanderwildwood.ibasho.ui.join.JoinRun
+import com.wanderwildwood.ibasho.permissions.LocationPermission
 import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
 import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
 import com.wanderwildwood.ibasho.ui.settings.SettingsActivity
@@ -319,6 +321,8 @@ private fun People(resumes: Int) {
     var answered by remember { mutableIntStateOf(0) }
     val newcomers = remember(resumes, look, answered) { if (sharing) repo.newcomers else emptyList() }
     val attention = remember(resumes) { shouldShowSetupWarnings(context) }
+    val canLocate = remember(resumes) { LocationPermission().isGranted(context) }
+    val unfinished = remember(resumes) { JoinRun.unfinished(context) }
     val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
     Column(Modifier.fillMaxSize()) {
@@ -331,6 +335,11 @@ private fun People(resumes: Int) {
             // No keys on these items: a keyed list keeps whichever item was on screen in view, so the
             // first look would open on its last line. Unkeyed, it stays at the top.
             val l = look
+            // A join left before its last page: the permissions and sharing are still to do.
+            if (unfinished) item {
+                Line(stringResource(R.string.home_finish_join)) { context.open(JoinActivity::class.java) }
+                DottedRule(start = 20.dp)
+            }
             if (failed) item { Line(stringResource(R.string.home_load_failed)) }
             if (l == null) {
                 if (looking) item { Line(stringResource(R.string.home_looking)) }

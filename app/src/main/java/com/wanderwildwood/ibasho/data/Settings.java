@@ -102,6 +102,10 @@ public class Settings extends HashMap<Integer, Object> {
     public static final int SET_FAMILY_ASK_ALLOWED = 141;
     public static final int SET_FAMILY_ASKS_PENDING = 142;
     public static final int SET_FAMILY_ASK_LOCATE_MILLIS = 143;
+    // Joining from an invite (ui/join/JoinActivity.kt): the account is made but the wizard's
+    // permission pages and "share with everyone here" are not done yet. The main screen then
+    // offers "Finish setting up", and the wizard picks up where it stopped.
+    public static final int SET_JOIN_UNFINISHED = 144;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -157,6 +161,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_NOTES_ON:
                 case SET_STEADY_MOTION:
                 case SET_FAMILY_SHARE_ALL:
+                case SET_JOIN_UNFINISHED:
                     return false;
                 case SET_NOTES_BATTERY:
                     return true;

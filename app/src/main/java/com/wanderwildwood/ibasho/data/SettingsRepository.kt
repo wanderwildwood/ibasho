@@ -368,6 +368,7 @@ class SettingsRepository private constructor(private val context: Context) {
         set(Settings.SET_FAMILY_ASK_ALLOWED, true)
         set(Settings.SET_FAMILY_ASKS_PENDING, "")
         set(Settings.SET_FAMILY_ASK_LOCATE_MILLIS, 0L)
+        set(Settings.SET_JOIN_UNFINISHED, false)
         // Where people were is about this account's family; the named places stay on the phone.
         set(Settings.SET_PLACE_PRESENCE, "")
         set(Settings.SET_NOTES_MUTED, "")

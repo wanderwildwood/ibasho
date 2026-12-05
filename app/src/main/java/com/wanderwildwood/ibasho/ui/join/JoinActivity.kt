@@ -15,17 +15,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -46,21 +51,14 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.EncryptedSettingsRepository
-import com.wanderwildwood.ibasho.data.RegistrationTokenRepository
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.InviteLink
 import com.wanderwildwood.ibasho.family.SteadySharing
-import com.wanderwildwood.ibasho.net.FMD_SERVER_PROTO_V2
-import com.wanderwildwood.ibasho.net.FmdServerApiV2RepoSpec
-import com.wanderwildwood.ibasho.net.FmdServerApiV2Repository
-import com.wanderwildwood.ibasho.net.ServerError
 import com.wanderwildwood.ibasho.permissions.BatteryOptimizationsPermission
 import com.wanderwildwood.ibasho.permissions.LocationPermission
 import com.wanderwildwood.ibasho.permissions.UnusedAppRestrictionsPermission
-import com.wanderwildwood.ibasho.push.PushChoice
-import com.wanderwildwood.ibasho.services.ServerConnectivityCheckService
 import com.wanderwildwood.ibasho.ui.FmdActivity
 import com.wanderwildwood.ibasho.ui.MainActivity
 import com.wanderwildwood.ibasho.ui.PagedColumn
@@ -73,11 +71,7 @@ import com.wanderwildwood.ibasho.warnings.isBackgroundRestricted
 import com.wanderwildwood.ibasho.warnings.isMuditaKompakt
 import com.wanderwildwood.ibasho.warnings.openAppSettings
 import com.wanderwildwood.ibasho.warnings.openKompaktHelp
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 
 /**
  * Joining a family from an invite, the way Life360's "join a circle" works (decided 2026-12-05:
@@ -115,7 +109,12 @@ class JoinActivity : FmdActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        inviteFrom(intent)?.let { linked = it }
+        inviteFrom(intent)?.let {
+            // Kept as the activity's intent too, so a recreated screen reads this newer link
+            // rather than the one it was first opened with.
+            setIntent(intent)
+            linked = it
+        }
     }
 
     override fun onResume() {
@@ -156,24 +155,38 @@ private fun needed(context: Context, step: Step): Boolean = when (step) {
 private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
     val activity = LocalContext.current as JoinActivity
     val settings = SettingsRepository.getInstance(activity)
+    val joining by JoinRun.state.collectAsState()
+    val busy = joining == JoinRun.State.Busy
 
     var server by rememberSaveable { mutableStateOf(linked?.server.orEmpty()) }
     var token by rememberSaveable { mutableStateOf(linked?.token.orEmpty()) }
     var from by rememberSaveable { mutableStateOf(linked?.from.orEmpty()) }
+    // What was pasted, kept here so Back from the name page finds it still in the field.
+    var pasted by rememberSaveable { mutableStateOf("") }
     // Where the wizard began, decided once: after a paste the server is filled in, and Back on
     // the name page should still go back to the paste page.
     val start by rememberSaveable { mutableStateOf(if (server.isEmpty()) Step.PASTE else Step.NAME) }
-    var step by rememberSaveable { mutableStateOf(start) }
+    // An account made by a join that was left before its last page picks up after the account:
+    // the password page, then the permissions and sharing.
+    var step by rememberSaveable {
+        mutableStateOf(if (JoinRun.unfinished(activity) && !busy) Step.PASSWORD else start)
+    }
+    LaunchedEffect(Unit) {
+        if (JoinRun.unfinished(activity) && !busy) {
+            JoinRun.seen()
+            if (JoinRun.needsAfterJoining(activity)) JoinRun.afterJoining(activity)
+        }
+    }
     // A second link before the account is made replaces the first.
     LaunchedEffect(linked) {
-        if (linked != null && step <= Step.NAME && !settings.serverAccountExists()) {
+        if (linked != null && step <= Step.NAME && !settings.serverAccountExists() && !busy) {
             server = linked.server; token = linked.token; from = linked.from
             step = Step.NAME
         }
     }
 
     // Already in a family: an invite does not quietly move this phone to another one.
-    if (step <= Step.NAME && settings.serverAccountExists()) {
+    if (step <= Step.NAME && !busy && joining != JoinRun.State.Joined && settings.serverAccountExists()) {
         AlreadyJoined(settings)
         return
     }
@@ -183,15 +196,18 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
         step = AFTER.drop(i + 1).firstOrNull { needed(activity, it) } ?: Step.SHARE
     }
 
-    // Back walks back through the permission pages, but never to before the account was made:
-    // from the password page it lands on the family, which is already there.
+    // Back walks back through the permission pages, but never to before the account was made.
+    // On the password page it stays put: leaving there skipped the permissions and sharing
+    // (hunt 12-05), and the page's one way on is Next. While joining it waits for the answer.
     BackHandler {
         when (step) {
             Step.PASTE -> activity.finish()
-            Step.NAME -> if (start == Step.PASTE) {
-                server = ""; token = ""; from = ""; step = Step.PASTE
-            } else activity.finish()
-            Step.PASSWORD -> activity.land()
+            Step.NAME -> when {
+                busy -> Unit
+                start == Step.PASTE -> step = Step.PASTE
+                else -> activity.finish()
+            }
+            Step.PASSWORD -> Unit
             else -> {
                 val i = AFTER.indexOf(step)
                 step = AFTER.take(i).lastOrNull { needed(activity, it) } ?: Step.PASSWORD
@@ -200,17 +216,20 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
     }
 
     when (step) {
-        Step.PASTE -> PasteStep { invite ->
+        Step.PASTE -> PasteStep(pasted, { pasted = it }) { invite ->
             server = invite.server; token = invite.token; from = invite.from; step = Step.NAME
         }
-        Step.NAME -> NameStep(server, token, from) { step = Step.PASSWORD }
+        Step.NAME -> NameStep(server, token, from, joining) { step = Step.PASSWORD }
         Step.PASSWORD -> PasswordStep(server) { nextAfter(Step.PASSWORD) }
         Step.LOCATION -> LocationStep(resumed) { nextAfter(Step.LOCATION) }
         Step.NOTIFICATIONS -> NotificationsStep(resumed) { nextAfter(Step.NOTIFICATIONS) }
         Step.BATTERY -> BatteryStep(resumed) { nextAfter(Step.BATTERY) }
         Step.UNUSED -> UnusedStep(resumed) { nextAfter(Step.UNUSED) }
         Step.DURASPEED -> DuraSpeedStep { nextAfter(Step.DURASPEED) }
-        Step.SHARE -> ShareStep { activity.land() }
+        Step.SHARE -> ShareStep {
+            JoinRun.finished(activity)
+            activity.land()
+        }
     }
 }
 
@@ -220,9 +239,22 @@ private fun Page(
     footer: @Composable ColumnScope.() -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
+    // The keyboard pushes the list up by pixels to keep the field in view; once it closes, the
+    // page opens at its top again rather than mid-row with the heading out of sight.
+    val state = rememberLazyListState()
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    var hadKeyboard by remember { mutableStateOf(false) }
+    LaunchedEffect(keyboard) {
+        if (keyboard) hadKeyboard = true
+        else if (hadKeyboard) {
+            hadKeyboard = false
+            state.scrollToItem(0)
+        }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         PagedColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
+            state = state,
             contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
@@ -268,9 +300,8 @@ private fun AlreadyJoined(settings: SettingsRepository) {
 
 /** No link: the whole invite message pasted in, or the link alone. */
 @Composable
-private fun PasteStep(onInvite: (InviteLink.Invite) -> Unit) {
+private fun PasteStep(text: String, onText: (String) -> Unit, onInvite: (InviteLink.Invite) -> Unit) {
     val context = LocalContext.current
-    var text by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(false) }
     fun use(s: String) {
         val invite = InviteLink.parse(s)
@@ -281,7 +312,7 @@ private fun PasteStep(onInvite: (InviteLink.Invite) -> Unit) {
         Other(R.string.join_paste_button) {
             val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                 .primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-            if (clip.isNullOrBlank()) wrong = true else { text = clip; use(clip) }
+            if (clip.isNullOrBlank()) wrong = true else { onText(clip); use(clip) }
         }
         Main(R.string.setup_next, enabled = text.isNotBlank()) { use(text) }
     }) {
@@ -291,7 +322,7 @@ private fun PasteStep(onInvite: (InviteLink.Invite) -> Unit) {
             TextFieldMMD(
                 modifier = Modifier.fillMaxWidth(),
                 value = text,
-                onValueChange = { text = it; wrong = false },
+                onValueChange = { onText(it); wrong = false },
                 label = { TextMMD(stringResource(R.string.join_paste_field)) },
             )
         }
@@ -300,14 +331,28 @@ private fun PasteStep(onInvite: (InviteLink.Invite) -> Unit) {
 
 /** The one thing typed: the name the others will see. Joining happens here. */
 @Composable
-private fun NameStep(server: String, token: String, from: String, onJoined: () -> Unit) {
+private fun NameStep(server: String, token: String, from: String, joining: JoinRun.State, onJoined: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
-    // Not saveable: a recreated screen has lost the call that was running, so it starts idle.
-    var busy by remember { mutableStateOf(false) }
+    // The join runs outside this screen (JoinRun), so a screen turned or reopened while it runs
+    // shows it still running and takes its answer.
+    val busy = joining == JoinRun.State.Busy
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     val host = InviteLink.hostOf(server)
+
+    LaunchedEffect(joining) {
+        when (joining) {
+            JoinRun.State.Joined -> {
+                JoinRun.seen()
+                onJoined()
+            }
+            is JoinRun.State.Failed -> {
+                problem = joining.why
+                JoinRun.seen()
+            }
+            else -> Unit
+        }
+    }
 
     fun join() {
         val clean = InviteLink.cleanName(name)
@@ -315,13 +360,8 @@ private fun NameStep(server: String, token: String, from: String, onJoined: () -
             problem = context.getString(R.string.join_name_wrong, InviteLink.NAME_MAX)
             return
         }
-        busy = true
         problem = null
-        scope.launch {
-            problem = register(context, server, token, clean)
-            busy = false
-            if (problem == null) onJoined()
-        }
+        JoinRun.start(context, server, token, clean)
     }
 
     Page(footer = {
@@ -359,62 +399,6 @@ private fun NameStep(server: String, token: String, from: String, onJoined: () -
             }
         }
     }
-}
-
-/**
- * Makes the account with a password the phone makes itself, and keeps that password. Returns
- * null when it worked, or the words saying why not.
- */
-private suspend fun register(context: Context, server: String, token: String, name: String): String? {
-    val settings = SettingsRepository.getInstance(context)
-    val password = InviteLink.makePassword()
-    // The API reads the address from settings, as the server screen sets it. Put back if
-    // joining fails, so a later setup without an invite starts from what was there.
-    val before = settings.get(Settings.SET_FMDSERVER_URL) as String
-    settings.set(Settings.SET_FMDSERVER_URL, server)
-    val error: ServerError? = withContext(Dispatchers.IO) {
-        suspendCancellableCoroutine { cont ->
-            FmdServerApiV2Repository.getInstance(FmdServerApiV2RepoSpec(context)).register(
-                name, password, token,
-                { cont.resume(null) },
-                { cont.resume(it) },
-            )
-        }
-    }
-    if (error != null) {
-        context.log().w("Join", "Joining failed: ${error.statusCode} ${error.message}")
-        settings.set(Settings.SET_FMDSERVER_URL, before)
-        return when {
-            error.statusCode == 401 -> context.getString(R.string.join_error_token)
-            // The server answers a name it already has (or cannot take) with 400; the app's own
-            // request is otherwise always well formed.
-            error.statusCode == 400 ->
-                context.getString(R.string.join_error_name, name)
-            error.statusCode == null -> context.getString(R.string.join_error_reach, InviteLink.hostOf(server))
-            else -> context.getString(R.string.join_error_other, error.statusCode)
-        }
-    }
-    if (!settings.serverAccountExists()) {
-        settings.set(Settings.SET_FMDSERVER_URL, before)
-        return context.getString(R.string.server_login_no_user_id)
-    }
-    // The token made an account, so it is good: kept for this phone's own invites.
-    RegistrationTokenRepository.getInstance(context).set(server, token)
-
-    EncryptedSettingsRepository.getInstance(context).setAccountPassword(password)
-    // What a registration through the server screen sets up, without its nudges.
-    settings.set(Settings.SET_FMD_CRYPT_PROTO, FMD_SERVER_PROTO_V2)
-    settings.set(Settings.SET_FMD_SERVER_LAST_CONNECTIVITY_UNIX_TIME, System.currentTimeMillis())
-    settings.set(Settings.SET_SETUP_MODE, Settings.VAL_SETUP_SERVER)
-    settings.set(Settings.SET_SETUP_GUIDE_DONE, true)
-    // A phone in a family already talks to its server every half hour, so the daily-ish check
-    // that the server is still there costs no privacy; on by default here, unlike a plain setup.
-    if ((settings.get(Settings.SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS) as Number).toLong() <= 0L) {
-        settings.set(Settings.SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS, CONNECTIVITY_CHECK_HOURS)
-    }
-    ServerConnectivityCheckService.scheduleJob(context)
-    if (PushChoice.get(context) == PushChoice.BUILT_IN) PushChoice.useBuiltIn(context)
-    return null
 }
 
 /** The password, shown once, with where it matters. */
@@ -616,9 +600,6 @@ private fun ShareStep(onDone: () -> Unit) {
         }
     }
 }
-
-/** How often a joined phone checks that its server is still there. */
-private const val CONNECTIVITY_CHECK_HOURS = 12L
 
 /** How often a phone that joins from an invite sends its place: Life360-like, kind to the battery. */
 private const val SHARE_EVERY_MINUTES = 30L

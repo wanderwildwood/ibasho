@@ -653,7 +653,9 @@
     <string name="home_unreadable">What they shared could not be opened</string>
     <string name="home_looking">Looking…</string>
     <string name="home_load_failed">Could not reach the server. Pull down to try again.</string>
-    <string name="home_empty">No one else has joined this family server yet. Others join with its address and its registration token.</string>
+    <string name="home_empty">No one else has joined yet. Send them an invite with Invite someone, below.</string>
+    <string name="home_finish_join">Joining is not finished: location and sharing are still to set up. Tap to go on.</string>
+    <string name="home_my_place_no_location">Your place: sharing is on, but this phone may not use its location, so nothing is sent. Tap to allow it.</string>
     <string name="home_my_place_off">Your place: not shared. Tap to choose who sees it.</string>
     <string name="home_my_place_no_one">Your place: sharing is on, but no one is chosen yet.</string>
     <string name="home_my_place_with">Your place: shared with %1$s</string>
