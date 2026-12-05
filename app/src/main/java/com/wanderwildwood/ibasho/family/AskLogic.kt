@@ -23,8 +23,8 @@ object AskLogic {
     /** "Sent a fresh place" stays this long after asking; after that the place's age says it. */
     const val ANSWERED_SHOWN_MILLIS = 3 * 60_000L
 
-    /** After asking, the screen looks again this long after the ask (about two minutes in all). */
-    val FOLLOW_UP_MILLIS = listOf(15_000L, 30_000L, 50_000L, 80_000L, 120_000L)
+    /** After asking, one look again after about a minute (12-05). */
+    val FOLLOW_UP_MILLIS = listOf(60_000L)
 
     /**
      * The follow-up looks still to come, as times after the ask, when the screen (re)starts at

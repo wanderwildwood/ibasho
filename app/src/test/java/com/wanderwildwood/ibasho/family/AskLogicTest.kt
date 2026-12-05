@@ -134,9 +134,9 @@ class AskLogicTest {
         val before = mapOf("tomas" to place(now - 600_000), "nina" to place(now - 60_000), "ada" to place(now - 300_000))
         assertEquals(setOf("tomas", "ada"), AskLogic.waitingFor(asked, before, now + 15_000))
         val half = before + ("tomas" to place(now + 12_000))
-        assertEquals(setOf("ada"), AskLogic.waitingFor(asked, half, now + 30_000))
-        val all = half + ("ada" to place(now + 25_000))
-        assertTrue(AskLogic.waitingFor(asked, all, now + 50_000).isEmpty())
+        assertEquals(setOf("ada"), AskLogic.waitingFor(asked, half, now + 45_000))
+        val all = half + ("ada" to place(now + 40_000))
+        assertTrue(AskLogic.waitingFor(asked, all, now + 60_000).isEmpty())
         // Nobody answers: the wait ends with the follow-up anyway.
         assertTrue(AskLogic.waitingFor(asked, before, now + AskLogic.FOLLOW_UP_MILLIS.last()).isEmpty())
     }
@@ -237,10 +237,8 @@ class AskLogicTest {
     @Test fun followUpsLeftAfterComingBack() {
         val t = 1_800_000_000_000L
         assertEquals(AskLogic.FOLLOW_UP_MILLIS, AskLogic.followUpsLeft(t, t))
-        // Back at 40 s: one look now for the missed ones, then 50, 80, 120 s.
-        assertEquals(listOf(40_000L, 50_000L, 80_000L, 120_000L), AskLogic.followUpsLeft(t, t + 40_000L))
-        // Back after the last: nothing.
-        assertEquals(emptyList<Long>(), AskLogic.followUpsLeft(t, t + 120_000L))
+        // Back after the follow-up: nothing.
+        assertEquals(emptyList<Long>(), AskLogic.followUpsLeft(t, t + 60_000L))
         assertEquals(emptyList<Long>(), AskLogic.followUpsLeft(t, t + 600_000L))
     }
 }
