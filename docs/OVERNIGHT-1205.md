@@ -335,6 +335,23 @@
   - The move upload ("soon after this phone starts moving") stops listening while Share my place
     is off. The regular upload under Finding this phone is left as it is. Alternative: also stop
     the regular upload when sharing is off.
+- Hunt round 5:
+  - Logging out (or deleting the account, or a lost login) takes the family notes out of the
+    shade: arrive, leave, battery and "asked where you are". Alternative: leave them and have a
+    tap open the main screen only.
+  - Arrive and leave notes stay switched on across a log-out and start again with the next
+    account (join or log in). Alternative: switch them off at log-out.
+  - The asked phone answers whatever asks the server hands it; it no longer checks its own copy
+    of "Let family ask" first (the server already hands out none while it is off).
+  - This phone keeps two tabs, Commands and Channels; its Settings tab (the Settings list again,
+    under a second cog) is gone. Settings' "Commands" row is now "Command settings" (command
+    word, ring sound, lock message), so it is not taken for the Commands tab. Alternative names:
+    "Command word and ring".
+  - The connection switch on This phone reads "Connection" beside it. When the setup warning
+    triangle shows too, the word is left out (the three did not fit beside the title, which was
+    cut to "This p..."); the switch keeps its spoken name. The connection-off lines now say
+    "Tap to open This phone, then turn on the Connection switch at the top." Alternative: a tap
+    on the line turns the connection on at once.
 
 ## Slice: test rig
 
@@ -1056,3 +1073,53 @@ address: catch it before anyone asks it), sharing with everyone, one place "Scho
 is logged out with its push address restored. The :8643 server runs e5eaebd (sha256
 ab54db35...8a3c); the 05:01 binary is kept as `.prev-0501`, the DB copy from before in
 `db-backup-20261205-privacy/`. Scratch on koeda: /tmp/hunt-e2e-1205/keyswap.py.
+
+## Hunt round 5: fixes (12-05, about 08:10)
+
+Seven confirmed findings, all fixed in the app; the server needed no change (its asks list
+already filters asking off, paused and not shared), so the :8643 rig binary is unchanged.
+Commits on mock/family-main-1205 (local): babb8db3, 90e97dbd, 8d89de24, 57e794d2, 2a810eb6,
+562a5c64. 343 unit tests pass (2 new). With the KeyChanged line and the
+kept-attempt rule broken on purpose, exactly those 2 tests failed, then passed once restored.
+
+- Old notes after log-out: `SettingsRepository.removeServerAccount` (every way an account goes)
+  ends with `FamilyNotes.clearAll`, which cancels the active notes on the two family channels
+  (found by channel: the IDs are slots made from names). `PersonActivity` with no account opens
+  the main screen instead of "Could not reach the server". Emulator (account Ada-Fox): Ana asked,
+  the push was woken by hand, "Ana asked where you are" (id 0x32000000, channel 52) was in the
+  shade; Log out: the log reads "FamilyNotes: Cleared 1 family notes", `dumpsys notification`
+  lists no family note, the notes work is cancelled. A PersonActivity started for Tomas then
+  landed on the main screen's "join your family's server" notice (fix5-loggedout-person). An
+  arrive/leave note was not in the shade for this check (the periodic look would not run before
+  its time); the same code clears that channel.
+- Key changed + answered ask: `AskLogic.line` treats KeyChanged like Paused for an ASKED ask
+  (test). Emulator: asked Ana, `rig.sh ana answer` ("Sent a fresh place"), Ana's key swapped for
+  Brook's, 2 min 15 s later her row reads only "Their key changed. Tap to check it."
+  (fix5-keychanged-main) and her screen has no ask line (fix5-keychanged-person). Key put back
+  and checked equal (91647765).
+- Join stopped mid-call: `JoinRun` keeps the attempt (server, name, password) before every
+  register call and lets it go once the server answered for sure (`JoinLogic.keepAttempt`,
+  test), so a retry after a kill logs in first. `JoinRun.finished` also lets it go. Logging in
+  or registering on the server screen runs `JoinRun.forgetAttempt` (clears "not finished yet",
+  the kept join password and the attempt). Not verified on screen: a force-stop 1.5 s after
+  Join (name Tomas-Vale) came just after the join had finished, so the reopened wizard resumed
+  at "You are in" (the old resume path), not the kill-mid-call path; the manual-login clearing
+  was not driven either.
+- Notes after a new account: `JoinRun.afterJoining`, the server screen's login/register and the
+  move to protocol v2 call `FamilyNotes.sync`. Emulator: in the same app process that logged
+  out at 08:07:11 (and cancelled the notes work), the join at 08:07:57 enqueued a new notes work
+  and its first look ran ("FamilyNotes: Looked: 0 place changes, 0 notes").
+- Asking turned back on from the web page: `FamilyAsks.answer` no longer returns on the phone's
+  stale copy of the switch. Code only; not reproduced (needs the web page's switch).
+- Connection-off lines and the switch: shots fix5-conn-off-main, fix5-conn-off-sharing,
+  fix5-thisphone, fix5-thisphone-off, fix5-thisphone-warn (with a background restriction set by
+  appops to bring up the triangle, set back to allow afterwards). The first try with a margin on
+  the switch still ran into the edge (the title bar drops an action view's margins); the frame's
+  padding fixed it. A tap on the Sharing my place line opened This phone; Connection turned off
+  and on again from there; afterwards `rig.sh ana family` reads askState=can.
+- This phone's Settings tab and "Command settings": fix5-settings, fix5-thisphone.
+
+Rig and emulator after this round: the emulator app is account **Tomas-Vale** (joined 08:07
+from the invite link, sharing with everyone; its Mozilla push address is NOT caught). Ada-Fox
+is logged out, its push address restored. Ana's key is her own. Tomas was moved to
+37.3950,-122.0950 with battery 8% (to try for notes).
