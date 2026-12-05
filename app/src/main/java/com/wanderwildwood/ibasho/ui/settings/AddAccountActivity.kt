@@ -72,6 +72,13 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
 
     private var serverVersion = ""
 
+    /**
+     * The registration token of the register request that is out, kept only once the server has
+     * made the account with it. Saved at OK before, it was kept as good even when the server
+     * refused it, and Invite then sent that wrong token with every invite (hunt 12-05).
+     */
+    private var tokenInFlight: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_account)
@@ -158,8 +165,6 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             val password = passwordInput.text.toString()
             val registrationToken = registrationTokenInput.text.toString()
 
-            cacheRegistrationToken(registrationToken)
-
             val problem = if (username.isEmpty() || password.isEmpty()) {
                 R.string.Settings_FMDServer_Error_id_or_pw_empty
             } else if (password.length < MIN_PASSWORD_LENGTH) {
@@ -170,6 +175,7 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             registerLayout.showDialogError(problem)
             if (problem == null) {
                 formDialog = registerDialog
+                tokenInFlight = registrationToken
                 showLoadingIndicator(context)
                 // Key generation and password hashing is expensive-ish, so we don't want
                 // to do it on the UI thread (e.g., it would block the loading indicator).
@@ -213,6 +219,7 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             loginLayout.showDialogError(if (ok) null else R.string.Settings_FMDServer_Error_id_or_pw_empty)
             if (ok) {
                 formDialog = loginDialog
+                tokenInFlight = null
                 showLoadingIndicator(context)
                 lifecycleScope.launch(Dispatchers.IO) {
                     val fmdServerRepo = getTemporaryApiService()
@@ -403,9 +410,13 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             formDialog = null
 
             if (!settingsRepo.serverAccountExists()) {
+                tokenInFlight = null
                 com.wanderwildwood.ibasho.ui.Notices.say(context, R.string.server_login_no_user_id)
                 return@runOnUiThread
             }
+            // The server made an account with this token: it is good, and Invite may use it.
+            tokenInFlight?.let { cacheRegistrationToken(it) }
+            tokenInFlight = null
 
             settingsRepo.set(Settings.SET_FMD_CRYPT_PROTO, protoVersion)
 
@@ -428,6 +439,7 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
     private fun onRegisterOrLoginError(error: ServerError) {
         runOnUiThread {
             loadingDialog?.cancel()
+            tokenInFlight = null
 
             var message = listOf(
                 getString(R.string.label_value, getString(R.string.request_failed_status_code), "${error.statusCode}"),
