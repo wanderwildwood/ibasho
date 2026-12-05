@@ -192,14 +192,6 @@
                 android:ems="10"
                 android:text="@string/Settings_FMDServer_Logout_Button" />
 
-            <Button
-                android:id="@+id/buttonDeleteData"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_normal"
-                android:ems="10"
-                android:text="@string/Settings_FMDServer_Delete_Account" />
-
             <!-- Protocol v2 -->
 
             <include layout="@layout/activity_f_m_d_server_section_proto_migration" />
@@ -359,6 +351,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/margin_small"
                 android:text="@string/Enable" />
+
+            <!-- Destructive last, after everything that only adjusts (STYLE.md), and outlined, so it
+                 does not weigh the same as the buttons that only adjust. Armed: tap again. -->
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginBottom="@dimen/margin_normal"
+                android:background="@null" />
+
+            <Button
+                android:id="@+id/buttonDeleteData"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_normal"
+                android:ems="10"
+                android:text="@string/Settings_FMDServer_Delete_Account" />
 
         </LinearLayout>
     </com.wanderwildwood.ibasho.ui.paging.PagingScrollView>

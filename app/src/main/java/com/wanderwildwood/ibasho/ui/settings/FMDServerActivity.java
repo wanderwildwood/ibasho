@@ -503,19 +503,20 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         ComparableVersion minRequired = new ComparableVersion("0.17.0");
         ComparableVersion currentVersion = new ComparableVersion(version);
 
+        View section = findViewById(R.id.sectionMigrationV2);
         TextView textMigrationV2 = findViewById(R.id.textMigrationV2);
         Button buttonMigrationV2 = findViewById(R.id.buttonMigrationV2);
         buttonMigrationV2.setOnClickListener(this::onMigrationV2Clicked);
 
-        if (protoVersion == FMD_SERVER_PROTO_V2) {
-            textMigrationV2.setText(R.string.proto_v2_start_text_already_done);
-            buttonMigrationV2.setEnabled(false);
-        } else if (currentVersion.compareTo(minRequired) >= 0) {
+        // Shown only where the move can be made: an account already on v2 (every phone that
+        // joined by invite) or a server too old for it would get a dead button (STYLE.md: a row
+        // the reader cannot use is not shown; hunt 12-05).
+        if (protoVersion != FMD_SERVER_PROTO_V2 && currentVersion.compareTo(minRequired) >= 0) {
             textMigrationV2.setText(R.string.proto_v2_start_text);
             buttonMigrationV2.setEnabled(true);
+            section.setVisibility(View.VISIBLE);
         } else {
-            textMigrationV2.setText(R.string.proto_v2_start_text_not_available);
-            buttonMigrationV2.setEnabled(false);
+            section.setVisibility(View.GONE);
         }
     }
 

@@ -223,8 +223,6 @@
     <!-- FMD Server migration proto v2 -->
     <string name="proto_v2_start_title">Server protocol v2</string>
     <string name="proto_v2_start_text">Your account can be moved to the server\'s protocol v2, which improves the end-to-end encryption.</string>
-    <string name="proto_v2_start_text_already_done">Your account already uses protocol v2. There is nothing to move.</string>
-    <string name="proto_v2_start_text_not_available">Protocol v2 needs a server of version 0.17.0 or later.</string>
     <string name="proto_v2_start_button">Start migration</string>
 
     <string name="proto_v2_wizard_title">Migration assistant</string>
