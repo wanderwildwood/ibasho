@@ -28,6 +28,13 @@ data class SharePlan(
 object FamilyLogic {
 
     /**
+     * Whom this phone shares with: everyone on the server but itself when [all] is on (people
+     * who join later included, the way the Overland bridge's `["*"]` works), else the ticked ones.
+     */
+    fun audienceOf(me: String, people: List<String>, chosen: Set<String>, all: Boolean): Set<String> =
+        if (all) people.filter { it != me }.toSet() else chosen
+
+    /**
      * Who gets a copy. Only people the owner ticked ([chosen]), who are on the server and have a
      * key. A key seen for the first time is pinned; a key that differs from its pin is not sealed
      * to (a server could hand over its own key in someone's place), and the person stays in the

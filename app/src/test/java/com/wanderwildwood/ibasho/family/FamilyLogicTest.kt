@@ -74,4 +74,17 @@ class FamilyLogicTest {
         assertEquals(Age.Date(now - 86_400_000), FamilyLogic.age(now, now - 86_400_000))
         assertEquals(Age.JustNow, FamilyLogic.age(now, now + 5_000)) // a clock ahead
     }
+
+    @Test
+    fun everyoneMeansAllButMeAndLaterArrivals() {
+        val names = everyone.map { it.name }
+        assertEquals(setOf("tomas-reyes", "ada-whitlock", "newcomer"), FamilyLogic.audienceOf("me", names, emptySet(), all = true))
+        // Off: only the ticks count, whoever is on the server.
+        assertEquals(setOf("ada-whitlock"), FamilyLogic.audienceOf("me", names, setOf("ada-whitlock"), all = false))
+        // Someone who joins later is in at the next share, with no tick.
+        val later = names + "nina"
+        assertTrue("nina" in FamilyLogic.audienceOf("me", later, emptySet(), all = true))
+        val p = FamilyLogic.plan("me", everyone, FamilyLogic.audienceOf("me", names, emptySet(), true), emptyMap())
+        assertEquals(listOf("ada-whitlock", "tomas-reyes"), p.sealTo.map { it.name })
+    }
 }

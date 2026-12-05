@@ -354,9 +354,12 @@ class SettingsRepository private constructor(private val context: Context) {
         encSettings.putString(KEY_FMDSERVER_V2_MASTER_KEY, "")
 
         encSettings.setCachedAccessToken("")
+        // The password this phone made when it joined belongs to the account too.
+        encSettings.setAccountPassword(null)
 
         // Family sharing belongs to the account: whom it shared with and the keys it pinned.
         set(Settings.SET_FAMILY_SHARING, false)
+        set(Settings.SET_FAMILY_SHARE_ALL, false)
         set(Settings.SET_FAMILY_AUDIENCE, "")
         set(Settings.SET_FAMILY_PINS, "")
         set(Settings.SET_FAMILY_KEY_CHANGED, "")

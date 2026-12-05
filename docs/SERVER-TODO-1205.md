@@ -73,3 +73,62 @@ Kompakt). A server path would be quicker and cheaper:
 - App seam: `FamilyNotes.lookAndTell(context)` is the one call the push handler needs. A new
   push message kind ("family") would route to it next to the command path.
 
+
+## Joining from an invite (slice "join")
+
+App side today: "Invite someone" (main screen and Settings) shares one message whose link is
+`<server>/whereabouts/join#v=1&s=<server>&t=<registration token>&f=<inviter>` (all of it after
+`#`, so a browser never sends the token to the server or its log). The app claims that path on
+any https host, and `ibasho://join#…` too (`JoinActivity`, `family/InviteLink.kt`). A pasted
+message also works: "Join with an invite" on the welcome screen finds the link in the text.
+
+Why the server is needed: on Android 12 an https link to an unverified host opens in the browser,
+not the app (checked on the emulator: `query-activities` lists JoinActivity, `am start` without a
+package goes to Chrome). Each household's server has its own address, so the app cannot carry
+an assetlinks verification for it. So the browser lands on `/whereabouts/join` on the server.
+
+What the server needs (static, no new API):
+- `GET /whereabouts/join` serves a small page (no token in the request: it is in the fragment).
+  Its script reads `location.hash`, and offers:
+  - Android: one big button "Open in Whereabouts" whose href is `ibasho://join#<same fragment>`,
+    plus a line on getting the app (release page / Obtainium) if it is not installed yet, and a
+    "Copy this invite" button as the fallback.
+  - iPhone (user agent says iPhone/iPad): the Overland part below.
+  - Never put the fragment into a request, a log line or a referrer (`Referrer-Policy:
+    no-referrer`, no external assets).
+- Optional, better: `/.well-known/assetlinks.json` cannot help (the app cannot list every
+  household's host), so the page is the way.
+- Short-lived invite codes (Life360's last 72 h): today the link carries the server's one
+  registration token, which never expires. A server-side `POST /api/v1/invites` (signed in)
+  returning a one-use token valid for 3 days, accepted by `createDevice` in place of the
+  registration token, would let an invite be withdrawn and stop a forwarded old message working.
+  App seam: `InviteActivity` reads the token from `RegistrationTokenRepository`; it would ask
+  the server for a fresh code there instead.
+
+## The iPhone person from an invite (Overland)
+
+Overland has a real setup link (checked in its source, SceneDelegate.m):
+`overland://setup?url=<endpoint>&token=<bearer>&device_id=<name>` (also `unique_id=yes` and
+`header_<Name>=<value>`). The bridge already prints exactly this link from
+`fmd-overland register` (seen in the release binary's strings). What is missing is a way for the
+person to get it without whoever runs the server at a terminal:
+
+- On the `/whereabouts/join` page, an iPhone sees "Your name" and "Join": the page posts the
+  name and the fragment's registration token to a new bridge endpoint
+  (`POST /overland/join`, behind the same Caddy as the server). The bridge does what
+  `register` does (account with a password it makes and keeps in its config, `share_with: ["*"]`
+  as the household default, a new bearer token) and answers with the `overland://setup?...` link,
+  which the page shows as a button. One tap in Safari sets Overland up.
+- The bridge must reload its config after adding a device (today it is read at start).
+- Same name rule as the app: `^[-_a-zA-Z0-9]{1,64}$`; the page turns spaces into "-".
+- Until then the invite message says "On an iPhone: install Overland, then ask <inviter> for its
+  setup link", and whoever runs the server runs `fmd-overland register` and sends the link it
+  prints.
+
+## Pins when an account is made again
+
+Found while testing: deleting an account and joining again under the same name gives it a new
+key, and the bridge (like the phones) then says "key changed; not shown" and stops sealing to
+it, as designed. Phones have the armed "Trust their new key" button; the bridge has only
+"remove their pin" by hand (stop the bridge, edit `<config>.family.json`, start it). A
+`fmd-overland trust -config <path> -device <who> -person <name>` command would do it safely.

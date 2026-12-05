@@ -37,6 +37,10 @@ class EncryptedSettingsRepository private constructor(context: Context) {
         const val KEY_FMDSERVER_V1_PRIVATE_KEY = "KEY_SERVER_V1_PRIVATE_KEY"
 
         private const val KEY_FMD_PIN = "KEY_FMD_PIN"
+
+        // The account password the phone made itself when it joined from an invite, kept so it
+        // can be shown again (for the web map) and used to sign in again. Never exported.
+        private const val KEY_ACCOUNT_PASSWORD = "KEY_ACCOUNT_PASSWORD"
         // The wipe command's password, kept as typed and later as a hash. The command is gone;
         // both are removed by the settings migration (see SettingsRepository.migrateSettings).
         private const val KEY_DELETE_PASSWORD = "KEY_DELETE_PASSWORD"
@@ -243,6 +247,10 @@ class EncryptedSettingsRepository private constructor(context: Context) {
 
 
     fun setCachedAccessToken(newToken: String) = putString(KEY_SERVER_CACHED_ACCESS_TOKEN, newToken)
+
+    fun getAccountPassword(): String = getString(KEY_ACCOUNT_PASSWORD)
+
+    fun setAccountPassword(password: String?) = putString(KEY_ACCOUNT_PASSWORD, password)
 
     fun getFmdPin(): String = getString(KEY_FMD_PIN)
 

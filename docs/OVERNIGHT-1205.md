@@ -84,6 +84,45 @@
   (`.family.DebugNotesReceiver`), because WorkManager won't run periodic work early. Debug
   source set only.
 
+- Join (slice join): a new phone joining from an invite ends on "Share my place with everyone
+  here", ticked. This reverses the old rule (sharing off, nobody ticked). Alternative: keep it
+  unticked, or tick only the person who sent the invite.
+- "Everyone here" is a new sharing mode (setting 138): everyone on the server, people who join
+  later included, the way the bridge's `["*"]` works. Unticking one person turns it off and
+  keeps everyone else ticked. Alternative: tick each person by hand (no automatic newcomers).
+- The joining phone makes its own password (five groups of four letters and digits, without
+  0/o/1/l/i/s/5/z/2, about 95 bits), keeps it in the encrypted settings, and shows it once, with
+  a note that it matters only for the web page or another phone. "Show my password" on
+  Settings, Server shows it again (only for phones that made one). Alternative: the person
+  types their own password, or never sees it.
+- The account name is what the person types, made to fit the server's rule (letters, digits,
+  "-" and "_"): "Ada Whitlock" becomes "Ada-Whitlock", accents are dropped, and the screen says
+  "The others will see: Ada-Whitlock" before Join. Alternative: refuse anything but one word.
+- The registration token is now kept on the phone (encrypted settings, one per server, never
+  exported), so any phone in the family can invite, as in Life360. Upstream kept none.
+  Alternative: only phones that registered with a typed token can invite.
+- The invite carries the server's one registration token, which never expires (no server change
+  tonight). Short-lived invite codes are designed in SERVER-TODO-1205.md.
+- The server's privacy note is a "Read the privacy note" button with "Joining means agreeing to
+  this server's privacy note", not the old forced page with Accept. Alternative: the old page
+  before Join (one more screen, and it needs the WebView).
+- Permissions in the wizard, one page each, skipped when already granted: location all the
+  time, notifications, battery (unoptimized and not background-restricted), "remove permissions
+  if unused" off, and DuraSpeed on a Kompakt (shown once, since no app can read that switch).
+  Each has "Not now"; nothing is asked again after the wizard (the existing attention line on
+  the main screen still shows what is missing). Alternative: leave out the unused-app page.
+- A joined phone shares every 30 min (the "How often" choice from slice notes), and turns the
+  server connectivity check on at 12 h (it already talks to the server every half hour, so the
+  check costs no privacy). Without that, a freshly joined phone showed "This phone needs
+  attention" at once. Alternative: 15 min / 1 h; leave the check off.
+- An invite link opened on a phone that is already in a family shows "This phone is already in
+  a family" and changes nothing. Alternative: offer to leave and join the new one.
+- The welcome screen now leads with "Join with an invite"; the old "Get started" is renamed
+  "Set up without an invite" and opens the old setup guide unchanged.
+- The invite's link path is `/whereabouts/join` on the server's own address, claimed on any
+  host (narrowed by the path), plus `ibasho://join`. Alternative: a fixed host of David's
+  (would tie every household to one domain).
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -287,3 +326,91 @@ Left:
   - On the emulator, Ada uploads every 30 min (fused + gps), and notes are on for both, battery
     included.
 
+
+## Slice: join
+
+What changed:
+- **Invite someone** (a line on the main screen under "Your place", and a Settings row under
+  Server, shown only with an account): one message through the share sheet. It says who invites,
+  has the link, a line for when the link opens in the browser ("copy this whole message, open
+  Whereabouts and choose Join with an invite"), and a line for an iPhone (install Overland, ask
+  for its setup link). The screen asks once for the registration token on a phone that never
+  had it, and has "Share my place with everyone here, also people who join later", so the new
+  person sees the inviter at once. Its last part explains the iPhone path.
+  (`ui/join/InviteActivity.kt`)
+- **The link**: `<server>/whereabouts/join#v=1&s=…&t=…&f=…`, everything after `#`, and the
+  same on `ibasho://join#…`. Parsing finds the link inside a whole pasted message.
+  (`family/InviteLink.kt`, 9 tests)
+- **Join wizard** (`ui/join/JoinActivity.kt`), opened by the link or from "Join with an invite"
+  on the welcome screen (and on the texts-only screen):
+  - paste step (only without a link): "Paste what I copied" reads the clipboard;
+  - name: "Join Ada's family", the server's address, the name field, "The others will see:
+    Ada-Whitlock" when the name had to change, the privacy-note line and button. Errors say what
+    to do: the name is taken (400), the invite no longer works (401), the server cannot be
+    reached;
+  - password: made on the phone, shown once, kept;
+  - location (one tap asks, a second asks for "all the time" and Android opens its page),
+    notifications, battery, unused-app permissions, DuraSpeed on a Kompakt: one page each,
+    skipped when already fine, detected on return;
+  - "Your place": "Share my place with everyone here", ticked; Done turns on sharing with
+    everyone at every 30 min and lands on the family with nothing behind it.
+  - Back walks back through the permission pages; from the password page it goes to the family.
+  - The account is made through the existing `FmdServerApiV2Repository.register`; afterwards the
+    same things the server screen does (protocol, connectivity time, built-in push), without its
+    nudge notification.
+- **Sharing my place** has "Everyone here, also people who join later" under the main tick.
+  The main screen says "Your place: shared with everyone here".
+- **Settings, Server**: "Show my password" for a phone that made its own; changing the password
+  keeps the kept one in step.
+- `RegistrationTokenRepository` was a no-op; it now keeps tokens (encrypted settings).
+- Server notes in SERVER-TODO-1205.md: the browser page at `/whereabouts/join`, short-lived
+  invite codes, the iPhone joining through the bridge (Overland's real `overland://setup` link,
+  which the bridge's `register` already prints), and a bridge "trust" command.
+
+How it was checked:
+- testDebugUnitTest on koeda: 282 tests, all pass (InviteLinkTest 9 new; FamilyLogicTest,
+  HomeLogicTest and SettingsOrderTest extended).
+- End to end on emulator-5644 against the rig, twice from cleared app data:
+  - Ada's old phone: Invite someone, token typed once, everyone ticked, the share sheet showed
+    "Ada invites you…", Copy.
+  - Cleared data, welcome, Join with an invite, Paste what I copied: "Join Ada's family". "Ada"
+    gave the name-taken message; "Ada Whitlock" joined as Ada-Whitlock. Password shown; location
+    while-in-use then all the time, each seen on return; notifications skipped (already on);
+    battery allowed through Android's dialog; Done.
+  - The bridge's `family` command for Tomas and for Nina showed Ada-Whitlock's place (37.3952,
+    -122.0905) about 30 s later. After one Overland point each, the emulator's main screen
+    showed Nina and Tomas with places.
+  - The https link without a package opens Chrome on Android 12, as expected (see
+    SERVER-TODO); `ibasho://join#…` opens the wizard with everything filled in. A link on a
+    joined phone shows "already in a family".
+  - Second run (account deleted through Settings, Server, then joined again from the link):
+    notifications turned off beforehand showed their page and "Allowed" on return; the
+    unused-app page and its Android page; "The others will see: Ada-Whitlock". No "needs
+    attention" line afterwards.
+  - Sharing my place: unticking one person turned "everyone" off and left the others ticked.
+- Shots in shots/join-*.png (0-welcome through 11b-show-password, invite-*).
+
+Left:
+- The https link opens the browser on Android 12 until the server serves `/whereabouts/join`
+  (SERVER-TODO). Tonight the working paths are the pasted message and `ibasho://`. Signal and
+  most messengers only make https links tappable, so in practice it is "copy the message, open
+  Whereabouts, Join with an invite, Paste" until then.
+- The iPhone person still needs whoever runs the server to run `fmd-overland register` and send
+  the link it prints; the self-serve page is in SERVER-TODO.
+- After joining, the Overland people show "Not sharing with you" until their next point (the
+  bridge seals for a new account on its next batch); a real iPhone posts within minutes.
+- Re-making an account under the same name trips the bridge's pin ("key changed"); on the rig I
+  removed Ada-Whitlock's pin from `bridge.json.family.json` with the bridge stopped.
+- The unused-app page's wording was corrected to Android 12's "Remove permissions and free up
+  space" after its screenshot; the shot shows the earlier wording.
+- On pages with a text field, after the keyboard closes the list can stay turned to where the
+  keyboard put it (first line cut at the top). It works; it looks untidy.
+- The Settings list is built when the screen opens, so after deleting the account there the
+  Invite row stays until Settings is opened again (the Invite screen then says it needs a family).
+- DuraSpeed and the Kompakt-specific battery path are untested (no Kompakt; the emulator has no
+  DuraSpeed).
+- Rig/emulator state now: the emulator is Ada-Whitlock (shares with everyone, every 30 min), and
+  its places and notes from earlier slices are gone (app data was cleared). The old "Ada"
+  account still exists on the rig and shares with Tomas. Tomas is at 37.3955,-122.0904
+  (battery 61 %), Nina at 37.3877,-122.0848 (45 %). The bridge pins file has a backup at
+  koeda:/tmp/fampins.bak.

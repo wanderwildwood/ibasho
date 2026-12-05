@@ -176,6 +176,15 @@
                 android:text="@string/Settings_FMDServer_Change_Password_Button" />
 
             <Button
+                android:id="@+id/buttonShowPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_small"
+                android:ems="10"
+                android:visibility="gone"
+                android:text="@string/server_show_password" />
+
+            <Button
                 android:id="@+id/buttonLogout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

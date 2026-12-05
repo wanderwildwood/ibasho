@@ -98,6 +98,22 @@ class FamilyRepository private constructor(private val context: Context) {
     val chosen: Set<String>
         get() = readJson(Settings.SET_FAMILY_AUDIENCE, object : TypeToken<Set<String>>() {}) ?: emptySet()
 
+    /** Sharing with everyone here, people who join later included, instead of the ticks. */
+    var sharesWithAll: Boolean
+        get() = settings.get(Settings.SET_FAMILY_SHARE_ALL) as Boolean
+        private set(v) = settings.set(Settings.SET_FAMILY_SHARE_ALL, v)
+
+    /** Whom this phone shares with, as far as the last look knows who is here. */
+    val chosenNow: Set<String>
+        get() {
+            val me = lastLook?.me ?: return chosen
+            return FamilyLogic.audienceOf(me, lastLook?.rows.orEmpty().map { it.person.name }, chosen, sharesWithAll)
+        }
+
+    /** Whom this phone shares with now, given who is on the server. */
+    private fun audience(me: String, people: List<FamilyPerson>): Set<String> =
+        FamilyLogic.audienceOf(me, people.map { it.name }, chosen, sharesWithAll)
+
     private var pins: Map<String, String>
         get() = readJson(Settings.SET_FAMILY_PINS, object : TypeToken<Map<String, String>>() {}) ?: emptyMap()
         set(v) = settings.set(Settings.SET_FAMILY_PINS, gson.toJson(v))
@@ -181,7 +197,7 @@ class FamilyRepository private constructor(private val context: Context) {
             isSharing = false
             return
         }
-        val plan = FamilyLogic.plan(me, people, chosen, pins)
+        val plan = FamilyLogic.plan(me, people, audience(me, people), pins)
         val plain = location.encodeToJson().toByteArray()
         val items = plan.sealTo.map { p ->
             SealedPut(
@@ -206,7 +222,9 @@ class FamilyRepository private constructor(private val context: Context) {
             share(last)
         } else if (isSharing) {
             myIdentity()
-            val plan = FamilyLogic.plan(identity!!.first, family().second, chosen, pins)
+            val me = identity!!.first
+            val people = family().second
+            val plan = FamilyLogic.plan(me, people, audience(me, people), pins)
             call { it.postFamilyLocations(SealedPutRequest(emptyList(), plan.audience)) }
         }
     }
@@ -218,9 +236,32 @@ class FamilyRepository private constructor(private val context: Context) {
         if (on) shareNow()
     }
 
-    /** Ticks or unticks a person. Unticking takes their copy off the server now. */
+    /**
+     * Shares with everyone here (and anyone who joins later), or goes back to the ticks. Going
+     * back keeps everyone ticked who was, so nobody loses the place by surprise.
+     */
+    suspend fun setSharesWithAll(on: Boolean) = mutex.withLock {
+        if (!on && sharesWithAll) {
+            val me = lastLook?.me
+            val everyone = lastLook?.rows.orEmpty().map { it.person.name }.filter { it != me }
+            settings.set(Settings.SET_FAMILY_AUDIENCE, gson.toJson(chosen + everyone))
+        }
+        sharesWithAll = on
+        if (isSharing) shareNow()
+    }
+
+    /**
+     * Ticks or unticks a person. Unticking takes their copy off the server now. Unticking one
+     * person while sharing with everyone goes back to the ticks, with everyone else ticked.
+     */
     suspend fun setChosen(name: String, on: Boolean) = mutex.withLock {
-        val next = if (on) chosen + name else chosen - name
+        val base = if (sharesWithAll) {
+            val me = lastLook?.me
+            lastLook?.rows.orEmpty().map { it.person.name }.filter { it != me }.toSet() + chosen
+        } else chosen
+        if (sharesWithAll && on) return@withLock
+        sharesWithAll = false
+        val next = if (on) base + name else base - name
         settings.set(Settings.SET_FAMILY_AUDIENCE, gson.toJson(next))
         if (isSharing) shareNow()
     }
@@ -252,7 +293,7 @@ class FamilyRepository private constructor(private val context: Context) {
         val copies = call { it.getFamilyLocations() }.items.orEmpty().associateBy { it.owner }
         val pinned = FamilyLogic.pinOnSight(people, pins)
         pins = pinned
-        val chosenNow = chosen
+        val chosenNow = audience(me, people)
         val changed = keyChanged
         val rows = people.sortedBy { it.name }.map { p ->
             val copy = copies[p.name]

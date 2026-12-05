@@ -662,7 +662,7 @@
     <string name="home_where_now_note">Shows the newest place each one has sent.</string>
     <string name="home_welcome_title">Welcome</string>
     <string name="home_welcome_text">Whereabouts shows where your family is, and finds this phone if it goes missing. Nothing is shared until you choose to share it.</string>
-    <string name="home_get_started">Get started</string>
+    <string name="home_get_started">Set up without an invite</string>
     <string name="home_no_server_text">This phone answers texts from the numbers you trust. To see your family here, join your family\'s server.</string>
     <string name="home_join_server">Join a family server</string>
     <string name="home_needs_current_text">Seeing your family needs this phone\'s server account on the current protocol.</string>
@@ -771,4 +771,81 @@
     <string name="config_title_ring" translatable="false">fmd ring</string>
     <string name="config_title_lock" translatable="false">fmd lock</string>
     <string name="add_account_server_hint" translatable="false">https://fmd.example.com</string>
+
+    <!-- Join and invite (slice join, 2026-12-05) -->
+    <string name="home_join_invite">Join with an invite</string>
+    <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
+    <string name="home_my_place_everyone">Your place: shared with everyone here</string>
+    <string name="family_share_everyone">Everyone here, also people who join later</string>
+    <string name="invite_title">Invite someone</string>
+    <string name="invite_text">Send an invite to someone you want here. On an Android phone with Whereabouts, its link opens the app with this server filled in, and they only choose a name.</string>
+    <string name="invite_token_field">Registration token</string>
+    <string name="invite_token_note">The server\'s registration token, from whoever set the server up. This phone keeps it for the next invite.</string>
+    <string name="invite_share_everyone">Share my place with everyone here, also people who join later</string>
+    <string name="invite_share_on">They will see your place as soon as they join.</string>
+    <string name="invite_share_off">They will not see your place until you choose them under Sharing my place.</string>
+    <string name="invite_iphone_title">For an iPhone</string>
+    <string name="invite_iphone_text">An iPhone sends its place with the Overland app, through this server\'s Overland bridge. Whoever looks after the server makes the person\'s account on the bridge, which gives a link that sets Overland up in one tap; send them that link too.</string>
+    <string name="invite_share">Share the invite</string>
+    <string name="invite_no_server">Inviting someone needs this phone to be in a family first.</string>
+    <string name="invite_message">%1$s invites you to see each other\'s places with Whereabouts.\n\nOn an Android phone: install Whereabouts, then open this link. If it opens in the browser instead, copy this whole message, open Whereabouts and choose \"Join with an invite\".\n%2$s\n\nOn an iPhone: install Overland from the App Store, then ask %1$s for its setup link.</string>
+
+    <string name="join_title">Join a family</string>
+    <string name="join_title_plain">Join this family</string>
+    <string name="join_from_title">Join %1$s\'s family</string>
+    <string name="join_already_title">This phone is already in a family</string>
+    <string name="join_already_text">It is in as %1$s, on %2$s. To join another family, log out under Settings, Server first.</string>
+    <string name="join_to_family">Go to the family</string>
+    <string name="join_paste_title">Paste the invite</string>
+    <string name="join_paste_text">Copy the invite message you were sent, the whole message or only its link, and paste it here.</string>
+    <string name="join_paste_field">Invite</string>
+    <string name="join_paste_button">Paste what I copied</string>
+    <string name="join_paste_wrong">There is no invite link in that. Copy the whole message and try again.</string>
+    <string name="join_name_text">The family\'s server is %1$s. Choose the name the others will see: one word works best, like a first name.</string>
+    <string name="join_name_field">Your name</string>
+    <string name="join_name_wrong">Use letters or numbers, up to %1$d of them.</string>
+    <string name="join_button">Join</string>
+    <string name="join_joining">Joining…</string>
+    <string name="join_privacy_text">Joining means agreeing to this server\'s privacy note.</string>
+    <string name="join_privacy_button">Read the privacy note</string>
+    <string name="join_error_token">The invite no longer works: the server has a new registration token. Ask for a new invite.</string>
+    <string name="join_error_name">The server would not take the name %1$s. Someone may have it already: try adding an initial, like Ada-W.</string>
+    <string name="join_error_reach">Could not reach %1$s. Check that this phone is online, then try again.</string>
+    <string name="join_error_other">The server said no (%1$d). Try again later, or ask for a new invite.</string>
+    <string name="join_password_title">You are in</string>
+    <string name="join_password_text">This phone made a password for you and keeps it, so you will not need to type it here.</string>
+    <string name="join_password_where">You need it only to see the family on a computer, on the web page at %1$s, or to sign this account in on another phone. Write it down if you might.</string>
+    <string name="join_password_again">It is shown again under Settings, Server.</string>
+    <string name="join_not_now">Not now</string>
+    <string name="join_open_settings">Open settings</string>
+    <string name="join_location_title">Where this phone is</string>
+    <string name="join_location_text">To share your place with the family, Whereabouts needs to see where this phone is, also while the app is closed. Choose \"Allow all the time\".</string>
+    <string name="join_location_none">Not allowed yet</string>
+    <string name="join_location_open_only">Allowed only while the app is open</string>
+    <string name="join_location_all">Allowed all the time</string>
+    <string name="join_location_action_all">Allow all the time</string>
+    <string name="join_notes_title">Notifications</string>
+    <string name="join_notes_text">For arrive and leave notes, and when someone\'s battery runs low. You choose which, later.</string>
+    <string name="join_notes_off">Turned off</string>
+    <string name="join_battery_title">Battery</string>
+    <string name="join_battery_text">Android pauses apps it thinks are idle. Let Whereabouts run in the background, or your place stops reaching the family.</string>
+    <string name="join_battery_optimized">Android may pause it</string>
+    <string name="join_battery_restricted">Restricted in the background</string>
+    <string name="join_name_seen_as">The others will see: %1$s</string>
+    <string name="join_unused_title">When the app is not opened</string>
+    <string name="join_unused_text">Android takes permissions back from apps nobody opens for a few months. Whereabouts works without being opened, so switch off \"Remove permissions and free up space\", under Unused apps on its settings page.</string>
+    <string name="join_unused_on">Android may take its permissions back</string>
+    <string name="join_unused_off">Kept</string>
+    <string name="join_duraspeed_title">DuraSpeed</string>
+    <string name="join_duraspeed_text">On a Kompakt, DuraSpeed stops apps in the background. Open it, and switch Whereabouts on in its list.</string>
+    <string name="join_duraspeed_note">Other apps cannot see that switch, so this page is shown once and not again.</string>
+    <string name="join_share_title">Your place</string>
+    <string name="join_share_everyone">Share my place with everyone here</string>
+    <string name="join_share_on_text">Everyone here, and anyone who joins later, sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. You can change this under Sharing my place.</string>
+    <string name="join_share_off_text">Nobody sees your place. You can choose people under Sharing my place.</string>
+    <string name="join_share_failed">Sharing could not be turned on just now. You can turn it on under Sharing my place.</string>
+    <string name="server_show_password">Show my password</string>
+    <string name="server_your_password">Your password</string>
+    <string name="server_show_password_text">%1$s\n\nThis phone made this password when it joined. You need it only for the web page on a computer, or to sign in on another phone.</string>
+    <string name="join_finish_anyway">Go on without it</string>
 </resources>

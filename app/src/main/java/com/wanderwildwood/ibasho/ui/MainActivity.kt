@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
@@ -54,6 +55,8 @@ import com.wanderwildwood.ibasho.ui.family.placesNow
 import com.wanderwildwood.ibasho.ui.family.seenLine
 import com.wanderwildwood.ibasho.ui.family.stateText
 import com.wanderwildwood.ibasho.ui.family.whereText
+import com.wanderwildwood.ibasho.ui.join.InviteActivity
+import com.wanderwildwood.ibasho.ui.join.JoinActivity
 import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
 import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
 import com.wanderwildwood.ibasho.ui.settings.SettingsActivity
@@ -165,6 +168,7 @@ private fun HomeScreen(resumes: Int) {
         !account && !guideDone -> Welcome()
         !account -> Notice(
             R.string.home_no_server_text,
+            R.string.home_join_invite to { context.open(JoinActivity::class.java) },
             R.string.home_join_server to { context.open(AddAccountActivity::class.java) },
             R.string.Settings_This_Phone to { context.open(ThisPhoneActivity::class.java) },
         )
@@ -178,7 +182,10 @@ private fun HomeScreen(resumes: Int) {
 
 private fun Context.open(cls: Class<*>) = startActivity(Intent(this, cls))
 
-/** A new install, before the setup guide has run: what this is, and one way in. */
+/**
+ * A new install, before the setup guide has run: what this is, and the ways in. Joining from an
+ * invite comes first (the join slice, 2026-12-05): that is how most people arrive.
+ */
 @Composable
 private fun Welcome() {
     val context = LocalContext.current
@@ -192,6 +199,11 @@ private fun Welcome() {
             style = MaterialTheme.typography.bodyLarge,
         )
         TextMMD(stringResource(R.string.home_welcome_text), style = MaterialTheme.typography.bodyLarge)
+        ButtonMMD(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { context.open(JoinActivity::class.java) },
+        ) { TextMMD(stringResource(R.string.home_join_invite)) }
+        TextMMD(stringResource(R.string.home_join_invite_note), style = MaterialTheme.typography.bodyLarge)
         OutlinedButtonMMD(
             modifier = Modifier.fillMaxWidth(),
             onClick = { context.open(SetupGuideActivity::class.java) },
@@ -257,6 +269,7 @@ private fun People(resumes: Int) {
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
     val sharing = remember(resumes, look) { repo.isSharing }
     val chosen = remember(resumes, look) { repo.chosen }
+    val everyone = remember(resumes, look) { repo.sharesWithAll }
     val attention = remember(resumes) { shouldShowSetupWarnings(context) }
     val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
@@ -286,9 +299,10 @@ private fun People(resumes: Int) {
                 }
                 item {
                     if (rows.isNotEmpty()) DottedRule(start = 20.dp)
-                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name })
+                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone)
                     val text = when (mine) {
                         HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
+                        HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
                         HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
                         is HomeLogic.MyPlace.SharedWith -> stringResource(
                             R.string.home_my_place_with,
@@ -296,6 +310,8 @@ private fun People(resumes: Int) {
                         )
                     }
                     Line(text) { context.open(FamilyActivity::class.java) }
+                    DottedRule(start = 20.dp)
+                    Line(stringResource(R.string.invite_title)) { context.open(InviteActivity::class.java) }
                 }
             }
             if (attention) item {

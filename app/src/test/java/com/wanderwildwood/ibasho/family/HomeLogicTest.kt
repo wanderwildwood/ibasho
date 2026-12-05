@@ -89,6 +89,8 @@ class HomeLogicTest {
         val present = listOf("Nina", "Tomas")
         assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, setOf("Tomas"), present))
         assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, emptySet(), present))
+        assertEquals(MyPlace.Everyone, HomeLogic.myPlace(true, emptySet(), present, everyone = true))
+        assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, emptySet(), present, everyone = true))
         // Someone chosen once and gone from the server since is not named.
         assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, setOf("Ada"), present))
         assertEquals(MyPlace.SharedWith(listOf("Tomas")), HomeLogic.myPlace(true, setOf("Tomas", "Ada"), present))

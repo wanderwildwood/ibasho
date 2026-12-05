@@ -82,12 +82,14 @@ object HomeLogic {
     sealed interface MyPlace {
         data object NotShared : MyPlace
         data object NoOneChosen : MyPlace
+        data object Everyone : MyPlace
         data class SharedWith(val names: List<String>) : MyPlace
     }
 
     /** Only people still on the server count; a name chosen once and gone since is left out. */
-    fun myPlace(sharing: Boolean, chosen: Set<String>, present: List<String>): MyPlace {
+    fun myPlace(sharing: Boolean, chosen: Set<String>, present: List<String>, everyone: Boolean = false): MyPlace {
         if (!sharing) return MyPlace.NotShared
+        if (everyone) return MyPlace.Everyone
         val names = present.filter { it in chosen }
         return if (names.isEmpty()) MyPlace.NoOneChosen else MyPlace.SharedWith(names)
     }

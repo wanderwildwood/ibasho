@@ -85,6 +85,9 @@ public class Settings extends HashMap<Integer, Object> {
     // a move last caused one.
     public static final int SET_STEADY_MOTION = 136;
     public static final int SET_STEADY_MOTION_LAST = 137;
+    // Share with everyone on the server, people who join later included (the join slice,
+    // 2026-12-05): the per-person list above is then not consulted.
+    public static final int SET_FAMILY_SHARE_ALL = 138;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -139,6 +142,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_LOCATE_BY_CELL:
                 case SET_NOTES_ON:
                 case SET_STEADY_MOTION:
+                case SET_FAMILY_SHARE_ALL:
                     return false;
                 case SET_NOTES_BATTERY:
                     return true;

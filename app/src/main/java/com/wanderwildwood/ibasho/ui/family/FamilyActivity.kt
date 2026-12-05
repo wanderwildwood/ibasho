@@ -91,6 +91,7 @@ private fun FamilyScreen() {
 
     var load by remember { mutableStateOf<Load>(Load.Looking) }
     var sharing by remember { mutableStateOf(repo.isSharing) }
+    var everyone by remember { mutableStateOf(repo.sharesWithAll) }
     var busy by remember { mutableStateOf(false) }
     var failedChange by remember { mutableStateOf(false) }
     var reloads by remember { mutableStateOf(0) }
@@ -117,6 +118,7 @@ private fun FamilyScreen() {
                 failedChange = true
             }
             sharing = repo.isSharing
+            everyone = repo.sharesWithAll
             busy = false
             reloads++
         }
@@ -143,6 +145,14 @@ private fun FamilyScreen() {
                 stringResource(
                     if (sharing) R.string.family_share_on_text else R.string.family_share_off_text
                 )
+            )
+        }
+        if (sharing) item {
+            CheckRow(
+                text = stringResource(R.string.family_share_everyone),
+                checked = everyone,
+                enabled = !busy,
+                onChange = { on -> change { repo.setSharesWithAll(on) } },
             )
         }
         if (sharing) steadyItems(steady, onSteady = { steady = it })

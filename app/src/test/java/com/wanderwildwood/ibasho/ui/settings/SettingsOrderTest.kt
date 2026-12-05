@@ -19,7 +19,7 @@ class SettingsOrderTest {
     @Test fun everyRowOnceInItsGroup() {
         assertEquals(
             listOf(
-                listOf(Action.SERVER, Action.FAMILY, Action.PLACES, Action.NOTES),
+                listOf(Action.SERVER, Action.INVITE, Action.FAMILY, Action.PLACES, Action.NOTES),
                 listOf(Action.THIS_PHONE, Action.COMMANDS, Action.ACCESS_CONTROL),
                 listOf(Action.LOCATION_SOURCES),
                 listOf(Action.EXPORT, Action.IMPORT),

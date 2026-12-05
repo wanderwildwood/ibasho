@@ -102,6 +102,7 @@ class SettingsFragment : TaggedFragment() {
             } else {
                 Intent(context, FMDServerActivity::class.java)
             }
+            SettingsEntry.Action.INVITE -> settingIntent = Intent(context, com.wanderwildwood.ibasho.ui.join.InviteActivity::class.java)
             SettingsEntry.Action.FAMILY -> settingIntent = Intent(context, FamilyActivity::class.java)
             SettingsEntry.Action.PLACES -> settingIntent = Intent(context, PlacesActivity::class.java)
             SettingsEntry.Action.NOTES -> settingIntent = Intent(context, NotesActivity::class.java)

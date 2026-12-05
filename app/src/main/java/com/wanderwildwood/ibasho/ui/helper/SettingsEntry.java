@@ -22,7 +22,7 @@ public class SettingsEntry {
 
     /** What a row opens. The list is matched on this, never on a row's position. */
     public enum Action {
-        SERVER, FAMILY, PLACES, NOTES,
+        SERVER, INVITE, FAMILY, PLACES, NOTES,
         THIS_PHONE, COMMANDS, ACCESS_CONTROL,
         LOCATION_SOURCES,
         EXPORT, IMPORT,
@@ -33,6 +33,7 @@ public class SettingsEntry {
     /** The rows in order; true where a row begins a new group. */
     public static final List<Row> ORDER = Collections.unmodifiableList(Arrays.asList(
             new Row(Action.SERVER, R.string.Settings_FMDServer, true),
+            new Row(Action.INVITE, R.string.invite_title, false),
             new Row(Action.FAMILY, R.string.Settings_Family, false),
             new Row(Action.PLACES, R.string.places_title, false),
             new Row(Action.NOTES, R.string.notes_title, false),
@@ -98,6 +99,11 @@ public class SettingsEntry {
         List<SettingsEntry> entries = new ArrayList<>();
         boolean carry = false;
         for (Row r : rows(BuildConfig.DEBUG)) {
+            // Inviting needs a server account; without one the row is not shown.
+            if (r.action == Action.INVITE
+                    && !com.wanderwildwood.ibasho.data.SettingsRepository.Companion.getInstance(context).serverAccountExists()) {
+                continue;
+            }
             if (r.action == Action.THIS_PHONE && !withThisPhone) {
                 carry = r.startsGroup;
                 continue;

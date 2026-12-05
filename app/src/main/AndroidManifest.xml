@@ -103,6 +103,36 @@
         <activity
             android:name=".ui.family.FamilyActivity"
             android:label="@string/family_title" />
+        <!-- Joining a family from an invite (docs/OVERNIGHT-1205.md, slice join). The https link
+             sits on the family server's own address, which differs in every household, so any
+             host is claimed, narrowed by the path. Without verification Android 12 hands such a
+             link to the browser first; the server's page at that path then offers the ibasho://
+             link (docs/SERVER-TODO-1205.md), and a pasted message works with no server change. -->
+        <activity
+            android:name=".ui.join.JoinActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:label="@string/join_title"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+                <data android:pathPattern=".*/whereabouts/join" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ibasho" android:host="join" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.join.InviteActivity"
+            android:label="@string/invite_title"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.family.PersonActivity"
             android:label="@string/app_name" />

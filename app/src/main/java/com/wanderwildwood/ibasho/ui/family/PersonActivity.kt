@@ -109,7 +109,7 @@ private fun PersonScreen(name: String, resumes: Int) {
     var busy by remember { mutableStateOf(false) }
     var failedChange by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(repo.isSharing) }
-    var chosen by remember { mutableStateOf(repo.chosen) }
+    var chosen by remember { mutableStateOf(repo.chosenNow) }
 
     LaunchedEffect(reloads) {
         if (reloads == 0) return@LaunchedEffect
@@ -121,7 +121,7 @@ private fun PersonScreen(name: String, resumes: Int) {
             failed = true
         }
         sharing = repo.isSharing
-        chosen = repo.chosen
+        chosen = repo.chosenNow
         looking = false
     }
 
@@ -137,7 +137,7 @@ private fun PersonScreen(name: String, resumes: Int) {
                 failedChange = true
             }
             sharing = repo.isSharing
-            chosen = repo.chosen
+            chosen = repo.chosenNow
             busy = false
             reloads++
         }
