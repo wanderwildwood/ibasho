@@ -6,7 +6,7 @@ ring, or lock it.
 Whereabouts sends a phone's location to a server you run yourself. The location
 is encrypted on the phone before it leaves, so the server holds it without being
 able to read it: only the password chosen on the device can open it, and it
-cannot be reset. Commands can also be sent by SMS, with no server involved at
+cannot be reset. Commands can also be sent by text, with no server involved at
 all.
 
 Built for a 4.3" e-ink phone, so: no animation, no color, one screen where one
@@ -67,9 +67,9 @@ passwords are not checked for an hour, and each one it sends meanwhile starts
 its hour again; everyone else's still are. After 30 wrong ones within an hour
 from all senders together, no password sent that way is checked until the hour
 is over, so someone sending wrong passwords from many numbers can still keep
-yours out for a while. The phone says when either happens. Numbers on the
-allowed list and your server keep working. Passwords
-are shown as `***` in the notice that a command ran and in the app's log.
+yours out for a while. The phone says when either happens. Numbers listed
+under Phone numbers in Access control, and your server, keep working. Passwords
+are shown as `***` in the notification that a command ran and in the app's log.
 
 **It cannot take a photograph.** The camera command is gone, along with the
 camera permission. A silent photo is something the person holding the phone

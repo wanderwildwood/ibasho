@@ -205,7 +205,7 @@
     <!-- Toast when logging in or registering seemed to work but left no account behind -->
     <string name="server_login_no_user_id">Failed: no user id</string>
     <string name="Settings_FMDServer_AddAccount">Server: Log in</string>
-    <string name="Settings_FMDServer_Info">With a server you can send commands over the internet, from the server to the app. You can also see the phone\'s place on a map. How to run your own server is on the website.</string>
+    <string name="Settings_FMDServer_Info">Log in to your family\'s server, or make an account on it, to see each other here. If someone sent you an invite, use \"Join with an invite\" on the main screen instead: it does all of this for you. The server can also send this phone commands and show its place on a map. How to run your own server is on the website.</string>
     <string name="Settings_FMDServer_open_website">Server website</string>
     <string name="Settings_FMDServer_Server_Url">Server address</string>
     <string name="Settings_FMDServer_Login">Log in</string>
@@ -253,7 +253,7 @@
     <string name="access_tab_sms_password">Text passwords</string>
     <string name="access_tab_notification_password">Notification passwords</string>
 
-    <string name="access_permission_hint">For each entry, you can choose which commands are allowed. By default, new entries are restricted to the most basic commands.</string>
+    <string name="access_permission_hint">Each number or password can run only the commands ticked for it. New ones start with the basic commands.</string>
 
     <string name="access_phone_number_hint">These numbers can send commands to Whereabouts by text, as \"%s command\".</string>
     <string name="access_phone_number_empty">No phone numbers yet. Add one with a button below.</string>
@@ -468,7 +468,7 @@
 
     <string name="transport_sms_title">Texts</string>
     <string name="transport_sms_description">Send commands to this phone by text. For example, text \"%s help\" to it, and Whereabouts texts back.</string>
-    <string name="transport_sms_description_auth">Only phone numbers that are in the allowlist can send commands. To send commands from a phone number that is not in the allowlist, you can define and include a password: \"%s your-password help\". For convenience, so that you don\'t have to re-type the password every time, this new phone number is added to a temporary allowlist for the next 10 minutes.</string>
+    <string name="transport_sms_description_auth">Only numbers listed under Phone numbers in Access control can send commands. From another number, set a password under Text passwords and include it: \"%s your-password help\". That number can then send commands without the password for the next 10 minutes.</string>
     <string name="transport_sms_description_note">Texts may cost you and the person texting you. They work only once the SIM card is unlocked (after a restart, say).</string>
 
     <string name="transport_notification_reply_title">Notification reply</string>
@@ -492,7 +492,7 @@
     <string name="Notification_Usage">Usage</string>
     <string name="Notification_Usage_Description">Notifications when Whereabouts is receiving commands</string>
     <string name="Pin_Usage">Password usage</string>
-    <string name="Notification_Pin_Usage_Description">Notifications when Whereabouts is accessed is via a password</string>
+    <string name="Notification_Pin_Usage_Description">A notification when someone uses a password to send Whereabouts a command</string>
     <string name="Notification_Server" translatable="false">Server</string>
     <string name="Notification_Server_Description">Notifications related to the server</string>
     <string name="Notification_Security">Security</string>
@@ -618,7 +618,7 @@
     <string name="Settings_Family">Sharing my place</string>
     <string name="family_title">Sharing my place</string>
     <string name="family_share_my_place">Share where this phone was last</string>
-    <string name="family_share_off_text">Off. No one in the family sees where this phone is. Tick it to choose who may.</string>
+    <string name="family_share_off_text">Off. No one in the family sees where this phone is. Turn it on to choose who may.</string>
     <string name="family_share_on_text">On. The people ticked below see where this phone was last, sealed so only they can open it. No trail is kept. Someone new is asked about first, on the main screen.</string>
     <string name="family_share_with_them">Share my place with them</string>
     <string name="family_saving">Saving…</string>
