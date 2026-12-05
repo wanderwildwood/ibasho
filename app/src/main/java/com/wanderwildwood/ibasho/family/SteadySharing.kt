@@ -77,16 +77,22 @@ object SteadySharing {
         val settings = SettingsRepository.getInstance(app)
         if (!(settings.get(Settings.SET_FAMILY_SHARING) as Boolean)) return
         if (!uploadsOn(app) || !settings.serverAccountExists() || ConnectionPause.isPaused(app)) return
-        if (!LocationPermission().isForegroundGranted(app)) return
         if (!NetworkUtils.isNetworkAvailable(app)) return
         val now = System.currentTimeMillis()
         val lastUpload = (settings.get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong()
-        if (!SteadyLogic.catchUp(now, lastUpload, intervalMinutes(app), lastCatchUp)) return
+        // The upload's locate needs location all the time, not only while the app is in use:
+        // with less, a catch-up was sure to fail and still held off the next one for ten
+        // minutes, the one after "Allow all the time" included (hunt 12-05).
+        val canLocate = LocationPermission().isGranted(app)
+        if (!SteadyLogic.catchUp(now, lastUpload, intervalMinutes(app), lastCatchUp, canLocate)) return
         lastCatchUp = now
         app.log().i(TAG, "Sharing on but nothing sent lately: uploading now")
         // The regular job, run now: it locates, uploads, and keeps the pace from here.
         ServerLocationUploadService.scheduleRecurring(app)
     }
+
+    private fun familySharing(context: Context): Boolean =
+        SettingsRepository.getInstance(context).get(Settings.SET_FAMILY_SHARING) as Boolean
 
     fun hasMotionSensor(context: Context): Boolean = motionSensor(context) != null
 
@@ -105,7 +111,9 @@ object SteadySharing {
     fun sync(context: Context) {
         val app = context.applicationContext
         val settings = SettingsRepository.getInstance(app)
-        val wanted = motionOn(app) && uploadsOn(app) &&
+        // The move upload belongs to sharing my place: with sharing off it stops listening (its
+        // choice is hidden then, so it could not be turned off there; hunt 12-05).
+        val wanted = motionOn(app) && uploadsOn(app) && familySharing(app) &&
             settings.serverAccountExists() && !ConnectionPause.isPaused(app)
         if (wanted) arm(app) else disarm(app)
     }
@@ -141,7 +149,7 @@ object SteadySharing {
     private fun onMoved(context: Context) {
         val settings = SettingsRepository.getInstance(context)
         // Nothing to send to, or uploads switched off since it was armed: stay off.
-        if (!settings.serverAccountExists() || !uploadsOn(context)) {
+        if (!settings.serverAccountExists() || !uploadsOn(context) || !familySharing(context)) {
             sync(context)
             return
         }

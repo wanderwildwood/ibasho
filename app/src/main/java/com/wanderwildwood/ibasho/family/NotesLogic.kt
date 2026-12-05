@@ -121,8 +121,11 @@ object SteadyLogic {
      * taken one from this phone ([lastUpload] 0 or -1), or the last is over two intervals old,
      * so the job is plainly held back (it waits a whole interval after a locate that failed, say
      * for want of location; hunt 12-05). [lastTry] is the last catch-up, 0 for none.
+     * [canLocate]: location is allowed all the time. Without it the locate is sure to fail, so
+     * no catch-up is spent on it (nor its gap started).
      */
-    fun catchUp(nowMillis: Long, lastUpload: Long, intervalMinutes: Long, lastTry: Long): Boolean {
+    fun catchUp(nowMillis: Long, lastUpload: Long, intervalMinutes: Long, lastTry: Long, canLocate: Boolean = true): Boolean {
+        if (!canLocate) return false
         if (lastTry > 0L && nowMillis - lastTry in 0 until CATCH_UP_GAP_MILLIS) return false
         if (lastUpload <= 0L) return true
         return nowMillis - lastUpload > 2 * intervalMinutes.coerceAtLeast(1L) * 60_000L

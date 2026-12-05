@@ -165,4 +165,16 @@ class NotesLogicTest {
         // A clock set back does not block it for good.
         assertTrue(SteadyLogic.catchUp(t0, -1L, 30, t0 + 60 * min))
     }
+
+    @Test fun noCatchUpIsSpentWithoutLocationAllTheTime() {
+        // Hunt 12-05: "While using the app" only. The locate would fail, so nothing is tried,
+        // and no gap starts that would hold off the catch-up once "all the time" is allowed.
+        val t0 = 1_733_400_000_000L
+        val min = 60_000L
+        assertFalse(SteadyLogic.catchUp(t0, -1L, 30, 0L, canLocate = false))
+        // Allowed a minute later, nothing tried before: it goes at once.
+        assertTrue(SteadyLogic.catchUp(t0 + min, -1L, 30, 0L, canLocate = true))
+        // Whereas a try that was spent holds the next off for the gap.
+        assertFalse(SteadyLogic.catchUp(t0 + min, -1L, 30, t0, canLocate = true))
+    }
 }
