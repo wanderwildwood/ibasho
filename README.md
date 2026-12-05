@@ -1,6 +1,7 @@
 # 居場所 ibasho — Whereabouts
 
-Find your phone when it is lost: see where it is, make it ring, or lock it.
+See where your family is, and find your phone when it is lost: see where it is, make it
+ring, or lock it.
 
 Whereabouts sends a phone's location to a server you run yourself. The location
 is encrypted on the phone before it leaves, so the server holds it without being
@@ -15,6 +16,37 @@ screen will do.
 |---|---|
 | ![Setting up: texts only, or texts and a server](screenshots/1-setup.png) | ![Ready: what a phone you trust can text it](screenshots/2-ready.png) |
 | ![The commands it answers, and what each needs](screenshots/3-commands.png) | ![Settings: Server, Family, Commands and more](screenshots/4-settings.png) |
+
+## Family
+
+The app opens on your family: one entry a person, with how far away they are, how long ago
+that place was sent, and their battery. Tap someone for their own screen.
+
+- **Sharing.** Under **Settings → Sharing my place** you choose who sees where this phone
+  was last. Each time the phone sends its place (every 15 minutes, half hour or hour, as you
+  set it), each person you ticked gets a copy sealed on the phone so only they can open it.
+  Only the last place is kept, never a trail. Someone new on the server is asked about on
+  the main screen ("Nina is new here. Share your place with Nina?"); nothing is shared with
+  them before you say so.
+- **Joining.** **Invite someone** sends one message with a link. The new person opens it in
+  Whereabouts (or pastes it under **Join with an invite**), types a name, and is in; their phone shares with everyone already there,
+  ticked for them, and they can untick anyone. The invite carries your server's sign-up
+  code, so send it only to the person you mean.
+- **Places.** Name Home, School and so on, from where you are, where someone is, or typed
+  coordinates. The main screen then says "At School since 8:05 AM". Places live on each
+  phone; nothing about them goes to the server.
+- **Arrive and leave notes.** Off until you turn them on. About every 15 minutes the phone
+  looks, and tells you "Tomas arrived at School", "Tomas left School", or that someone's
+  battery is low.
+- **"Where are you now?"** asks the phones of the people who share with you for a fresh
+  place. Each asked phone looks once and sends its place, as it always does, to everyone it
+  shares with; the screen shows the newer place as it comes in, over the next two minutes or
+  so. You can ask the same person once every two minutes. Only someone a phone shares with can ask
+  it, the asked phone shows a quiet line ("Ada asked where you are"), and one switch, **Let
+  family ask where I am**, turns asking off. An iPhone sharing through the Overland app
+  cannot be woken, so it shows "Updates on its own". Asking needs a Whereabouts server that
+  knows how; with any other server the button looks again at the newest places the server
+  holds.
 
 ## What it does not do
 

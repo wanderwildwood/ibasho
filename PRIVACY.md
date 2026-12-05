@@ -1,7 +1,7 @@
 # Privacy
 
 Whereabouts sends the phone's location only where you have set it up to: to your own
-server, to the people on that server you pick under Family, by text to the numbers you
+server, to the people on that server you pick under Sharing my place, by text to the numbers you
 allow, or as a reply in a messaging app to a message that carries your password. Nothing is
 sent to this project, and there is no account with anyone but your own server.
 
@@ -17,6 +17,17 @@ sent to this project, and there is no account with anyone but your own server.
   heading, how it was found (satellites or network), the phone's battery level and the time.
   Only the last place is kept, never a trail. The server cannot read the copies, but it learns
   whom you share with and when each place was taken, not where.
+- **"Where are you now?"** Someone you share with can ask this phone for a fresh place,
+  unless you turn **Let family ask where I am** off. The server wakes the phone with the same
+  empty push a command uses; the phone takes one fresh fix and shares it as above, with
+  everyone you share with, and shows a quiet line saying who asked. The server keeps who
+  asked whom, and when, for ten minutes, and never the place. When you ask someone, the
+  same is kept about you.
+- **Named places and notes** stay on this phone. Home, School and the rest are never sent
+  anywhere, and arrive and leave notes are worked out on the phone from the places the others
+  already share with you.
+- **Invites.** An invite is a message you send yourself, through the app you pick. It carries
+  your server's address and its sign-up code, so anyone who has it can make an account there.
 - **Mozilla's push service**, while a server is set up and the built-in push connection is
   chosen, so commands reach the phone. It learns that the phone is connected and when your
   server wakes it, not what the command is. Another push app can be chosen instead.
