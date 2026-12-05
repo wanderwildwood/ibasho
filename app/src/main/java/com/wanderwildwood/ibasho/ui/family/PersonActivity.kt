@@ -156,6 +156,7 @@ private fun PersonScreen(name: String, resumes: Int) {
             repo.ask(name)
             asking = false
             askedAt = System.currentTimeMillis()
+            ticks++ // redraw the line at once with the answer just recorded (final check 12-05)
         }
     }
 

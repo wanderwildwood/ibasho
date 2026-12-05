@@ -293,6 +293,9 @@ private fun People(resumes: Int) {
             }
             asking = false
             askedAt = System.currentTimeMillis()
+            // The lines read what was asked, which is not screen state: redraw them now, not
+            // only at the first follow-up look 15 s later (final check 12-05).
+            ticks++
         }
     }
 
