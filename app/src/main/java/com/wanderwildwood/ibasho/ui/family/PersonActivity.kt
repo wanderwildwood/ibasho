@@ -189,14 +189,16 @@ private fun PersonScreen(name: String, resumes: Int) {
     ) {
         if (failed) item { TextMMD(stringResource(R.string.family_load_failed)) }
         if (row == null) {
-            item {
-                TextMMD(
-                    if (looking || look == null) stringResource(R.string.family_looking)
-                    else stringResource(R.string.person_gone, name)
-                )
+            // "Looking…" only while a look is out: after a failed first look the line above
+            // already says so, and "Looking…" stayed with nothing looking (hunt 12-05).
+            when {
+                looking -> item { TextMMD(stringResource(R.string.family_looking)) }
+                look != null -> item { TextMMD(stringResource(R.string.person_gone, name)) }
             }
             return@PagedColumn
         }
+        val keyChanged = row.keyChanged || row.seen == Seen.KeyChanged
+        val prints = repo.fingerprintsOf(row.person)
         val seen = row.seen
         if (seen is Seen.Place) {
             item {
@@ -242,16 +244,27 @@ private fun PersonScreen(name: String, resumes: Int) {
             }
         } else {
             item {
-                TextMMD(
-                    when {
-                        seen == Seen.NotSharing && HomeLogic.newHere(now, repo.joinedMillis) -> gentle
-                        // This screen is the check the main screen's "tap to check it" leads to.
-                        seen == Seen.KeyChanged -> stringResource(R.string.person_key_changed)
-                        else -> stateText(seen)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TextMMD(
+                        when {
+                            seen == Seen.NotSharing && HomeLogic.newHere(now, repo.joinedMillis) -> gentle
+                            // This screen is the check the main screen's "tap to check it" leads to.
+                            seen == Seen.KeyChanged -> stringResource(R.string.person_key_changed)
+                            else -> stateText(seen)
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    // The explanation with it, so page 1 is not half empty and "below" means
+                    // the keys that follow (hunt 12-05).
+                    if (seen == Seen.KeyChanged) TextMMD(stringResource(R.string.family_key_changed_text))
+                }
             }
+        }
+        // A changed key: the keys to compare come first, then Trust, before anything else.
+        if (keyChanged) {
+            if (seen != Seen.KeyChanged) item { TextMMD(stringResource(R.string.family_key_changed_text)) }
+            prints?.let { item { KeyLines(it) } }
+            item { ArmedTrustButton(enabled = !busy, onTrust = { change { repo.acceptNewKey(name) } }) }
         }
 
         // "Where are you now?" for this one person: a button when the server can wake their
@@ -306,10 +319,6 @@ private fun PersonScreen(name: String, resumes: Int) {
         if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
         if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }
 
-        if (row.keyChanged || seen == Seen.KeyChanged) {
-            item { TextMMD(stringResource(R.string.family_key_changed_text)) }
-            item { ArmedTrustButton(enabled = !busy, onTrust = { change { repo.acceptNewKey(name) } }) }
-        }
-        repo.fingerprintsOf(row.person)?.let { prints -> item { KeyLines(prints) } }
+        if (!keyChanged) prints?.let { item { KeyLines(it) } }
     }
 }

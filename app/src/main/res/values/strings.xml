@@ -796,7 +796,7 @@
     <string name="family_fingerprint_new">New key: %1$s</string>
     <string name="family_fingerprint_first">Key this phone saw first: %1$s</string>
     <string name="family_my_key">This phone\'s key: %1$s. Someone checking your key compares it with this.</string>
-    <string name="person_key_changed">Their key changed, so their place is not shown. Check the new key below.</string>
+    <string name="person_key_changed">Their key changed, so their place is not shown.</string>
     <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
     <string name="about_write_to">Write to %1$s</string>
     <string name="about_no_mail_app">No email app is installed. The address is %1$s.</string>
