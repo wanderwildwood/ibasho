@@ -783,6 +783,7 @@
     <string name="steady_every_60">Every hour</string>
     <string name="steady_note">More often keeps your place fresher and uses more battery.</string>
     <string name="steady_now_off">Now this phone sends its place only when asked.</string>
+    <string name="steady_now_off_no_ask">Now this phone does not send its place to the family. Choose how often above.</string>
     <string name="steady_now_other">Now every %1$d min, as set under Settings, Server.</string>
     <string name="steady_motion">Also soon after this phone starts moving</string>
     <string name="steady_motion_note">At most once every 15 min.</string>

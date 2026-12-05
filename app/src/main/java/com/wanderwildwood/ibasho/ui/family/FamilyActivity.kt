@@ -199,7 +199,11 @@ private fun FamilyScreen() {
                 )
             }
         }
-        if (sharing) steadyItems(steady, onSteady = { steady = it })
+        if (sharing) {
+            // "Only when asked" is true only while someone can ask (hunt 6).
+            val askable = (looked?.look?.askingAllowed ?: repo.askingAllowed) && looked?.look?.hasPush != false
+            steadyItems(steady, askable, onSteady = { steady = it })
+        }
         if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
         if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }
 
@@ -256,7 +260,7 @@ private data class Steady(
  * after it starts moving where the phone has the sensor for it (or the choice is already on, so
  * it can be turned off).
  */
-private fun LazyListScope.steadyItems(steady: Steady, onSteady: (Steady) -> Unit) {
+private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady: (Steady) -> Unit) {
     val chosen = SteadyLogic.chosen(steady.uploadsOn, steady.interval)
     // The heading and its three choices are one row, so a page never ends on the heading alone
     // with the choices on the next (hunt 12-05). About 240 dp: it fits any page.
@@ -301,8 +305,11 @@ private fun LazyListScope.steadyItems(steady: Steady, onSteady: (Steady) -> Unit
     if (chosen == null) {
         item {
             TextMMD(
-                if (!steady.uploadsOn) stringResource(R.string.steady_now_off)
-                else stringResource(R.string.steady_now_other, steady.interval.toInt()),
+                when {
+                    !steady.uploadsOn && askable -> stringResource(R.string.steady_now_off)
+                    !steady.uploadsOn -> stringResource(R.string.steady_now_off_no_ask)
+                    else -> stringResource(R.string.steady_now_other, steady.interval.toInt())
+                },
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
