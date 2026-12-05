@@ -20,7 +20,7 @@ class SettingsOrderTest {
         assertEquals(
             listOf(
                 listOf(Action.SERVER, Action.FAMILY),
-                listOf(Action.COMMANDS, Action.ACCESS_CONTROL),
+                listOf(Action.THIS_PHONE, Action.COMMANDS, Action.ACCESS_CONTROL),
                 listOf(Action.LOCATION_SOURCES),
                 listOf(Action.EXPORT, Action.IMPORT),
                 listOf(Action.LANGUAGE, Action.SETUP_GUIDE),

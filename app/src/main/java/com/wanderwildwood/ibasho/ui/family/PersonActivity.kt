@@ -1,0 +1,215 @@
+package com.wanderwildwood.ibasho.ui.family
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.mudita.mmd.components.buttons.OutlinedButtonMMD
+import com.mudita.mmd.components.text.TextMMD
+import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import com.wanderwildwood.ibasho.R
+import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.family.HomeLogic
+import com.wanderwildwood.ibasho.ui.FmdActivity
+import com.wanderwildwood.ibasho.ui.PagedColumn
+import com.wanderwildwood.ibasho.ui.theme.AppTheme
+import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * One person, opened from the main screen: where they were last, a way to open it in a map, whether
+ * this phone shares its place with them, and their key. Shows the main screen's last look at once
+ * and looks again when pulled down or after a change.
+ */
+class PersonActivity : FmdActivity() {
+
+    companion object {
+        private const val EXTRA_NAME = "name"
+
+        fun intent(context: Context, name: String): Intent =
+            Intent(context, PersonActivity::class.java).putExtra(EXTRA_NAME, name)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val name = intent.getStringExtra(EXTRA_NAME)
+        if (name.isNullOrEmpty()) {
+            finish()
+            return
+        }
+        setContent {
+            AppTheme {
+                Scaffold(topBar = {
+                    TopAppBarMMD(
+                        title = { TextMMD(name) },
+                        navigationIcon = {
+                            IconButton(onClick = { finish() }) {
+                                Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back))
+                            }
+                        },
+                    )
+                }) { pad ->
+                    Box(Modifier.padding(pad)) { PersonScreen(name) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonScreen(name: String) {
+    val context = LocalContext.current
+    val repo = remember { FamilyRepository.getInstance(context) }
+    val settings = remember { SettingsRepository.getInstance(context) }
+    val scope = rememberCoroutineScope()
+
+    var look by remember { mutableStateOf(repo.lastLook) }
+    var looking by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    // Looks at once only when the main screen has not looked yet.
+    var reloads by remember { mutableIntStateOf(if (repo.lastLook == null) 1 else 0) }
+    var busy by remember { mutableStateOf(false) }
+    var failedChange by remember { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf(repo.isSharing) }
+    var chosen by remember { mutableStateOf(repo.chosen) }
+
+    LaunchedEffect(reloads) {
+        if (reloads == 0) return@LaunchedEffect
+        looking = true
+        try {
+            look = repo.look()
+            failed = false
+        } catch (e: Exception) {
+            failed = true
+        }
+        sharing = repo.isSharing
+        chosen = repo.chosen
+        looking = false
+    }
+
+    /** Runs a change, then looks again so the screen shows what the server now holds. */
+    fun change(action: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        failedChange = false
+        scope.launch {
+            try {
+                action()
+            } catch (e: Exception) {
+                failedChange = true
+            }
+            sharing = repo.isSharing
+            chosen = repo.chosen
+            busy = false
+            reloads++
+        }
+    }
+
+    val row = look?.rows?.firstOrNull { it.person.name == name }
+    val self = remember(look) {
+        settings.getLastKnownLocation()
+            ?.takeIf { HomeLogic.selfUsable(System.currentTimeMillis(), it.timeMillis) }
+    }
+    val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
+
+    PagedColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        onPullAtTop = { if (!looking && !busy) reloads++ },
+    ) {
+        if (failed) item { TextMMD(stringResource(R.string.family_load_failed)) }
+        if (row == null) {
+            item {
+                TextMMD(
+                    if (looking || look == null) stringResource(R.string.family_looking)
+                    else stringResource(R.string.person_gone, name)
+                )
+            }
+            return@PagedColumn
+        }
+        val seen = row.seen
+        if (seen is Seen.Place) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
+                    TextMMD(seenLine(seen))
+                    TextMMD(HomeLogic.rounded(seen.lat, seen.lon))
+                    seen.accuracy?.takeIf { it > 0f && it.isFinite() }?.let {
+                        TextMMD(stringResource(R.string.person_accuracy, it.roundToInt()))
+                    }
+                }
+            }
+            item {
+                OutlinedButtonMMD(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { openInMap(context, name, seen) },
+                ) { TextMMD(stringResource(R.string.family_open_in_map)) }
+            }
+        } else {
+            item { TextMMD(stateText(seen), style = MaterialTheme.typography.bodyLarge) }
+        }
+
+        item {
+            // Ticking someone while sharing is off turns sharing on too: one tick is the whole
+            // job for the person setting up (decided 2026-12-05, for an easy start).
+            CheckRow(
+                text = stringResource(R.string.person_share_with, name),
+                checked = sharing && name in chosen,
+                enabled = !busy,
+                onChange = { on ->
+                    change {
+                        if (on) {
+                            repo.setChosen(name, true)
+                            if (!repo.isSharing) repo.setSharing(true)
+                        } else {
+                            repo.setChosen(name, false)
+                        }
+                    }
+                },
+            )
+        }
+        if (!sharing && (chosen - name).isNotEmpty()) {
+            item { TextMMD(stringResource(R.string.person_share_turns_on)) }
+        }
+        if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
+        if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }
+
+        if (row.keyChanged || seen == Seen.KeyChanged) {
+            item { TextMMD(stringResource(R.string.family_key_changed_text)) }
+            item { ArmedTrustButton(enabled = !busy, onTrust = { change { repo.acceptNewKey(name) } }) }
+        }
+        repo.fingerprintOf(row.person)?.let { fp ->
+            item { TextMMD(stringResource(R.string.family_fingerprint, fp)) }
+        }
+    }
+}

@@ -67,6 +67,18 @@ class FamilyRepository private constructor(private val context: Context) {
     @Volatile
     private var identity: Pair<String, FamilyCrypto.Identity>? = null
 
+    /**
+     * The last look, kept in memory only, so a person's own screen and the main screen show the
+     * same thing at once and look again only when asked or when it has grown old.
+     */
+    @Volatile
+    var lastLook: Look? = null
+        private set
+
+    @Volatile
+    var lastLookAt: Long = 0L
+        private set
+
     private val api get() = FmdServerApiV2Repository.getInstance(FmdServerApiV2RepoSpec(context))
 
     /** Family sharing needs a server account on the current protocol. */
@@ -242,7 +254,10 @@ class FamilyRepository private constructor(private val context: Context) {
             }
             Row(p, seen, p.name in chosenNow, p.name in changed)
         }
-        Look(me, rows)
+        Look(me, rows).also {
+            lastLook = it
+            lastLookAt = System.currentTimeMillis()
+        }
     }
 
     /** The fingerprint of a person's pinned key, to compare in person. */
@@ -253,5 +268,7 @@ class FamilyRepository private constructor(private val context: Context) {
     /** Called on log-out: forget the cached identity. */
     fun forget() {
         identity = null
+        lastLook = null
+        lastLookAt = 0L
     }
 }

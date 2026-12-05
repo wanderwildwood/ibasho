@@ -1,0 +1,94 @@
+package com.wanderwildwood.ibasho.family
+
+import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import java.util.Locale
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * The decisions behind the main screen, kept free of Android so they can be tested.
+ *
+ * Where someone is reads as a distance from this phone, not a street or a town: naming a place
+ * from coordinates would mean asking a map service, and nothing here talks to anyone but the
+ * family's own server (decided 2026-12-05). Named places the family sets up come later.
+ */
+object HomeLogic {
+
+    /** Closer than this reads as "close to you" rather than a distance. */
+    const val NEAR_METERS = 150.0
+
+    /** This phone's own last place is used for distances only while it is this fresh. */
+    const val SELF_FRESH_MILLIS = 6 * 3_600_000L
+
+    /** Great-circle distance in meters (haversine, mean earth radius). */
+    fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6_371_008.8
+        val p1 = Math.toRadians(lat1)
+        val p2 = Math.toRadians(lat2)
+        val dp = p2 - p1
+        val dl = Math.toRadians(lon2 - lon1)
+        val a = sin(dp / 2).pow(2) + cos(p1) * cos(p2) * sin(dl / 2).pow(2)
+        return 2 * r * asin(sqrt(a.coerceIn(0.0, 1.0)))
+    }
+
+    sealed interface Distance {
+        data object Near : Distance
+        /** In tenths, so 12 is 1.2. */
+        data class Miles(val tenths: Int) : Distance
+        data class Km(val tenths: Int) : Distance
+    }
+
+    /** Miles where road signs use them, kilometers everywhere else. */
+    fun usesMiles(country: String): Boolean = country.uppercase(Locale.ROOT) in setOf("US", "GB", "LR", "MM")
+
+    fun distance(meters: Double, miles: Boolean): Distance {
+        if (meters < NEAR_METERS) return Distance.Near
+        return if (miles) Distance.Miles((meters / 1609.344 * 10).roundToInt().coerceAtLeast(1))
+        else Distance.Km((meters / 100).roundToInt().coerceAtLeast(1))
+    }
+
+    /** "0.4", "12": a tenth below ten, whole numbers from ten up. */
+    fun number(tenths: Int): String =
+        if (tenths < 100) String.format(Locale.US, "%.1f", tenths / 10.0)
+        else ((tenths + 5) / 10).toString()
+
+    /** The place as plain coordinates, rounded to about a hundred meters. */
+    fun rounded(lat: Double, lon: Double): String = String.format(Locale.US, "%.3f, %.3f", lat, lon)
+
+    /** Whether this phone's own last place, taken at [selfMillis], is fresh enough to measure from. */
+    fun selfUsable(nowMillis: Long, selfMillis: Long): Boolean =
+        selfMillis > 0 && nowMillis - selfMillis in 0..SELF_FRESH_MILLIS
+
+    /**
+     * The order on the main screen: people whose place this phone can see first, then everyone
+     * else, each part by name, so a glance lands on the places.
+     */
+    fun order(rows: List<FamilyRepository.Row>, me: String): List<FamilyRepository.Row> =
+        rows.filter { it.person.name != me }
+            .sortedWith(compareBy({ it.seen !is Seen.Place }, { it.person.name.lowercase(Locale.ROOT) }))
+
+    /** "Tomas", "Tomas and Nina", "Ada, Tomas and Nina". */
+    fun joinNames(names: List<String>, and: String): String = when (names.size) {
+        0 -> ""
+        1 -> names[0]
+        else -> names.dropLast(1).joinToString(", ") + " $and " + names.last()
+    }
+
+    /** What the "Your place" line says. */
+    sealed interface MyPlace {
+        data object NotShared : MyPlace
+        data object NoOneChosen : MyPlace
+        data class SharedWith(val names: List<String>) : MyPlace
+    }
+
+    /** Only people still on the server count; a name chosen once and gone since is left out. */
+    fun myPlace(sharing: Boolean, chosen: Set<String>, present: List<String>): MyPlace {
+        if (!sharing) return MyPlace.NotShared
+        val names = present.filter { it in chosen }
+        return if (names.isEmpty()) MyPlace.NoOneChosen else MyPlace.SharedWith(names)
+    }
+}

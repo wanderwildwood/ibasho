@@ -34,7 +34,13 @@ import com.wanderwildwood.ibasho.warnings.PushWarningsKt;
 import kotlin.Unit;
 
 
-public class MainActivity extends FmdActivity {
+/**
+ * Finding this phone: the commands it answers and the channels they come by, with the settings
+ * tab. It was the first screen until Family took that place (2026-12-05); it is now opened from
+ * Settings, and from the notifications about commands. The checks made when the app opens (crash
+ * report, setup guide, server version, waiting commands, push) moved to MainActivity with it.
+ */
+public class ThisPhoneActivity extends FmdActivity {
 
     private static final String KEY_ACTIVE_FRAGMENT_TAG = "activeFragmentTag";
 
@@ -69,30 +75,7 @@ public class MainActivity extends FmdActivity {
         setupEdgeToEdgeAppBar(findViewById(R.id.fragment_container)); // shift the container down, too
 
         settings = SettingsRepository.Companion.getInstance(this);
-
-        // Around the CrashedActivity it can happen that the two activities run in different processes.
-        // In different processes, the SettingsRepository instance is different.
-        // This can result in an endless "Continue to MainActivity" loop, because one repo sets the
-        // flag to 0, but the other repo does not load the updated file.
-        // To make sure we load the status correctly, reload from disk.
-        settings.load();
-
-        if (((Number) settings.get(Settings.SET_APP_CRASHED_LOG_ENTRY)).intValue() == 1) {
-            Intent intent = new Intent(this, CrashedActivity.class);
-            startActivity(intent);
-            finish();
-            return;
-        }
-
-        // A new install starts with the setup guide. An existing one, already set up, is
-        // counted as done rather than being walked through what it has.
-        if (!(Boolean) settings.get(Settings.SET_SETUP_GUIDE_DONE)) {
-            if (settings.serverAccountExists() || (Boolean) settings.get(Settings.SET_FIRST_TIME_CONTACT_ADDED)) {
-                settings.set(Settings.SET_SETUP_GUIDE_DONE, true);
-            } else {
-                startActivity(new Intent(this, SetupGuideActivity.class));
-            }
-        }
+        toolbar.setTitle(R.string.this_phone_title);
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(navListener);
@@ -120,19 +103,6 @@ public class MainActivity extends FmdActivity {
 
         toFirstTab.setEnabled(activeFragment != commandsFragment);
 
-        if (settings.serverAccountExists()) {
-            checkServerVersion();
-
-            new ServerCommandDownloader(this).download();
-
-            if (!PushChoice.INSTANCE.isSetUp(this)) {
-                PushWarningsKt.showDialogMissingUnifiedPush(this, () -> {
-                    Intent intent = new Intent(this, FMDServerActivity.class);
-                    startActivity(intent);
-                    return Unit.INSTANCE;
-                });
-            }
-        }
     }
 
     @Override
@@ -215,23 +185,5 @@ public class MainActivity extends FmdActivity {
             AboutDialogKt.showAboutDialog(this);
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void checkServerVersion() {
-        isMinRequiredVersion(this, result -> {
-            if (result instanceof MinRequiredVersionResult.ServerOutdated outdated) {
-                String text = getString(R.string.server_version_upgrade_required_text)
-                        .replace("{CURRENT}", outdated.getActualVersion())
-                        .replace("{MIN}", outdated.getMinRequiredVersion());
-
-                new EInkAlertDialogBuilder(this)
-                        .setTitle(getString(R.string.server_version_upgrade_required_title))
-                        .setMessage(text)
-                        .setPositiveButton(getString(R.string.Ok), null)
-                        .setCancelable(false)
-                        .show();
-            }
-            return Unit.INSTANCE;
-        });
     }
 }

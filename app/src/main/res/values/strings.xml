@@ -606,8 +606,8 @@
     <string name="restricted_settings_app_info">App info</string>
 
     <!-- Family (docs/PLAN-family.md) -->
-    <string name="Settings_Family">Family</string>
-    <string name="family_title">Family</string>
+    <string name="Settings_Family">Sharing my place</string>
+    <string name="family_title">Sharing my place</string>
     <string name="family_share_my_place">Share where this phone was last</string>
     <string name="family_share_off_text">Off. No one in the family sees where this phone is. Tick it to choose who may.</string>
     <string name="family_share_on_text">On. Each time this phone uploads its place, the people ticked below get a copy only they can open. Only the last place is kept, never a trail.</string>
@@ -629,12 +629,53 @@
     <string name="family_seen_place_battery">Shares with you. Last place %1$s, battery %2$d%%.</string>
     <string name="family_seen_not_sharing">Not sharing with you.</string>
     <string name="family_seen_paused">Has turned sharing off.</string>
-    <string name="family_seen_not_set_up">Has not opened Family yet.</string>
+    <string name="family_seen_not_set_up">Has not set up sharing yet.</string>
     <string name="family_seen_key_changed">Their key changed, so their place is not shown.</string>
     <string name="family_seen_unreadable">What they shared could not be opened.</string>
     <string name="family_key_changed_text">Their key is not the one this phone saw first. That happens when an account is deleted and made again under the same name; it could also mean the server is passing someone else off as them. Check with them before you trust it.</string>
     <string name="family_trust">Trust their new key</string>
-    <string name="family_trust_armed">Tap again to trust it</string>
+    <string name="family_trust_armed">Trust their new key — tap again</string>
+
+    <!-- The main screen: the family, one entry a person. -->
+    <string name="home_settings">Settings</string>
+    <string name="home_about">About</string>
+    <string name="home_near_you">Close to you</string>
+    <string name="home_miles_from_you">About %1$s mi from you</string>
+    <string name="home_km_from_you">About %1$s km from you</string>
+    <string name="home_at_coordinates">At %1$s</string>
+    <string name="home_seen">%1$s</string>
+    <string name="home_seen_battery">%1$s · battery %2$d%%</string>
+    <string name="home_not_sharing">Not sharing with you</string>
+    <string name="home_paused">Has turned sharing off</string>
+    <string name="home_not_set_up">Has not set up sharing yet</string>
+    <string name="home_key_changed">Their key changed. Tap to check it.</string>
+    <string name="home_unreadable">What they shared could not be opened</string>
+    <string name="home_looking">Looking…</string>
+    <string name="home_load_failed">Could not reach the server. Pull down to try again.</string>
+    <string name="home_empty">No one else has joined this family server yet. Others join with its address and its registration token.</string>
+    <string name="home_my_place_off">Your place: not shared. Tap to choose who sees it.</string>
+    <string name="home_my_place_no_one">Your place: sharing is on, but no one is chosen yet.</string>
+    <string name="home_my_place_with">Your place: shared with %1$s</string>
+    <string name="home_and">and</string>
+    <string name="home_attention">This phone needs attention</string>
+    <string name="home_where_now">Where are you now?</string>
+    <string name="home_where_now_note">Shows the newest place each one has sent.</string>
+    <string name="home_welcome_title">Welcome</string>
+    <string name="home_welcome_text">Whereabouts shows where your family is, and finds this phone if it goes missing. Nothing is shared until you choose to share it.</string>
+    <string name="home_get_started">Get started</string>
+    <string name="home_no_server_text">This phone answers texts from the numbers you trust. To see your family here, join your family\'s server.</string>
+    <string name="home_join_server">Join a family server</string>
+    <string name="home_needs_current_text">Seeing your family needs this phone\'s server account on the current protocol.</string>
+
+    <!-- One person's own screen. -->
+    <string name="person_accuracy">Within %1$d m</string>
+    <string name="person_share_with">Share my place with %1$s</string>
+    <string name="person_share_turns_on">Ticking this also turns on sharing, for everyone you have chosen.</string>
+    <string name="person_gone">%1$s is no longer on this server.</string>
+
+    <!-- Settings as its own screen, and the old first screen behind it. -->
+    <string name="Settings_This_Phone">Finding this phone</string>
+    <string name="this_phone_title">This phone</string>
     <string name="family_fingerprint">Key: %1$s</string>
     <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
     <string name="about_write_to">Write to %1$s</string>

@@ -36,6 +36,7 @@ import com.wanderwildwood.ibasho.FilesPicker
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.ui.TaggedFragment
+import com.wanderwildwood.ibasho.ui.ThisPhoneActivity
 import com.wanderwildwood.ibasho.ui.access.AccessControlActivity
 import com.wanderwildwood.ibasho.ui.common.PasswordSetDialog
 import com.wanderwildwood.ibasho.ui.helper.SettingsEntry
@@ -82,7 +83,8 @@ class SettingsFragment : TaggedFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val settingsEntries = SettingsEntry.getSettingsEntries(view.context)
+        // Inside Finding this phone, its own row would only open the screen it is on.
+        val settingsEntries = SettingsEntry.getSettingsEntries(view.context, activity !is ThisPhoneActivity)
         view.findViewById<ComposeView>(R.id.listSettings).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent { AppTheme { SettingsList(settingsEntries) { open(it) } } }
@@ -99,6 +101,7 @@ class SettingsFragment : TaggedFragment() {
                 Intent(context, FMDServerActivity::class.java)
             }
             SettingsEntry.Action.FAMILY -> settingIntent = Intent(context, FamilyActivity::class.java)
+            SettingsEntry.Action.THIS_PHONE -> settingIntent = Intent(context, ThisPhoneActivity::class.java)
             SettingsEntry.Action.COMMANDS -> settingIntent = Intent(context, FMDConfigActivity::class.java)
             SettingsEntry.Action.ACCESS_CONTROL -> settingIntent = Intent(context, AccessControlActivity::class.java)
             SettingsEntry.Action.LOCATION_SOURCES -> settingIntent = Intent(context, OpenCellIdActivity::class.java)

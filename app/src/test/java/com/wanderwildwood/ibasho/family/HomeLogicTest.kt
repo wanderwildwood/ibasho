@@ -1,0 +1,96 @@
+package com.wanderwildwood.ibasho.family
+
+import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import com.wanderwildwood.ibasho.family.HomeLogic.Distance
+import com.wanderwildwood.ibasho.family.HomeLogic.MyPlace
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HomeLogicTest {
+
+    // Made-up spots around Mountain View.
+    private val a = 37.4022 to -122.1010
+    private val b = 37.3874 to -122.0846
+
+    @Test fun distanceIsAboutRight() {
+        val m = HomeLogic.distanceMeters(a.first, a.second, b.first, b.second)
+        // About 2.2 km apart: checked against a second formula (equirectangular) to a few meters.
+        val x = Math.toRadians(b.second - a.second) * Math.cos(Math.toRadians((a.first + b.first) / 2))
+        val y = Math.toRadians(b.first - a.first)
+        val flat = Math.sqrt(x * x + y * y) * 6_371_008.8
+        assertEquals(flat, m, 5.0)
+        assertEquals(0.0, HomeLogic.distanceMeters(a.first, a.second, a.first, a.second), 1e-6)
+    }
+
+    @Test fun nearThenMilesOrKm() {
+        assertEquals(Distance.Near, HomeLogic.distance(149.0, miles = true))
+        assertEquals(Distance.Miles(1), HomeLogic.distance(150.0, miles = true))
+        assertEquals(Distance.Km(2), HomeLogic.distance(150.0, miles = false))
+        assertEquals(Distance.Miles(14), HomeLogic.distance(2200.0, miles = true))
+        assertEquals(Distance.Km(22), HomeLogic.distance(2200.0, miles = false))
+    }
+
+    @Test fun numbersReadPlainly() {
+        assertEquals("0.4", HomeLogic.number(4))
+        assertEquals("9.9", HomeLogic.number(99))
+        assertEquals("10", HomeLogic.number(100))
+        assertEquals("13", HomeLogic.number(125))
+    }
+
+    @Test fun milesWhereRoadSignsUseThem() {
+        assertTrue(HomeLogic.usesMiles("US"))
+        assertTrue(HomeLogic.usesMiles("gb"))
+        assertFalse(HomeLogic.usesMiles("DE"))
+        assertFalse(HomeLogic.usesMiles(""))
+    }
+
+    @Test fun roundedCoordinatesUseADot() {
+        assertEquals("37.387, -122.085", HomeLogic.rounded(37.38740, -122.08460))
+    }
+
+    @Test fun selfPlaceOnlyWhileFresh() {
+        val now = 1_800_000_000_000L
+        assertTrue(HomeLogic.selfUsable(now, now - 60_000))
+        assertTrue(HomeLogic.selfUsable(now, now - HomeLogic.SELF_FRESH_MILLIS))
+        assertFalse(HomeLogic.selfUsable(now, now - HomeLogic.SELF_FRESH_MILLIS - 1))
+        assertFalse(HomeLogic.selfUsable(now, 0))
+        // A clock set back must not make a future fix look fresh.
+        assertFalse(HomeLogic.selfUsable(now, now + 60_000))
+    }
+
+    private fun row(name: String, seen: Seen) =
+        FamilyRepository.Row(FamilyPerson(name, "k", false), seen, chosen = false, keyChanged = false)
+
+    @Test fun placesFirstThenByNameAndNeverMe() {
+        val place = Seen.Place(37.39, -122.08, null, 50, 0)
+        val rows = listOf(
+            row("nina", Seen.NotSharing),
+            row("Tomas", place),
+            row("Ada", place),
+            row("Bea", Seen.Paused),
+            row("me", place),
+        )
+        assertEquals(
+            listOf("Ada", "Tomas", "Bea", "nina"),
+            HomeLogic.order(rows, me = "me").map { it.person.name },
+        )
+    }
+
+    @Test fun namesJoinedAsSaid() {
+        assertEquals("", HomeLogic.joinNames(emptyList(), "and"))
+        assertEquals("Tomas", HomeLogic.joinNames(listOf("Tomas"), "and"))
+        assertEquals("Tomas and Nina", HomeLogic.joinNames(listOf("Tomas", "Nina"), "and"))
+        assertEquals("Ada, Tomas and Nina", HomeLogic.joinNames(listOf("Ada", "Tomas", "Nina"), "and"))
+    }
+
+    @Test fun myPlaceLine() {
+        val present = listOf("Nina", "Tomas")
+        assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, setOf("Tomas"), present))
+        assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, emptySet(), present))
+        // Someone chosen once and gone from the server since is not named.
+        assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, setOf("Ada"), present))
+        assertEquals(MyPlace.SharedWith(listOf("Tomas")), HomeLogic.myPlace(true, setOf("Tomas", "Ada"), present))
+    }
+}

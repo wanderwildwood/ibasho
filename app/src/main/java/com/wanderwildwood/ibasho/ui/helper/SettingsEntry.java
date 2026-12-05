@@ -15,7 +15,7 @@ import com.wanderwildwood.ibasho.R;
 
 /**
  * One row of the Settings list. Rows come in groups, set apart by space rather than rules:
- * the server and who sees this phone; the commands and who may send them; where a place
+ * the server and who sees this phone; finding this phone, its commands and who may send them; where a place
  * comes from; backing up; this app; and the logs last.
  */
 public class SettingsEntry {
@@ -23,7 +23,7 @@ public class SettingsEntry {
     /** What a row opens. The list is matched on this, never on a row's position. */
     public enum Action {
         SERVER, FAMILY,
-        COMMANDS, ACCESS_CONTROL,
+        THIS_PHONE, COMMANDS, ACCESS_CONTROL,
         LOCATION_SOURCES,
         EXPORT, IMPORT,
         LANGUAGE, SETUP_GUIDE,
@@ -34,7 +34,8 @@ public class SettingsEntry {
     public static final List<Row> ORDER = Collections.unmodifiableList(Arrays.asList(
             new Row(Action.SERVER, R.string.Settings_FMDServer, true),
             new Row(Action.FAMILY, R.string.Settings_Family, false),
-            new Row(Action.COMMANDS, R.string.Settings_FMDConfig, true),
+            new Row(Action.THIS_PHONE, R.string.Settings_This_Phone, true),
+            new Row(Action.COMMANDS, R.string.Settings_FMDConfig, false),
             new Row(Action.ACCESS_CONTROL, R.string.Settings_Access_Control, false),
             new Row(Action.LOCATION_SOURCES, R.string.Settings_OpenCellId, true),
             new Row(Action.EXPORT, R.string.Settings_Export, true),
@@ -71,10 +72,11 @@ public class SettingsEntry {
     public final Action action;
     final boolean startsGroup;
 
-    SettingsEntry(Context context, Row row, boolean first) {
+    /** [startsGroup]: space above this row (never on the first row drawn). */
+    SettingsEntry(Context context, Row row, boolean startsGroup) {
         this.string = context.getString(row.label);
         this.action = row.action;
-        this.startsGroup = row.startsGroup && !first;
+        this.startsGroup = startsGroup;
     }
 
     public String label() { return string; }
@@ -83,9 +85,24 @@ public class SettingsEntry {
     public boolean startsGroup() { return startsGroup; }
 
     public static List<SettingsEntry> getSettingsEntries(Context context) {
+        return getSettingsEntries(context, true);
+    }
+
+    /**
+     * The rows to draw. Inside Finding this phone its own row is left out (it would open the
+     * screen it is on); the row after it then begins the group in its place.
+     */
+    public static List<SettingsEntry> getSettingsEntries(Context context, boolean withThisPhone) {
         List<SettingsEntry> entries = new ArrayList<>();
+        boolean carry = false;
         for (Row r : rows(BuildConfig.DEBUG)) {
-            entries.add(new SettingsEntry(context, r, entries.isEmpty()));
+            if (r.action == Action.THIS_PHONE && !withThisPhone) {
+                carry = r.startsGroup;
+                continue;
+            }
+            boolean starts = (r.startsGroup || carry) && !entries.isEmpty();
+            carry = false;
+            entries.add(new SettingsEntry(context, r, starts));
         }
         return entries;
     }

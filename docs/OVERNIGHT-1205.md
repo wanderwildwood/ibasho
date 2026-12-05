@@ -6,6 +6,32 @@
   `<debug-overrides>`); the alternative was a user-installed CA on the emulator, which needs
   taps in system settings each time the emulator is wiped.
 
+- Main screen kept the launcher's component name `.ui.MainActivity` (now the Family screen) and
+  the old command/channel screen became `.ui.ThisPhoneActivity`, so a launcher shortcut to the
+  app survives the update; the alternative was a new activity name for the Family screen.
+- Where someone is reads "About 1.2 mi from you" / "Close to you" (under 150 m), measured from
+  this phone's own last place when that is under 6 hours old, else the rounded coordinates
+  ("At 37.387, -122.085"); miles in US/GB/LR/MM, km elsewhere. No reverse geocoding (it would need
+  a map service). Alternatives: coordinates always, or a street name from a geocoder.
+- "Where are you now?" only looks again at what the server holds (like a pull), with the note
+  "Shows the newest place each one has sent." The real ask needs the server
+  (docs/SERVER-TODO-1205.md). Alternative: hide the button until the server can ask.
+- Ticking "Share my place with Tomas" on a person's screen while sharing is off also turns
+  sharing on (for everyone already chosen; a note says so when that list is not empty).
+  Alternative: the box disabled until sharing is turned on in Settings.
+- The main screen looks again on its own when it comes back after more than a minute (one
+  request, no background work). Alternative: only on open, pull and the button.
+- Order on the main screen: people whose place this phone can see first, then the rest, each part
+  by name. Alternative: plain alphabetical.
+- Texts-only phones (no server account, setup guide done) land on a short screen: "This phone
+  answers texts ... join your family's server", with "Join a family server" and "Finding this
+  phone". Alternative: open straight on Finding this phone, as before.
+- Settings is its own screen behind the cog, with a new row "Finding this phone" (second group)
+  and the old "Family" row renamed "Sharing my place" (its screen too). The old screen's title is
+  "This phone" (the longer name was cut off next to its switch and icons).
+- A "This phone needs attention" line closes the list when the old warning triangle would have
+  shown, opening the same warnings screen.
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -24,3 +50,49 @@ Left / noticed for later slices:
   Someone joining a token-protected family server could easily miss it. Worth fixing in the
   easy-join work (one page, or the token folded into a join link).
 - Ada is not sharing yet (box unticked), so nobody sees her; later slices can tick it.
+
+## Slice: home
+
+What changed: Family is the main screen. The launcher's `.ui.MainActivity` is now a Compose
+screen (TopAppBarMMD "Whereabouts", info + cog): a PagedColumn content list (showCutRow, dotted
+rules from Feeds' DottedRule.kt, copied whole into `ui/DottedRule.kt`), one entry a person (bold
+name, where, "N min ago · battery N%", or the old not-sharing / paused / not set up / key changed
+states), then "Your place: shared with ..." (opens Sharing my place), and a fixed "Where are you
+now?" button with a one-line note. Pull to refresh. Tapping a person opens `PersonActivity`
+(distance, age and battery, rounded coordinates, accuracy, Open in a map, "Share my place with
+<name>", key change + armed trust, fingerprint). Settings moved to its own `SettingsActivity` with
+a "Finding this phone" row that opens the old screen (`ThisPhoneActivity`, renamed from
+MainActivity.java, whose own Settings tab leaves that row out). The checks the old first screen
+made on open (crash screen, setup-guide done, server version, waiting commands, push warning)
+moved to the new MainActivity. No account: a Welcome screen with "Get started" into the existing
+setup guide; texts-only phones get a short join/Finding-this-phone screen. The debug-only mock
+(FamilyMainMockActivity, never committed) is gone. `FamilyRepository` keeps the last look in
+memory (`lastLook`, cleared on log-out) so the person screen opens without a second request.
+Pure logic in `family/HomeLogic.kt` (distance, units, order, "Ada, Tomas and Nina", the Your
+place line) with `HomeLogicTest` (9 tests); SettingsOrderTest updated. Server design note for the
+real ask: docs/SERVER-TODO-1205.md.
+
+How verified: assembleDebug + testDebugUnitTest on koeda (all pass), installed on emulator-5644.
+With the rig: Tomas and Nina (Overland path) show on the main screen; after a fix for Ada (geo fix
++ in-app "fmd locate") the lines read "About 0.6 mi from you"; moving Tomas with rig-move.sh then
+pressing "Where are you now?" showed "Close to you, just now, battery 72%"; moving Nina then pulling
+down showed her new place. On Tomas's screen ticking "Share my place with Tomas" turned sharing on,
+and `fmd-overland family -device Tomas` decrypted Ada's place while Nina's side still said "not
+sharing with this account"; the main screen then read "Your place: shared with Tomas". Welcome and
+texts-only screens checked in a throwaway emulator user (removed afterwards; Ada's data untouched).
+Shots: shots/home-*.png (main, where-now, pull, person, person-shared, main-shared,
+sharing-my-place, settings, this-phone, this-phone-settings, about, welcome, welcome-guide,
+texts-only-step, texts-only).
+
+Left:
+- The ask itself (server push) per SERVER-TODO-1205.md; the button only looks again until then.
+- The setup guide behind "Get started" is still find-my-phone first ("Texts only" / "Texts and a
+  server"); slice "join" should lead with joining the family.
+- About's text still says "the people who share with you appear on one map" (the web page);
+  worth rewording for the new main screen (shared-about's text is the app's own string, check).
+- Sharing my place (the old Family screen) still lists everyone with places too; it could shrink
+  to the switch and the ticks now that the main screen shows places.
+- Notifications still open the main screen by default (they used to open the command screen
+  under the same class name); unchanged behavior for anyone tapping them is "the app opens".
+- Ada now shares with Tomas on the rig (later slices can rely on that).
+

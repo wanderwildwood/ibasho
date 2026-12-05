@@ -1,0 +1,353 @@
+package com.wanderwildwood.ibasho.ui
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.mudita.mmd.components.buttons.OutlinedButtonMMD
+import com.mudita.mmd.components.text.TextMMD
+import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import com.wanderwildwood.ibasho.R
+import com.wanderwildwood.ibasho.data.FmdLocation
+import com.wanderwildwood.ibasho.data.Settings
+import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.family.HomeLogic
+import com.wanderwildwood.ibasho.net.MinRequiredVersionResult
+import com.wanderwildwood.ibasho.net.ServerCommandDownloader
+import com.wanderwildwood.ibasho.net.isMinRequiredVersion
+import com.wanderwildwood.ibasho.push.PushChoice
+import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
+import com.wanderwildwood.ibasho.ui.family.FamilyActivity
+import com.wanderwildwood.ibasho.ui.family.PersonActivity
+import com.wanderwildwood.ibasho.ui.family.seenLine
+import com.wanderwildwood.ibasho.ui.family.stateText
+import com.wanderwildwood.ibasho.ui.family.whereText
+import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
+import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
+import com.wanderwildwood.ibasho.ui.settings.SettingsActivity
+import com.wanderwildwood.ibasho.ui.setup.SetupGuideActivity
+import com.wanderwildwood.ibasho.ui.theme.AppTheme
+import com.wanderwildwood.ibasho.warnings.showDialogMissingUnifiedPush
+import java.util.Locale
+
+/**
+ * The first screen: the family, one entry a person, with where each one was last (decided
+ * 2026-12-05: Family is the main screen). Finding this phone, the screen that used to open
+ * here, is a row in Settings. Without a server account it greets a new install and leads into
+ * the setup guide instead.
+ *
+ * Loads when opened, when it comes back after a minute away, and when pulled down or asked.
+ * Nothing runs in the background from here.
+ */
+class MainActivity : FmdActivity() {
+
+    /** Bumped each time the screen comes back, so what may have changed meanwhile is read again. */
+    private var resumes by mutableIntStateOf(0)
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val settings = SettingsRepository.getInstance(this)
+
+        // The crash screen may have run in its own process: read the flag from disk, or the two
+        // could pass the person back and forth.
+        settings.load()
+        if ((settings.get(Settings.SET_APP_CRASHED_LOG_ENTRY) as Number).toInt() == 1) {
+            startActivity(Intent(this, CrashedActivity::class.java))
+            finish()
+            return
+        }
+
+        // An install already set up is counted as done rather than walked through what it has.
+        if (!(settings.get(Settings.SET_SETUP_GUIDE_DONE) as Boolean) &&
+            (settings.serverAccountExists() || settings.get(Settings.SET_FIRST_TIME_CONTACT_ADDED) as Boolean)
+        ) {
+            settings.set(Settings.SET_SETUP_GUIDE_DONE, true)
+        }
+
+        if (savedInstanceState == null && settings.serverAccountExists()) serverChecks()
+
+        setContent {
+            AppTheme {
+                Scaffold(topBar = {
+                    TopAppBarMMD(
+                        title = { TextMMD(stringResource(R.string.app_name)) },
+                        actions = {
+                            IconButton(onClick = { showAboutDialog(this@MainActivity) }) {
+                                Icon(painterResource(R.drawable.ic_info), stringResource(R.string.home_about))
+                            }
+                            IconButton(onClick = { open(SettingsActivity::class.java) }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_settings),
+                                    stringResource(R.string.home_settings),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        },
+                    )
+                }) { pad ->
+                    Box(Modifier.padding(pad)) { HomeScreen(resumes) }
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumes++
+    }
+
+    /** What opening the app always did for a phone with a server: kept from the old first screen. */
+    private fun serverChecks() {
+        isMinRequiredVersion(this) { result ->
+            if (result is MinRequiredVersionResult.ServerOutdated) {
+                val text = getString(R.string.server_version_upgrade_required_text)
+                    .replace("{CURRENT}", result.actualVersion)
+                    .replace("{MIN}", result.minRequiredVersion)
+                EInkAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.server_version_upgrade_required_title))
+                    .setMessage(text)
+                    .setPositiveButton(getString(R.string.Ok), null)
+                    .setCancelable(false)
+                    .show()
+            }
+        }
+        ServerCommandDownloader(this).download()
+        if (!PushChoice.isSetUp(this)) {
+            showDialogMissingUnifiedPush(this) {
+                startActivity(Intent(this, FMDServerActivity::class.java))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(resumes: Int) {
+    val context = LocalContext.current
+    val settings = remember { SettingsRepository.getInstance(context) }
+    val repo = remember { FamilyRepository.getInstance(context) }
+    val account = remember(resumes) { settings.serverAccountExists() }
+    val guideDone = remember(resumes) { settings.get(Settings.SET_SETUP_GUIDE_DONE) as Boolean }
+    val available = remember(resumes) { repo.isAvailable() }
+    when {
+        !account && !guideDone -> Welcome()
+        !account -> Notice(
+            R.string.home_no_server_text,
+            R.string.home_join_server to { context.open(AddAccountActivity::class.java) },
+            R.string.Settings_This_Phone to { context.open(ThisPhoneActivity::class.java) },
+        )
+        !available -> Notice(
+            R.string.home_needs_current_text,
+            R.string.family_server_settings to { context.open(FMDServerActivity::class.java) },
+        )
+        else -> People(resumes)
+    }
+}
+
+private fun Context.open(cls: Class<*>) = startActivity(Intent(this, cls))
+
+/** A new install, before the setup guide has run: what this is, and one way in. */
+@Composable
+private fun Welcome() {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TextMMD(
+            stringResource(R.string.home_welcome_title),
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        TextMMD(stringResource(R.string.home_welcome_text), style = MaterialTheme.typography.bodyLarge)
+        OutlinedButtonMMD(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { context.open(SetupGuideActivity::class.java) },
+        ) { TextMMD(stringResource(R.string.home_get_started)) }
+    }
+}
+
+/** A short text and the buttons that lead on from it. */
+@Composable
+private fun Notice(text: Int, vararg buttons: Pair<Int, () -> Unit>) {
+    Column(
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TextMMD(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+        for ((label, action) in buttons) {
+            OutlinedButtonMMD(modifier = Modifier.fillMaxWidth(), onClick = action) {
+                TextMMD(stringResource(label))
+            }
+        }
+    }
+}
+
+/** A look older than this is taken again when the screen comes back. */
+private const val STALE_MILLIS = 60_000L
+
+@Composable
+private fun People(resumes: Int) {
+    val context = LocalContext.current
+    val settings = remember { SettingsRepository.getInstance(context) }
+    val repo = remember { FamilyRepository.getInstance(context) }
+
+    var look by remember { mutableStateOf(repo.lastLook) }
+    var looking by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var reloads by remember { mutableIntStateOf(0) }
+
+    // A pull or a press while it is still looking waits for that look instead of starting over.
+    fun again() {
+        if (!looking) reloads++
+    }
+
+    LaunchedEffect(resumes) {
+        repo.lastLook?.let { look = it }
+        if (System.currentTimeMillis() - repo.lastLookAt > STALE_MILLIS) again()
+    }
+    LaunchedEffect(reloads) {
+        if (reloads == 0) return@LaunchedEffect
+        looking = true
+        try {
+            look = repo.look()
+            failed = false
+        } catch (e: Exception) {
+            failed = true
+        }
+        looking = false
+    }
+
+    val now = System.currentTimeMillis()
+    val self: FmdLocation? = remember(resumes, look) {
+        settings.getLastKnownLocation()?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }
+    }
+    val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
+    val sharing = remember(resumes, look) { repo.isSharing }
+    val chosen = remember(resumes, look) { repo.chosen }
+    val attention = remember(resumes) { shouldShowSetupWarnings(context) }
+
+    Column(Modifier.fillMaxSize()) {
+        PagedColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 4.dp),
+            onPullAtTop = { again() },
+            showCutRow = true,
+        ) {
+            // No keys on these items: a keyed list keeps whichever item was on screen in view, so the
+            // first look would open on its last line. Unkeyed, it stays at the top.
+            val l = look
+            if (failed) item { Line(stringResource(R.string.home_load_failed)) }
+            if (l == null) {
+                if (looking) item { Line(stringResource(R.string.home_looking)) }
+            } else {
+                val rows = HomeLogic.order(l.rows, l.me)
+                if (rows.isEmpty()) item { Line(stringResource(R.string.home_empty)) }
+                rows.forEachIndexed { i, row ->
+                    item {
+                        if (i > 0) DottedRule(start = 20.dp)
+                        PersonEntry(row, self, miles) {
+                            context.startActivity(PersonActivity.intent(context, row.person.name))
+                        }
+                    }
+                }
+                item {
+                    if (rows.isNotEmpty()) DottedRule(start = 20.dp)
+                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name })
+                    val text = when (mine) {
+                        HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
+                        HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
+                        is HomeLogic.MyPlace.SharedWith -> stringResource(
+                            R.string.home_my_place_with,
+                            HomeLogic.joinNames(mine.names, stringResource(R.string.home_and)),
+                        )
+                    }
+                    Line(text) { context.open(FamilyActivity::class.java) }
+                }
+            }
+            if (attention) item {
+                DottedRule(start = 20.dp)
+                Line(stringResource(R.string.home_attention)) { context.open(SetupWarningsActivity::class.java) }
+            }
+        }
+        Column(
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            OutlinedButtonMMD(modifier = Modifier.fillMaxWidth(), onClick = { again() }) {
+                TextMMD(stringResource(if (looking) R.string.home_looking else R.string.home_where_now))
+            }
+            TextMMD(stringResource(R.string.home_where_now_note), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** One line of text in the list, tappable when [onClick] is given. */
+@Composable
+private fun Line(text: String, onClick: (() -> Unit)? = null) {
+    val base = Modifier.fillMaxWidth()
+    TextMMD(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = (if (onClick != null) base.clickable(onClick = onClick) else base)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    )
+}
+
+/** One person: name, where, and how old that is. */
+@Composable
+private fun PersonEntry(
+    row: FamilyRepository.Row,
+    self: FmdLocation?,
+    miles: Boolean,
+    onOpen: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+        val seen = row.seen
+        if (seen is Seen.Place) {
+            TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
+            TextMMD(seenLine(seen), style = MaterialTheme.typography.bodyMedium)
+            if (row.keyChanged) {
+                TextMMD(stateText(Seen.KeyChanged), style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            TextMMD(stateText(seen), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}

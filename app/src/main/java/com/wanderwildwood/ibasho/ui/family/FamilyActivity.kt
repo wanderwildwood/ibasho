@@ -189,7 +189,7 @@ private fun NoAccount() {
 }
 
 @Composable
-private fun CheckRow(text: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+internal fun CheckRow(text: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,7 +248,7 @@ private fun PersonRow(
 
 /** Trusting a new key is deliberate: the first tap changes the words, the second acts. It stays armed until the next other touch, Back or leaving. */
 @Composable
-private fun ArmedTrustButton(enabled: Boolean, onTrust: () -> Unit) {
+internal fun ArmedTrustButton(enabled: Boolean, onTrust: () -> Unit) {
     var armed by rememberArmedFlag()
     OutlinedButtonMMD(
         modifier = Modifier.fillMaxWidth(),
@@ -266,19 +266,24 @@ private fun ArmedTrustButton(enabled: Boolean, onTrust: () -> Unit) {
     }
 }
 
+/** "just now", "12 min ago", "3 h ago", or the date and time for anything older. */
+@Composable
+internal fun ageText(unixMillis: Long): String =
+    when (val a = FamilyLogic.age(System.currentTimeMillis(), unixMillis)) {
+        FamilyLogic.Age.JustNow -> stringResource(R.string.family_age_just_now)
+        is FamilyLogic.Age.Minutes -> stringResource(R.string.family_age_minutes, a.n)
+        is FamilyLogic.Age.Hours -> stringResource(R.string.family_age_hours, a.n)
+        is FamilyLogic.Age.Date -> {
+            val ctx = LocalContext.current
+            DateFormat.getMediumDateFormat(ctx).format(Date(a.millis)) + " " +
+                DateFormat.getTimeFormat(ctx).format(Date(a.millis))
+        }
+    }
+
 @Composable
 private fun seenText(seen: Seen): String = when (seen) {
     is Seen.Place -> {
-        val age = when (val a = FamilyLogic.age(System.currentTimeMillis(), seen.unixMillis)) {
-            FamilyLogic.Age.JustNow -> stringResource(R.string.family_age_just_now)
-            is FamilyLogic.Age.Minutes -> stringResource(R.string.family_age_minutes, a.n)
-            is FamilyLogic.Age.Hours -> stringResource(R.string.family_age_hours, a.n)
-            is FamilyLogic.Age.Date -> {
-                val ctx = LocalContext.current
-                DateFormat.getMediumDateFormat(ctx).format(Date(a.millis)) + " " +
-                    DateFormat.getTimeFormat(ctx).format(Date(a.millis))
-            }
-        }
+        val age = ageText(seen.unixMillis)
         val battery = seen.battery?.takeIf { it in 1..100 }
         if (battery != null) stringResource(R.string.family_seen_place_battery, age, battery)
         else stringResource(R.string.family_seen_place, age)
@@ -291,7 +296,7 @@ private fun seenText(seen: Seen): String = when (seen) {
 }
 
 /** Hands the place to whatever map app the phone has. Nothing else learns of it from here. */
-private fun openInMap(context: android.content.Context, name: String, place: Seen.Place) {
+internal fun openInMap(context: android.content.Context, name: String, place: Seen.Place) {
     val lat = String.format(Locale.US, "%.6f", place.lat)
     val lon = String.format(Locale.US, "%.6f", place.lon)
     val label = Uri.encode(name)
