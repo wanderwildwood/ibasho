@@ -28,16 +28,17 @@ import com.wanderwildwood.ibasho.net.ServerCommandDownloader;
 import com.wanderwildwood.ibasho.ui.home.CommandListFragment;
 import com.wanderwildwood.ibasho.ui.home.TransportListFragment;
 import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity;
-import com.wanderwildwood.ibasho.ui.settings.SettingsFragment;
 import com.wanderwildwood.ibasho.push.PushChoice;
 import com.wanderwildwood.ibasho.warnings.PushWarningsKt;
 import kotlin.Unit;
 
 
 /**
- * Finding this phone: the commands it answers and the channels they come by, with the settings
- * tab. It was the first screen until Family took that place (2026-12-05); it is now opened from
- * Settings, and from the notifications about commands. The checks made when the app opens (crash
+ * Finding this phone: the commands it answers and the channels they come by. It was the first
+ * screen until Family took that place (2026-12-05); it is now opened from Settings, and from the
+ * notifications about commands. Its old Settings tab went with the move: it showed the Settings
+ * list again under a second cog, a loop back to where this screen is opened from (hunt 12-05
+ * round 5). The checks made when the app opens (crash
  * report, setup guide, server version, waiting commands, push) moved to MainActivity with it.
  */
 public class ThisPhoneActivity extends FmdActivity {
@@ -46,7 +47,7 @@ public class ThisPhoneActivity extends FmdActivity {
 
     SettingsRepository settings;
 
-    private TaggedFragment commandsFragment, transportFragment, settingsFragment;
+    private TaggedFragment commandsFragment, transportFragment;
     private TaggedFragment activeFragment;
 
     @Override
@@ -80,24 +81,21 @@ public class ThisPhoneActivity extends FmdActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(navListener);
 
-        // Back from Transports or Settings goes to Commands; only Back from Commands leaves the
-        // app. On this panel the launcher is otherwise under the next tap.
+        // Back from Channels goes to Commands; only Back from Commands leaves the screen.
         getOnBackPressedDispatcher().addCallback(this, toFirstTab);
 
         commandsFragment = new CommandListFragment();
         transportFragment = new TransportListFragment();
-        settingsFragment = new SettingsFragment();
 
         if (savedInstanceState == null) {
             activeFragment = commandsFragment;
         } else {
             String tag = savedInstanceState.getString(KEY_ACTIVE_FRAGMENT_TAG);
-            if (tag == null || tag.equals(commandsFragment.getStaticTag())) {
-                activeFragment = commandsFragment;
-            } else if (tag.equals(transportFragment.getStaticTag())) {
+            // A Settings tab saved before it went comes back as Commands.
+            if (tag != null && tag.equals(transportFragment.getStaticTag())) {
                 activeFragment = transportFragment;
-            } else if (tag.equals(settingsFragment.getStaticTag())) {
-                activeFragment = settingsFragment;
+            } else {
+                activeFragment = commandsFragment;
             }
         }
 
@@ -133,8 +131,6 @@ public class ThisPhoneActivity extends FmdActivity {
             activeFragment = commandsFragment;
         } else if (itemId == R.id.nav_transports) {
             activeFragment = transportFragment;
-        } else if (itemId == R.id.nav_settings) {
-            activeFragment = settingsFragment;
         }
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, activeFragment)
@@ -168,6 +164,11 @@ public class ThisPhoneActivity extends FmdActivity {
         if (!account || item.getActionView() == null) return;
         com.google.android.material.materialswitch.MaterialSwitch toggle =
                 item.getActionView().findViewById(R.id.connectionSwitch);
+        // Its word beside it, except when the warning triangle is there too: then the three do
+        // not fit beside the title, which was cut to "This p..." (the switch keeps its spoken name).
+        MenuItem warnings = menu.findItem(R.id.menuItemSetupWarnings);
+        boolean warned = warnings != null && warnings.isVisible();
+        toggle.setText(warned ? null : getString(R.string.connection_switch_label));
         toggle.setOnCheckedChangeListener(null);
         toggle.setChecked(!com.wanderwildwood.ibasho.push.ConnectionPause.INSTANCE.isPaused(this));
         toggle.setOnCheckedChangeListener((button, on) -> {

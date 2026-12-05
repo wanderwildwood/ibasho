@@ -87,29 +87,16 @@ public class SettingsEntry {
     /** True where this row begins a group (never the first row): it gets space above it. */
     public boolean startsGroup() { return startsGroup; }
 
+    /** The rows to draw. */
     public static List<SettingsEntry> getSettingsEntries(Context context) {
-        return getSettingsEntries(context, true);
-    }
-
-    /**
-     * The rows to draw. Inside Finding this phone its own row is left out (it would open the
-     * screen it is on); the row after it then begins the group in its place.
-     */
-    public static List<SettingsEntry> getSettingsEntries(Context context, boolean withThisPhone) {
         List<SettingsEntry> entries = new ArrayList<>();
-        boolean carry = false;
         for (Row r : rows(BuildConfig.DEBUG)) {
             // Inviting needs a server account; without one the row is not shown.
             if (r.action == Action.INVITE
                     && !com.wanderwildwood.ibasho.data.SettingsRepository.Companion.getInstance(context).serverAccountExists()) {
                 continue;
             }
-            if (r.action == Action.THIS_PHONE && !withThisPhone) {
-                carry = r.startsGroup;
-                continue;
-            }
-            boolean starts = (r.startsGroup || carry) && !entries.isEmpty();
-            carry = false;
+            boolean starts = r.startsGroup && !entries.isEmpty();
             entries.add(new SettingsEntry(context, r, starts));
         }
         return entries;

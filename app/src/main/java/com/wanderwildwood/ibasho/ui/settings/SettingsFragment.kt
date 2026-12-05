@@ -86,7 +86,7 @@ class SettingsFragment : TaggedFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Inside Finding this phone, its own row would only open the screen it is on.
-        val settingsEntries = SettingsEntry.getSettingsEntries(view.context, activity !is ThisPhoneActivity)
+        val settingsEntries = SettingsEntry.getSettingsEntries(view.context)
         view.findViewById<ComposeView>(R.id.listSettings).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent { AppTheme { SettingsList(settingsEntries) { open(it) } } }

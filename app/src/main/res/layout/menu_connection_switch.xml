@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The connection's on/off switch in the title bar, as Tailscale keeps its own. -->
-<com.google.android.material.materialswitch.MaterialSwitch xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/connectionSwitch"
+<!-- The connection's on/off switch in the title bar, as Tailscale keeps its own. Its word shows
+     beside it, so the lines that send people here ("the Connection switch at the top") match.
+     The title bar drops an action view's own margins, so the space at the end is the frame's
+     padding: without it the switch ran into the screen's edge. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="8dp"
-    android:contentDescription="@string/connection_switch_description" />
+    android:paddingEnd="16dp">
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/connectionSwitch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:switchPadding="8dp"
+        android:text="@string/connection_switch_label"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        android:contentDescription="@string/connection_switch_description" />
+</FrameLayout>

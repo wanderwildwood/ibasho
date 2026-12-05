@@ -37,11 +37,10 @@
     <!-- MainActivity -->
     <string name="bottom_nav_commands">Commands</string>
     <string name="bottom_nav_transports">Channels</string>
-    <string name="bottom_nav_settings">Settings</string>
 
     <!-- Settings (main screen, with the list) -->
     <string name="Settings_Settings">Settings</string>
-    <string name="Settings_FMDConfig">Commands</string>
+    <string name="Settings_FMDConfig">Command settings</string>
     <string name="Settings_FMDServer" translatable="false">Server</string>
     <string name="Settings_Access_Control">Access control</string>
     <string name="Settings_OpenCellId" translatable="false">BeaconDB &amp; OpenCelliD</string>
@@ -153,6 +152,7 @@
     <string name="connection_turn_off">Turn off connection</string>
     <string name="connection_turn_on">Turn on connection</string>
     <string name="connection_switch_description">Connection to the server</string>
+    <string name="connection_switch_label">Connection</string>
     <string name="connection_tile_label">Whereabouts</string>
     <string name="connection_turned_off">Connection off. The server can\'t reach this phone and no locations are uploaded until you turn it on again. Commands by text still work.</string>
     <string name="connection_turned_on">Connection on.</string>
@@ -819,8 +819,8 @@
     <string name="home_join_invite">Join with an invite</string>
     <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
     <string name="home_my_place_everyone">Your place: shared with everyone here</string>
-    <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off under Finding this phone, so the family sees your sharing as paused and can\'t ask where you are. Tap to turn it on there.</string>
-    <string name="family_share_connection_off_text">On, but the connection is turned off under Finding this phone: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to go there.</string>
+    <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off, so the family sees your sharing as paused and can\'t ask where you are. Tap to open This phone, then turn on the Connection switch at the top.</string>
+    <string name="family_share_connection_off_text">On, but the connection is turned off: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to open This phone, then turn on the Connection switch at the top.</string>
     <string name="home_my_place_not_sent">Your place: not sent yet. It goes to the family as soon as this phone finds where it is.</string>
     <string name="family_share_everyone">Everyone here now</string>
     <string name="invite_title">Invite someone</string>
