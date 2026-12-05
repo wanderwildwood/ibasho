@@ -24,6 +24,13 @@ object HomeLogic {
     /** This phone's own last place is used for distances only while it is this fresh. */
     const val SELF_FRESH_MILLIS = 6 * 3_600_000L
 
+    /**
+     * A fix may carry a time a little ahead of this phone's clock (satellite time against a clock
+     * that drifts, or a fix stored a moment after the screen read the clock); up to this much
+     * ahead it still counts. A clock set back by more still rejects it.
+     */
+    const val SELF_AHEAD_MILLIS = 2 * 60_000L
+
     /** Great-circle distance in meters (haversine, mean earth radius). */
     fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
         val r = 6_371_008.8
@@ -73,7 +80,7 @@ object HomeLogic {
 
     /** Whether this phone's own last place, taken at [selfMillis], is fresh enough to measure from. */
     fun selfUsable(nowMillis: Long, selfMillis: Long): Boolean =
-        selfMillis > 0 && nowMillis - selfMillis in 0..SELF_FRESH_MILLIS
+        selfMillis > 0 && nowMillis - selfMillis in -SELF_AHEAD_MILLIS..SELF_FRESH_MILLIS
 
     /**
      * The order on the main screen: people whose place this phone can see first, then everyone

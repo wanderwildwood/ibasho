@@ -326,8 +326,10 @@ private fun People(resumes: Int) {
 
     // Ages tick each minute while the screen shows, and on each return (hunt 12-05: "15 min
     // ago" stayed put on a screen left open); a follow-up look after asking moves them too.
+    // Each new look reads the clock again: this phone's own place may have been taken after the
+    // last tick (hunt 6: a fresh fix read as "At 37.388, -122.082" until the next minute).
     val clock = rememberMinuteClock()
-    val now = remember(clock, ticks, resumes) { System.currentTimeMillis() }
+    val now = remember(clock, ticks, resumes, look) { System.currentTimeMillis() }
     val self: FmdLocation? = remember(now, look) {
         settings.getLastKnownLocation()?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }
     }

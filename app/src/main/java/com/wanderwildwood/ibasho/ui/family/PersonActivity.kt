@@ -179,9 +179,10 @@ private fun PersonScreen(name: String, resumes: Int) {
     }
 
     val row = look?.rows?.firstOrNull { it.person.name == name }
-    // Ages tick each minute while the screen shows, and when it comes back (hunt 12-05).
+    // Ages tick each minute while the screen shows, and when it comes back (hunt 12-05); each new
+    // look reads the clock again, so a place taken since the last tick is not "in the future".
     val clock = rememberMinuteClock()
-    val now = remember(clock, ticks) { System.currentTimeMillis() }
+    val now = remember(clock, ticks, look) { System.currentTimeMillis() }
     val self = remember(look, now) {
         settings.getLastKnownLocation()
             ?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }

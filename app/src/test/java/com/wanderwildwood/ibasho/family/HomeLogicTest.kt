@@ -56,8 +56,12 @@ class HomeLogicTest {
         assertTrue(HomeLogic.selfUsable(now, now - HomeLogic.SELF_FRESH_MILLIS))
         assertFalse(HomeLogic.selfUsable(now, now - HomeLogic.SELF_FRESH_MILLIS - 1))
         assertFalse(HomeLogic.selfUsable(now, 0))
-        // A clock set back must not make a future fix look fresh.
-        assertFalse(HomeLogic.selfUsable(now, now + 60_000))
+        // A fix stored a moment after the clock was read, or a little ahead of it, still counts.
+        assertTrue(HomeLogic.selfUsable(now, now + 1))
+        assertTrue(HomeLogic.selfUsable(now, now + HomeLogic.SELF_AHEAD_MILLIS))
+        // A clock set back further must not make a future fix look fresh.
+        assertFalse(HomeLogic.selfUsable(now, now + HomeLogic.SELF_AHEAD_MILLIS + 1))
+        assertFalse(HomeLogic.selfUsable(now, now + 3_600_000))
     }
 
     private fun row(name: String, seen: Seen) =
