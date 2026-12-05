@@ -281,6 +281,35 @@
     ask call sweeps every expired note, and the server sweeps once a minute); pausing removes
     answered notes too. The rate limits are unchanged.
 
+- Hunt round 3 (12-05, about 06:10):
+  - The server's privacy policy dialog shows the page at half the screen's height (the page
+    scrolls inside it). Accept comes on only once the page has loaded into a view with room.
+    Alternative: a full-screen page with Accept at its foot.
+  - "Type the coordinates" opens the field at the top of the page with the keyboard up and
+    focus in it; after "Use these" the page goes back to "Where", which shows what was typed.
+    Alternative: a small dialog for the coordinates.
+  - Main screen: "Your place: ... nothing is sent. Tap to allow it." (location refused while
+    sharing) and "This phone needs attention" now come first (under an unfinished join, above
+    newcomers). Every other "Your place" line, "no one is chosen yet" included, stays at the
+    end. Alternative: also move "no one is chosen yet" up.
+  - Join's last page with location not allowed: the box stays ticked, the text says nothing is
+    sent until location is allowed, and "Allow location" opens the location page again, whose
+    Next and Back come straight back to the last page. Alternative: untick the box until
+    location is allowed.
+  - An ask that has gone out runs to its end even when its screen is left, and is recorded as
+    the server answered it; ask-everyone stops sending once its screen has gone. Alternative:
+    drop the result of an ask whose screen was left (the line then shows nothing).
+  - "Joined" (the gentler "No place sent to you yet" for a day) is stamped when this phone makes
+    its account, by the join wizard or Register. Logging in to an existing account and phones
+    updated from 0.1.57 keep the plain words. Alternative: stamp on login too.
+  - Whole-row pages for every XML screen on PagingScrollView (Setup warnings, Server, the
+    register/login dialogs, Access control's dialogs and the rest), not only Setup warnings,
+    as STYLE.md asks of settings and dialogs: e.g. Server's page 1 no longer shows half a
+    "Delete account" button. The hidden row is still listed to accessibility services (and
+    uiautomator), only not drawn or pressable. Alternative: only on Setup warnings.
+  - A person whose key has changed is not offered "Ask where ... is now" at all (and is skipped
+    by ask-everyone); it comes back after Trust. Alternative: a line "Trust their key to ask".
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -827,8 +856,9 @@ on ./backend ./user pass on koeda (3 new tests, each seen to fail without its fi
   yet" line (fix2-notsent-main, location switched off so the upload could not run) turned
   into "shared with everyone here" about 10 s after the upload job ran (fix2-sent-main).
 - Setup warnings from "Tap to allow it": Permissions first, Location first with Allow, the text
-  names "Use precise location" (fix2-warnings-p1); pages end on whole rows (fix2-warnings-p2,
-  -p3); "Nothing has been sent yet: this phone may not use its location (see Location above)."
+  names "Use precise location" (fix2-warnings-p1); pages start on a row edge, but (corrected in
+  hunt round 3) they did NOT end on whole rows: fix2-warnings-p1 and -p2 show the last row cut
+  by the foot; fixed in round 3 (fix3-warnings-*); "Nothing has been sent yet: this phone may not use its location (see Location above)."
   before any upload; plain titles and texts beside ticks (fix2-warnings-ok-p2, -p3).
 - Approximate only: Android's dialog now offers Precise / Approximate (fix2-join-loc-dialog);
   after Approximate + While using the app the join page reads "Allowed, but only roughly ..."
@@ -874,3 +904,65 @@ accounts on the rig: Nina-Fern (logged out on the emulator), Wrong-Token was ref
 made). Ana shared again at 05:18 (with 16). Scratch on koeda: /tmp/hunt-e2e-1205/open-invite.sh
 (opens the rig invite as a link on the emulator) and cmp-token.sh (says whether the token field
 holds the rig token, prints no value).
+
+## Hunt round 3: fixes (12-05, about 06:10)
+
+App: 8 commits on mock/family-main-1205 (3833d316 .. ffe0c347). No server finding this round;
+the server and the :8643 rig binary are unchanged. 333 app unit tests pass (10 new); with the
+two new pieces of logic broken on purpose (finishOnceStarted calling the block straight,
+footCut returning null) five of the new tests failed, then passed again once restored.
+Debug build (signed APK sha256 2409cf7b...d7fa) installed on emulator-5644 and checked there;
+shots `fix3-*.png` in the handoff folder.
+
+- Privacy policy dialog (Settings > Server, rig address, Log in): the policy page shows
+  (fix3-privacy-dialog); the dump has the WebView at [65,207][414,533] (326 px, was 0) and
+  Accept enabled after the load; Accept opens the Log in dialog. Cancelled there.
+- Place editor: "Type the coordinates" opens the field at the top with the keyboard up and the
+  cursor in it (fix3-place-coords-open); "37.3874, -122.0846" typed shows above the keyboard
+  (fix3-place-coords-typed); "Use these" goes back to "Where: As typed. 37.387, -122.085"
+  (fix3-place-coords-used); a bad entry shows its message and "Use these" above the keyboard
+  (fix3-place-coords-bad).
+- Main screen with location refused (account Ada-Pike, made by hunt 3): the "nothing is sent"
+  line is the first row of page 1 (fix3-main-noloc-first); the last page holds only "Invite
+  someone" (fix3-main-noloc-last), so it is not said twice.
+- Setup warnings: page 1 ends after Battery, with "When the app is not opened" hidden at the
+  foot (fix3-warnings-p1); page 2 opens on it and ends after "Background use" (fix3-warnings-p2);
+  page 3 is the last (fix3-warnings-p3); two turns back open page 1 again (fix3-warnings-back).
+  Server screen (fix3-server-p1, -p2): page 1 ends after "Log out", page 2 opens on "Delete
+  account".
+- Join with location refused twice (pm clear, rig invite link, name Tomas-Fern): the last page
+  says "Sharing is on, but this phone may not use its location yet, so nothing is sent ..."
+  with "Allow location" (fix3-join-share-noloc). It opened the location page; after `pm grant`
+  of fine, coarse and background location (what App info does) the page read "Allowed all the
+  time", and Next came straight back to the last page with the usual text
+  (fix3-join-share-allowed). Done: `rig.sh ana family` lists Tomas-Fern askState=can.
+- "Joined" stamp: right after that join the main screen reads "No place sent to you yet" (the
+  register stamp). Earlier, on Ada-Pike, KNOWN emptied and JOINED set to 0 in settings.json (as
+  on a phone updated from 0.1.57), force-stop, open: after the look KNOWN held 18 names and
+  JOINED stayed 0, and the rows read "Not sharing with you" (fix3-updated-plain).
+- Key changed: after `ana share`, Ana's identity_public was swapped for Brook's in the rig DB
+  (saved first, put back after, checked equal). Ana's page 1 shows the key lines
+  (fix3-keychanged-p1); page 2 holds only "Trust their new key" and "Share my place with Ana",
+  with no ask button (fix3-keychanged-p2). With her key put back, "Ask where Ana is now" shows
+  again on her screen.
+
+Not verified on screen:
+- Leaving a screen while an ask is on its way (the rig answers at once): unit tests only, for
+  the wait running on after a cancel and for nothing new starting after it.
+- Back from the location page opened by "Allow location" (code only: it returns to the last
+  page). A privacy page that fails to load or is not https (unchanged paths, not rerun).
+- Whole-row pages on the other PagingScrollView screens beyond Setup warnings and Server
+  (register and login dialogs, Access control, Commands, Debugging, OpenCellID, Appearance).
+
+Not fixed, on purpose:
+- The XML screens still have no scrollbar or page arrows. STYLE.md lets Views-based screens
+  keep `android:scrollbars="none"` with their own paging, so this stays an open item rather
+  than a defect: Setup warnings is now on the family path ("Tap to allow it"), and moving it to
+  PagedColumn would give it the house scrollbar.
+
+Rig and emulator after this round: the emulator app is account **Tomas-Fern** (joined about
+06:06 from the invite link, location refused twice in the wizard then granted with `pm grant`,
+sharing with everyone). Its push address is the built-in Mozilla one: catch it before anyone
+asks it. Ada-Pike (hunt 3's account) was left behind by `pm clear`. Ana shared again at 06:00
+ET (with 18), her key is her own again. Scratch on koeda: /tmp/hunt-e2e-1205/plant-joined.sh
+(reads or plants settings 139/140 in the emulator app's settings.json; prints only those two).
