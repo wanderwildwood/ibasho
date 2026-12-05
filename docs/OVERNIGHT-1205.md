@@ -559,3 +559,20 @@ Left (larger rethinks, not done tonight):
 - README/PRIVACY.md were not updated to the new About wording.
 - rounds-check warns "has StoneTabs.kt but no 'stonetabs' flag in apps.tsv": apps.tsv is
   outside this worktree, so the flag for ibasho is left for whoever merges this branch.
+
+## Final check (whole branch)
+
+- Build, unit tests (288, 0 failures) and rounds-check pass at 3215a30e (warnings only: the
+  old min-look one and the missing `stonetabs` flag in apps.tsv).
+- Emulator data cleared, then the whole flow walked once as a new person against the rig:
+  the https invite link opened Chrome (Android 12, as expected until the server serves
+  `/whereabouts/join`), so the message's fallback was used: Welcome → "Join with an invite" →
+  pasted link → "Join Tomas's family" → name "Ada Reyes" (shown as Ada-Reyes) → password page →
+  location all the time → "Share my place with everyone here" → Done → main screen.
+  Shots: `~/.claude/handoffs/family-main-1205/shots/final-*.png`, each looked at.
+- Right after joining everyone read "Not sharing with you": the iPhone people's places are
+  sealed for a new account only when they next send one. After one post each, Tomas and Nina
+  showed with distance and battery. Ada-Reyes's own place reached Tomas through the bridge.
+- Named Home from Tomas's screen ("At Home" on the main screen), turned notes on, moved Tomas
+  out: "Tomas left Home / Seen at 2:47 AM"; tapping it opened his screen.
+- No code changes in this step.
