@@ -1123,3 +1123,41 @@ Rig and emulator after this round: the emulator app is account **Tomas-Vale** (j
 from the invite link, sharing with everyone; its Mozilla push address is NOT caught). Ada-Fox
 is logged out, its push address restored. Ana's key is her own. Tomas was moved to
 37.3950,-122.0950 with battery 8% (to try for notes).
+
+## Final check (12-05, about 08:25)
+
+Whole branch: debug build on koeda, 343 unit tests run fresh (`--rerun`, none failed),
+rounds-check at mock/family-main-1205 passes (warnings only: min-look, and the missing
+`stonetabs` flag in apps.tsv). Server worktree family-ask-1205 (e5eaebd, same source as the
+copy on koeda): `go test -count=1 ./...` and the web build pass.
+
+Walk as a brand-new person on emulator-5644 after `pm clear` (shots final2-01 to final2-29,
+each looked at): welcome, invite link, privacy note (opens the browser), name "Ada Quill"
+shown as Ada-Quill, password page (labels only, not shot), location while using then all the
+time, the ring page ("Not now"), "Share my place with everyone here" ticked, Done. The new
+phone's place reached Ana within a minute ("Your place: shared with everyone here"). After
+Ana shared and Tomas moved: distances, ages, battery. Asked: Ana "Asked. Waiting ...", then
+"Sent a fresh place" after `ana answer`; Tomas "Updates on its own". Named Ana's place School
+("At School"). Being asked (push caught, woken by the debug broadcast): one locate, place sent,
+"Marked 1 of 1 asks answered", Ana sees the new place; quiet note "Ana asked where you are"
+on channel 52. Switch off: Ana's ask gets 403 asking_off; on again: askState=can. Newcomer
+Nina-Moor: "is new here. Share ...?" first on the main screen, gone after Share.
+
+Fixed (301a6208): after "Where are you now?" the lines under each person appeared only at the
+first follow-up look, 15 s later, because they read what was asked (not screen state) and
+nothing redrew them. Now they show at once (seen: "Asked. Waiting for a fresh place." one
+second after the press, final2-22).
+
+Seen, not changed:
+- The battery and "unused app" join pages were skipped: those settings survive `pm clear` on
+  this emulator (allowed in earlier runs). A new phone sees them; earlier shots cover them.
+- Joining shared the first place four times within 0.1 s (log: "Shared the last place with
+  24 of 24 chosen" x4); the known "each locate shares twice", here doubled by the catch-up.
+  Harmless (same place), costs a few requests.
+- A second press within 2 minutes after an answer keeps "Sent a fresh place" (server said
+  too soon); the press shows nothing new. Reasonable, but nothing says "try again in N s" there.
+- The rig holds about 25 leftover test accounts, so the new phone's list runs five pages.
+
+Rig and emulator after this check: the emulator app is account **Ada-Quill** (push address
+restored to Mozilla's after the catch). New Overland newcomer Nina-Moor. Ana last shared
+37.3879,-122.0822.
