@@ -28,7 +28,10 @@ import kotlinx.coroutines.sync.withLock
  * regular sharing step seals for everyone it shares with; that step then marks the asks
  * answered (FamilyRepository.ackPending). A quiet note says who asked.
  *
- * Off is off: nothing happens while the connection is paused, sharing is off, or asking is off.
+ * Off is off: nothing happens while the connection is paused or sharing is off. Whether asking
+ * is allowed is the server's to say: it holds the switch (the web page can change it too) and
+ * hands out no asks while it is off, so this phone's copy of it is not consulted here. A stale
+ * copy once made the phone ignore asks turned back on from the web page (hunt 12-05 round 5).
  */
 object FamilyAsks {
     private const val TAG = "FamilyAsks"
@@ -51,7 +54,7 @@ object FamilyAsks {
 
     private suspend fun answer(context: Context) {
         val repo = FamilyRepository.getInstance(context)
-        if (!repo.isAvailable() || !repo.isSharing || !repo.askingAllowed) return
+        if (!repo.isAvailable() || !repo.isSharing) return
         if (ConnectionPause.isPaused(context)) return
 
         val now = System.currentTimeMillis()
