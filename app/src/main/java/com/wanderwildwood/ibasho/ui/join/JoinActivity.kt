@@ -442,9 +442,15 @@ private fun AskStep(
     onAction: () -> Unit,
     onNext: () -> Unit,
 ) {
+    // The way on is the strong button: "Allow" until it is granted, then "Next"; "Not now" is
+    // the quiet one beneath.
     Page(footer = {
-        if (!granted) Other(action, onClick = onAction)
-        Main(if (granted) R.string.setup_next else R.string.join_not_now, onClick = onNext)
+        if (granted) {
+            Main(R.string.setup_next, onClick = onNext)
+        } else {
+            Main(action, onClick = onAction)
+            Other(R.string.join_not_now, onClick = onNext)
+        }
     }) {
         item { Heading(title) }
         item { Body(text) }
