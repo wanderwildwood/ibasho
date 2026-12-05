@@ -81,11 +81,11 @@ class AskLogicTest {
         assertNull(AskLogic.line(asked, place(now + 20_000), now + AskLogic.ANSWERED_SHOWN_MILLIS))
     }
 
-    @Test fun aPlaceUnderAMinuteOldIsAnAnswerEvenIfSentBefore() {
-        // The asked phone sent this place 40 s before the ask and sends it again (SEND_LAST).
+    @Test fun aPlaceNewerThanTheAskIsAnAnswer() {
+        // The asked phone sent this place 40 s before the ask; it is newer, so it counts.
         val asked = Asked(Outcome.ASKED, now, placeBeforeMillis = now - 40_000)
-        assertEquals(Line.Answered, AskLogic.line(asked, place(now - 40_000), now + 5_000))
-        // Two minutes old is not.
+        assertEquals(Line.Answered, AskLogic.line(asked, place(now - 30_000), now + 5_000))
+        // A place older than the ask is still waiting for a fresh fix.
         val older = Asked(Outcome.ASKED, now, placeBeforeMillis = now - 120_000)
         assertEquals(Line.Waiting, AskLogic.line(older, place(now - 120_000), now + 5_000))
     }
@@ -180,13 +180,10 @@ class AskLogicTest {
         assertEquals(Plan.LOCATE, AskLogic.plan(now, lastAskLocateMillis = 0, lastUploadMillis = now - 1_800_000))
         // A locate began 30 s ago and has not uploaded yet: this ask rides on it.
         assertEquals(Plan.JOIN, AskLogic.plan(now, now - 30_000, now - 1_800_000))
-        // That locate has uploaded since: a place 20 s old is sent again, no new locate.
-        assertEquals(Plan.SEND_LAST, AskLogic.plan(now, now - 30_000, now - 20_000))
         // A locate that never uploaded is not waited on forever.
         assertEquals(Plan.LOCATE, AskLogic.plan(now, now - AskLogic.LOCATE_JOIN_MILLIS - 1, now - 1_800_000))
-        // The regular upload ran a moment ago: send that place again.
-        assertEquals(Plan.SEND_LAST, AskLogic.plan(now, 0, now - 59_000))
-        assertEquals(Plan.LOCATE, AskLogic.plan(now, 0, now - 61_000))
+        // An ask always takes a fresh fix (12-05: no re-sending a place under a minute old).
+        assertEquals(Plan.LOCATE, AskLogic.plan(now, 0, now - 59_000))
     }
 
     @Test fun aClockSetBackDoesNotJoinForever() {

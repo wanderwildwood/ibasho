@@ -19,8 +19,6 @@ object AskLogic {
     /** One locate answers every ask that arrives while it runs, up to this long. */
     const val LOCATE_JOIN_MILLIS = 2 * 60_000L
 
-    /** A place the server took this recently is sent again rather than looked for anew. */
-    const val RECENT_UPLOAD_MILLIS = 60_000L
 
     /** "Sent a fresh place" stays this long after asking; after that the place's age says it. */
     const val ANSWERED_SHOWN_MILLIS = 3 * 60_000L
@@ -178,15 +176,11 @@ object AskLogic {
     }
 
     /**
-     * A place newer than the one this phone had when it asked has come in, or the place shown is
-     * already under a minute older than the ask: the asked phone sends that one again rather
-     * than look anew ([Plan.SEND_LAST]), and it is as fresh as an answer gets.
+     * A place newer than the one this phone had when it asked has come in: the asked phone
+     * sends that one rather than look anew, and it is as fresh as an answer gets.
      */
     fun isAnswered(asked: Asked, seen: Seen?): Boolean =
-        seen is Seen.Place && (
-            seen.unixMillis > asked.placeBeforeMillis ||
-                seen.unixMillis >= asked.atMillis - RECENT_UPLOAD_MILLIS
-            )
+        seen is Seen.Place && seen.unixMillis > asked.placeBeforeMillis
 
     /** The people still waited for: asked, not answered, inside the follow-up window. */
     fun waitingFor(asked: Map<String, Asked>, seen: Map<String, Seen>, nowMillis: Long): Set<String> =
@@ -219,21 +213,17 @@ object AskLogic {
         /** Take a fresh place, share it, then mark the asks answered. */
         LOCATE,
 
-        /** The place the server took a moment ago is fresh: share it again at once. */
-        SEND_LAST,
-
         /** A locate started for an earlier ask is still under way: it answers these too. */
         JOIN,
     }
 
     /**
-     * One locate per burst of asks: a second ask within two minutes rides on the first one's
-     * locate, and a place sent within the last minute is sent again rather than looked for.
+     * One locate per burst of asks: a second ask within two minutes rides on the first one's.
+     * An ask always takes a fresh fix (12-05: no re-sending a place under a minute old).
      */
     fun plan(nowMillis: Long, lastAskLocateMillis: Long, lastUploadMillis: Long): Plan = when {
         lastAskLocateMillis in (nowMillis - LOCATE_JOIN_MILLIS)..nowMillis &&
             lastUploadMillis < lastAskLocateMillis -> Plan.JOIN
-        lastUploadMillis in (nowMillis - RECENT_UPLOAD_MILLIS)..nowMillis -> Plan.SEND_LAST
         else -> Plan.LOCATE
     }
 

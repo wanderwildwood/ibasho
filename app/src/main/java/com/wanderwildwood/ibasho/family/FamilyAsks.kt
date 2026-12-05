@@ -82,7 +82,6 @@ object FamilyAsks {
                 // The regular upload's locate, with its sources; its upload shares and acks.
                 ServerLocationUploadService.enqueueUpload(context)
             }
-            Plan.SEND_LAST -> repo.shareLastAgain()
             Plan.JOIN -> Unit
         }
     }
