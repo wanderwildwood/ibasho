@@ -163,12 +163,12 @@ object Notifications {
             )
             channel10.description = context.getString(R.string.notes_channel_description)
 
-            // "Ada asked where you are". Low: shown, never sounds, never drops over the screen;
-            // the phone answers on its own, so there is nothing to do about it.
+            // "Ada asked where you are". Default: shown, sounds/buzzes as the phone is set to,
+            // never drops over the screen (the phone answers on its own).
             val channel11 = NotificationChannel(
                 CHANNEL_FAMILY_ASKS.toString(),
                 context.getString(R.string.ask_channel),
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_DEFAULT
             )
             channel11.description = context.getString(R.string.ask_channel_description)
             channel11.setShowBadge(false)
