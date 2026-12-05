@@ -164,6 +164,48 @@
 - Style sweep: a person's accuracy line follows the place-size units ("Accurate to 30 ft" in
   the US), and their bare coordinates show only once. Alternative: meters everywhere.
 
+- Asking (slice asking): "Where are you now?" on the main screen asks every person the server
+  says can be asked (`askState` "can"), one request each, and marks the rest: "Updates on its
+  own" (an iPhone through the bridge, or a phone with no push), "Asking is off". With nobody
+  askable, or an older server, it looks again as before. Alternative: ask only from a
+  person's own screen.
+- After asking, the screen looks again at 15, 30, 50, 80 and 120 s after the press, stopping
+  as soon as everyone asked has a newer place; only while that screen is open. Each line ("Asked.
+  Waiting for a fresh place.", "Sent a fresh place.", "Asked, but no fresh place came yet.",
+  "Asked a moment ago. Try again in 88 s.") lasts ten minutes, "Sent a fresh place" three.
+  Alternative: one look after a minute, or a background check that notifies.
+- A place sent under a minute before the ask counts as the answer: the asked phone re-sends
+  that place instead of looking again (next item), so the asker reads "Sent a fresh place".
+- On the asked phone: one locate per burst. An ask while an ask's locate is under way (up to
+  2 min) rides on it; if the server took a place in the last minute, that place is sealed and
+  sent again at once, no locate. The locate is the regular upload's (its sources), and the
+  normal sharing step after it marks the asks answered. Asks from someone this phone no
+  longer ticks are marked done unanswered. Alternative: a locate per ask (more battery).
+- The asked phone shows "Ana asked where you are / This phone sends its place to the people you
+  share with." on its own channel "Asked where you are", low importance (shown, never sounds,
+  no badge), one note replaced by the next, tap opens the main screen. Alternative: no note,
+  or a line on the main screen instead.
+- The switch "Let family ask where I am" sits on Sharing my place (the Settings screen for
+  sharing), shown while sharing is on, on by default as on the server. The server's value wins:
+  each look copies it to the phone, and ticking it changes the server first. With it off the
+  phone also ignores pushes for asks. Alternative: a row on the Settings list itself.
+- The app also looks for waiting asks each time it opens (a push that went astray is then
+  answered late rather than never). Alternative: pushes only.
+- A person's screen has "Ask where Tomas is now" (with "Their phone looks once and sends its
+  place to everyone it shares with."), or the line "Updates on its own" / "Tomas has turned
+  asking off" in its place.
+- Right after joining, "Not sharing with you" reads "No place sent to you yet" (on a person's
+  screen: "... It comes with their phone's next update.") for the first 24 hours after this
+  phone first noted who was here. Phones that joined before this change keep the old words.
+  Alternative: always the gentler words, or a time limit other than a day.
+- Join permission pages: "Allow" (or "Open settings") is now the dark button and "Not now" the
+  light one beneath; once granted the page shows only a dark "Next".
+- README and PRIVACY.md describe family sharing, joining, places, notes and asking. The
+  shared-about privacy section was left as it is (it is a shared copy). The README's
+  screenshots are still the old ones.
+- apps.tsv not touched: the `stonetabs` flag for Whereabouts is still to be added there (rounds-check
+  warns only).
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -576,3 +618,54 @@ Left (larger rethinks, not done tonight):
 - Named Home from Tomas's screen ("At Home" on the main screen), turned notes on, moved Tomas
   out: "Tomas left Home / Seen at 2:47 AM"; tapping it opened his screen.
 - No code changes in this step.
+
+## Slice: asking (app side of "Where are you now?")
+
+What changed: the app follows SERVER-ASK.md. Asking: `POST family/ask` per askable person,
+the answer read by `result` (AskLogic.outcomeOf), a line per person, short follow-up looks
+(AskUi.followUpAsks). Being asked: every push (and app open) runs `onPushWakeup`, which now
+also calls FamilyAsks.check: `GET family/asks`, sort (AskLogic.batch), a quiet note, then one
+locate or a re-send (AskLogic.plan); the sharing step after the upload acks the pending asks
+(`POST family/asks/ack`). The switch posts `family/asking`; `GET family` gives `askingAllowed`,
+`hasPush`, `canAsk`, `askState`. Debug: `DebugPushReceiver --es do message` runs exactly what a
+push runs. Also: Allow is the strong button on the join permission pages, "No place sent to
+you yet" after joining, README and PRIVACY.md. Rig :8643 moved to the ask server build
+(RIG.md).
+
+How verified:
+- Unit tests: 308, 0 failures (20 new in AskLogicTest; shown able to fail by dropping the
+  "still shared with" check: 2 failed). Debug build on koeda.
+- On emulator-5644 against :8643 (scripted account Ana, `rig.sh ana`):
+  - Main screen, Ada-Reyes asks: Ana "Asked. Waiting for a fresh place.", Nina and Tomas (Overland)
+    "Updates on its own" (ask-02); the push reached the stand-in endpoint; `ana answer` shared
+    a fresh place and acked; within one follow-up look Ana read "just now ... Sent a fresh
+    place." (ask-03).
+  - Ana asks Ada-Reyes (push caught, app woken with the debug broadcast): first time the place
+    was 33 s old, so SEND_LAST: sealed again and acked, no locate. Second time (geo moved, last
+    upload over a minute old): LOCATE, GPS and fused fixes, shared with 7, "Marked 1 of 1 asks
+    answered"; Ana opened the new place (37.3940,-122.0790, 23 s old); `family_asks.done` = 1 for
+    every ask. The quiet note "Ana asked where you are" under Silent (ask-04).
+  - Refusals from the server, read by Ana: too_soon with retryAfterSeconds 90, not_shared.
+  - Switch off on Sharing my place (ask-05, ask-06): server `asking_off` = 1, Ana's ask refused
+    `asking_off`; on again: `askState` "can".
+  - The "Off. Nobody can ask this phone ..." wording, added after ask-06, seen on the next
+    build (ask-14).
+  - Person screens: Tomas "Updates on its own", no button (ask-07); Ana: ask button, waiting,
+    answered, then "Asked a moment ago. Try again in 88 s." (ask-08 to ask-11).
+  - Join after `pm clear` from an `ibasho://join` link: the location page with a dark Allow
+    (ask-12); the main screen right after joining reads "No place sent to you yet" (ask-13).
+- rounds-check passes at the branch (`--dir ... --at mock/family-main-1205 ibasho`; warnings
+  only: min-look, and the missing `stonetabs` flag in apps.tsv).
+
+Not verified:
+- A real push end to end: the emulator's built-in distributor holds a Mozilla address, and
+  the rig server was not let push through Mozilla's service; the push was caught on koeda and
+  the app woken by the debug broadcast, which runs the same function as UnifiedPushService.
+  Nothing on a real phone or Kompakt; no release build (R8 and the new JSON-kept pending asks
+  are untested there; the class is @Keep).
+- The JOIN path (a second ask during a locate) only in unit tests (one asker on the rig).
+- "busy" (6 asks in 10 minutes), the `hasPush` false wording, and an older server without the
+  new fields were not seen on screen (unit tests cover the parsing).
+- A locate that finds no fix leaves its asks to run out on the server (10 minutes); not seen.
+- Notifications switched off on the asked phone: the note is skipped (SecurityException
+  caught), not tested.
