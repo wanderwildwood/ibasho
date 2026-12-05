@@ -28,6 +28,19 @@ object AskLogic {
     /** After asking, the screen looks again this long after the ask (about two minutes in all). */
     val FOLLOW_UP_MILLIS = listOf(15_000L, 30_000L, 50_000L, 80_000L, 120_000L)
 
+    /**
+     * The follow-up looks still to come, as times after the ask, when the screen (re)starts at
+     * [nowMillis]: the ones ahead, led by one look at once if any were missed while it was away.
+     * Empty once the last is past, so coming back much later starts nothing.
+     */
+    fun followUpsLeft(askedAtMillis: Long, nowMillis: Long): List<Long> {
+        val since = nowMillis - askedAtMillis
+        if (since >= FOLLOW_UP_MILLIS.last()) return emptyList()
+        val ahead = FOLLOW_UP_MILLIS.filter { it > since }
+        val missed = FOLLOW_UP_MILLIS.size > ahead.size
+        return if (missed) listOf(since.coerceAtLeast(0L)) + ahead else ahead
+    }
+
     // ----- the phone that asks -----
 
     /** What came of asking one person. */

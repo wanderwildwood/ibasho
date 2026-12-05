@@ -217,4 +217,15 @@ class AskLogicTest {
         // Without a place the ask is still waited for.
         assertEquals(Line.NoAnswer, AskLogic.line(asked, null, now + 3 * 60_000))
     }
+
+    // The follow-up looks stop with the screen and, back within two minutes, go on (hunt 12-05).
+    @Test fun followUpsLeftAfterComingBack() {
+        val t = 1_800_000_000_000L
+        assertEquals(AskLogic.FOLLOW_UP_MILLIS, AskLogic.followUpsLeft(t, t))
+        // Back at 40 s: one look now for the missed ones, then 50, 80, 120 s.
+        assertEquals(listOf(40_000L, 50_000L, 80_000L, 120_000L), AskLogic.followUpsLeft(t, t + 40_000L))
+        // Back after the last: nothing.
+        assertEquals(emptyList<Long>(), AskLogic.followUpsLeft(t, t + 120_000L))
+        assertEquals(emptyList<Long>(), AskLogic.followUpsLeft(t, t + 600_000L))
+    }
 }

@@ -129,15 +129,13 @@ private fun PersonScreen(name: String, resumes: Int) {
         looking = false
     }
 
-    LaunchedEffect(askedAt) {
-        if (askedAt == 0L) return@LaunchedEffect
-        followUpAsks(repo, askedAt) { l ->
-            if (l != null) {
-                look = l
-                failed = false
-            }
-            ticks++
+    // A few short looks after asking, only while this screen is showing.
+    FollowUpAsks(repo, askedAt) { l ->
+        if (l != null) {
+            look = l
+            failed = false
         }
+        ticks++
     }
 
     /** Asks their phone for a fresh place, then looks a few times as it may come. */

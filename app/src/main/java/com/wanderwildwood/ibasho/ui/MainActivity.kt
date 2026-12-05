@@ -62,7 +62,7 @@ import com.wanderwildwood.ibasho.ui.family.AtPlace
 import com.wanderwildwood.ibasho.ui.family.PersonActivity
 import com.wanderwildwood.ibasho.ui.family.askLineText
 import com.wanderwildwood.ibasho.ui.family.atPlaceText
-import com.wanderwildwood.ibasho.ui.family.followUpAsks
+import com.wanderwildwood.ibasho.ui.family.FollowUpAsks
 import com.wanderwildwood.ibasho.ui.family.placesNow
 import com.wanderwildwood.ibasho.ui.family.seenLine
 import com.wanderwildwood.ibasho.ui.family.stateText
@@ -292,15 +292,13 @@ private fun People(resumes: Int) {
         }
     }
 
-    LaunchedEffect(askedAt) {
-        if (askedAt == 0L) return@LaunchedEffect
-        followUpAsks(repo, askedAt) { l ->
-            if (l != null) {
-                look = l
-                failed = false
-            }
-            ticks++
+    // A few short looks after asking, only while this screen is showing.
+    FollowUpAsks(repo, askedAt) { l ->
+        if (l != null) {
+            look = l
+            failed = false
         }
+        ticks++
     }
 
     LaunchedEffect(resumes) {

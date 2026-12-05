@@ -1,6 +1,12 @@
 package com.wanderwildwood.ibasho.ui.family
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.res.stringResource
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.family.AskLogic
@@ -26,15 +32,32 @@ internal fun askLineText(repo: FamilyRepository, row: FamilyRepository.Row, nowM
 
 /**
  * After asking: a few short looks over about two minutes, stopping as soon as everyone asked has
- * sent a newer place. Runs only while the screen that asked is showing; nothing keeps polling.
- * [onLook] gets each look (and is called once more at the end, so "no fresh place yet" shows).
+ * sent a newer place. Runs only while the screen that asked is showing (started): pressing Home
+ * stops it, and coming back within the two minutes looks once and goes on with the looks still
+ * ahead (hunt 12-05). [onLook] gets each look.
  */
-internal suspend fun followUpAsks(
+@Composable
+internal fun FollowUpAsks(
     repo: FamilyRepository,
     askedAtMillis: Long,
     onLook: (FamilyRepository.Look?) -> Unit,
 ) {
-    for (after in AskLogic.FOLLOW_UP_MILLIS) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val latest by rememberUpdatedState(onLook)
+    LaunchedEffect(askedAtMillis) {
+        if (askedAtMillis == 0L) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            followUpAsks(repo, askedAtMillis) { latest(it) }
+        }
+    }
+}
+
+private suspend fun followUpAsks(
+    repo: FamilyRepository,
+    askedAtMillis: Long,
+    onLook: (FamilyRepository.Look?) -> Unit,
+) {
+    for (after in AskLogic.followUpsLeft(askedAtMillis, System.currentTimeMillis())) {
         val wait = askedAtMillis + after - System.currentTimeMillis()
         if (wait > 0) delay(wait)
         val look = try {
