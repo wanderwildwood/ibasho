@@ -2,10 +2,8 @@ package com.wanderwildwood.ibasho.data
 
 import android.content.Context
 import androidx.core.net.toUri
-import com.google.gson.GsonBuilder
 import com.google.gson.JsonIOException
 import com.google.gson.JsonSyntaxException
-import com.google.gson.ToNumberPolicy
 import com.google.gson.stream.JsonReader
 import com.wanderwildwood.ibasho.BuildConfig
 import com.wanderwildwood.ibasho.R
@@ -51,12 +49,7 @@ class SettingsRepository private constructor(private val context: Context) {
 
     private val passwordToHashCache: MutableMap<String, String> = mutableMapOf()
 
-    private val gson = GsonBuilder()
-        // Force Gson to parse numbers as either Long or Double.
-        // When needed, we can cast Longs down to Ints.
-        .setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
-        .serializeSpecialFloatingPointValues() // to allow NaN
-        .create()
+    private val gson = LastKnownLocationCache.gson()
 
     // Should only be accessed via the getters/setters in this repository
     private var settings: Settings
@@ -142,12 +135,12 @@ class SettingsRepository private constructor(private val context: Context) {
         }
     }
 
-    /** Sets several plain (not sealed) settings at once, with one save. */
+    /** Sets several plain (not sealed) settings at once, with one save; null removes the key. */
     private fun setAll(values: List<Pair<Int, Any?>>) {
         synchronized(lock) {
             for ((key, value) in values) {
                 check(!SealedSettings.isSealed(key)) { "sealed setting $key" }
-                settings.set(key, value)
+                if (value == null) settings.remove(key) else settings.set(key, value)
             }
             saveSettings()
         }
@@ -393,30 +386,15 @@ class SettingsRepository private constructor(private val context: Context) {
                 synchronized(lock) {
                     // A coarser fix from the same moment (a cell tower beside a GPS fix from the
                     // same locate) does not replace the better one already cached.
-                    val keep = try {
-                        !LastKnownLocationRule.shouldReplace(
-                            (get(Settings.SET_LAST_KNOWN_LOCATION_TIME) as Number).toLong(),
-                            (get(Settings.SET_LAST_KNOWN_LOCATION_ACCURACY) as Number).toFloat(),
-                            loc.timeMillis,
-                            loc.accuracy,
-                            System.currentTimeMillis(),
-                        )
-                    } catch (e: ClassCastException) {
-                        false
-                    }
-                    if (keep) return@execute
-                    setAll(
-                        listOf(
-                            // historically stored as String
-                            Settings.SET_LAST_KNOWN_LOCATION_LAT to loc.lat.toString(),
-                            Settings.SET_LAST_KNOWN_LOCATION_LON to loc.lon.toString(),
-                            Settings.SET_LAST_KNOWN_LOCATION_ACCURACY to (loc.accuracy ?: Float.NaN),
-                            Settings.SET_LAST_KNOWN_LOCATION_ALTITUDE to (loc.altitude ?: Double.NaN),
-                            Settings.SET_LAST_KNOWN_LOCATION_BEARING to (loc.bearing ?: Float.NaN),
-                            Settings.SET_LAST_KNOWN_LOCATION_SPEED to (loc.speed ?: Float.NaN),
-                            Settings.SET_LAST_KNOWN_LOCATION_TIME to loc.timeMillis,
-                        )
+                    val keep = !LastKnownLocationRule.shouldReplace(
+                        LastKnownLocationCache.number(get(Settings.SET_LAST_KNOWN_LOCATION_TIME))?.toLong() ?: -1L,
+                        LastKnownLocationCache.number(get(Settings.SET_LAST_KNOWN_LOCATION_ACCURACY))?.toFloat(),
+                        loc.timeMillis,
+                        loc.accuracy,
+                        System.currentTimeMillis(),
                     )
+                    if (keep) return@execute
+                    setAll(LastKnownLocationCache.entries(loc))
                 }
             } catch (e: Exception) {
                 context.log().e(TAG, "Could not cache the last known location: $e")
@@ -425,49 +403,19 @@ class SettingsRepository private constructor(private val context: Context) {
     }
 
     /**
-     * Return the last known location as cached by the settings.
+     * Return the last known location as cached by the settings, or null when none is cached.
+     * Under the lock, so all seven values come from the same save. A field saved as NaN by an
+     * older version reads back as a String; [LastKnownLocationCache.read] takes it as unknown
+     * rather than losing the whole place (upstream FMD issue 379, hunt 12-05).
      */
     fun getLastKnownLocation(): FmdLocation? {
-        return try {
-            // Under the lock, so all seven values come from the same save.
-            synchronized(lock) { getLastKnownLocationInt() }
-        } catch (e: NumberFormatException) {
-            null
-        } catch (e: ClassCastException) {
-            // https://gitlab.com/fmd-foss/fmd-android/-/issues/379
-            // java.lang.ClassCastException: java.lang.String cannot be cast to java.lang.Number
-            null
+        val battery = Utils.getBatteryLevel(context)
+        return synchronized(lock) {
+            LastKnownLocationCache.read(
+                get = { settings.get(it) },
+                provider = context.getString(R.string.cmd_locate_last_known_location_text),
+                batteryLevel = battery,
+            )
         }
-    }
-
-    private fun getLastKnownLocationInt(): FmdLocation {
-        var acc: Float? = (get(Settings.SET_LAST_KNOWN_LOCATION_ACCURACY) as Number).toFloat()
-        if (acc!!.isNaN()) {
-            acc = null
-        }
-        var alt: Double? = (get(Settings.SET_LAST_KNOWN_LOCATION_ALTITUDE) as Number).toDouble()
-        if (alt!!.isNaN()) {
-            alt = null
-        }
-        var bear: Float? = (get(Settings.SET_LAST_KNOWN_LOCATION_BEARING) as Number).toFloat()
-        if (bear!!.isNaN()) {
-            bear = null
-        }
-        var speed: Float? = (get(Settings.SET_LAST_KNOWN_LOCATION_SPEED) as Number).toFloat()
-        if (speed!!.isNaN()) {
-            speed = null
-        }
-
-        return FmdLocation(
-            lat = (get(Settings.SET_LAST_KNOWN_LOCATION_LAT) as String).toDouble(),
-            lon = (get(Settings.SET_LAST_KNOWN_LOCATION_LON) as String).toDouble(),
-            accuracy = acc,
-            altitude = alt,
-            bearing = bear,
-            speed = speed,
-            provider = context.getString(R.string.cmd_locate_last_known_location_text),
-            batteryLevel = Utils.getBatteryLevel(context),
-            timeMillis = (get(Settings.SET_LAST_KNOWN_LOCATION_TIME) as Number).toLong(),
-        )
     }
 }
