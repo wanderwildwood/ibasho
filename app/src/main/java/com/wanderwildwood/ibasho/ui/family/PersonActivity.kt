@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -179,6 +180,7 @@ private fun PersonScreen(name: String, resumes: Int) {
     }
 
     val row = look?.rows?.firstOrNull { it.person.name == name }
+    val list = rememberLazyListState()
     // Ages tick each minute while the screen shows, and when it comes back (hunt 12-05); each new
     // look reads the clock again, so a place taken since the last tick is not "in the future".
     val clock = rememberMinuteClock()
@@ -195,6 +197,7 @@ private fun PersonScreen(name: String, resumes: Int) {
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         onPullAtTop = { if (!looking && !busy) reloads++ },
@@ -279,7 +282,13 @@ private fun PersonScreen(name: String, resumes: Int) {
             item { ArmedTrustButton(enabled = !busy, onTrust = {
                 // The key on screen, the one they compared, is the one trusted (hunt 12-05).
                 val shown = row.person.publicKey64
-                change { repo.acceptNewKey(name, shown) }
+                change {
+                    repo.acceptNewKey(name, shown)
+                    // The key lines and Trust leave the middle of the list, so the page this
+                    // was tapped on would open at no page edge, rows cut off above (hunt 7).
+                    // Page 1 again: where they are now, the first thing to read once trusted.
+                    list.scrollToItem(0)
+                }
             }) }
         }
 

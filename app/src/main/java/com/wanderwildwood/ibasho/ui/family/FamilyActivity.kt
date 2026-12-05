@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -93,6 +94,10 @@ private fun FamilyScreen() {
     }
 
     var load by remember { mutableStateOf<Load>(Load.Looking) }
+    // A look out now. The last look's rows stay on screen meanwhile: swapping them for "Looking…"
+    // shortened the list, and the page came back at a spot no page turn reaches, with rows cut
+    // off above (hunt 7, after Trust their new key).
+    var looking by remember { mutableStateOf(true) }
     var sharing by remember { mutableStateOf(repo.isSharing) }
     var busy by remember { mutableStateOf(false) }
     var failedChange by remember { mutableStateOf(false) }
@@ -104,12 +109,24 @@ private fun FamilyScreen() {
     val connectionOff = remember(clock, load) { ConnectionPause.isPaused(context) }
 
     LaunchedEffect(reloads) {
-        load = Load.Looking
+        looking = true
         load = try {
             Load.Done(repo.look()).also { sharing = repo.isSharing }
         } catch (e: Exception) {
             Load.Failed
         }
+        looking = false
+    }
+    val list = rememberLazyListState()
+
+    /**
+     * After trusting [name]'s new key their row grows shorter. A page that opened part-way into
+     * it would then open at no page edge, so it opens at the row's top instead: where a page
+     * turn from above reaches it (hunt 7).
+     */
+    suspend fun openAtRowOf(name: String) {
+        val row = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == personKey(name) } ?: return
+        if (row.offset < 0) list.scrollToItem(row.index)
     }
 
     /** Runs a change, then looks again so the screen shows what the server now holds. */
@@ -133,14 +150,17 @@ private fun FamilyScreen() {
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         // A pull while it is still looking would start the look over: it waits instead.
-        onPullAtTop = { if (load !is Load.Looking && !busy) reloads++ },
+        onPullAtTop = { if (!looking && !busy) reloads++ },
         // Whole-row pages: the top of this screen is settings (STYLE.md), and a cut "Every
         // 15 min" read as a broken row (hunt 12-05). The people below page whole too.
     ) {
-        item {
+        // Every item has a key, so rows coming and going above the page (a look, "Saving...")
+        // leave the page where it is.
+        item(key = "top:share") {
             SwitchRow(
                 text = stringResource(R.string.family_share_my_place),
                 checked = sharing,
@@ -148,7 +168,7 @@ private fun FamilyScreen() {
                 onChange = { on -> change { repo.setSharing(on) } },
             )
         }
-        item {
+        item(key = "top:share-text") {
             TextMMD(
                 stringResource(
                     when {
@@ -168,7 +188,7 @@ private fun FamilyScreen() {
         // who joins later is asked about on the main screen instead of being added.
         val looked = load as? Load.Done
         val present = looked?.look?.rows.orEmpty().map { it.person.name }
-        if (sharing && looked != null && present.any { it != looked.look.me }) item {
+        if (sharing && looked != null && present.any { it != looked.look.me }) item(key = "top:everyone") {
             CheckRow(
                 text = stringResource(R.string.family_share_everyone),
                 checked = FamilyLogic.everyoneChosen(looked.look.me, present, repo.chosen),
@@ -180,7 +200,7 @@ private fun FamilyScreen() {
         // shows its copy and changes it there. Only while sharing: nothing can be asked otherwise.
         if (sharing) {
             val askOn = looked?.look?.askingAllowed ?: repo.askingAllowed
-            item {
+            item(key = "top:ask") {
                 SwitchRow(
                     text = stringResource(R.string.family_let_ask),
                     checked = askOn,
@@ -188,7 +208,7 @@ private fun FamilyScreen() {
                     onChange = { on -> change { repo.setAskingAllowed(on) } },
                 )
             }
-            item {
+            item(key = "top:ask-note") {
                 TextMMD(
                     stringResource(
                         when {
@@ -206,18 +226,22 @@ private fun FamilyScreen() {
             val askable = (looked?.look?.askingAllowed ?: repo.askingAllowed) && looked?.look?.hasPush != false
             steadyItems(steady, askable, onSteady = { steady = it })
         }
-        if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
-        if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }
+        if (busy) item(key = "top:saving") { TextMMD(stringResource(R.string.family_saving)) }
+        if (failedChange) item(key = "top:change-failed") { TextMMD(stringResource(R.string.family_change_failed)) }
+        // A look again with rows on screen: said here, where "Saving..." was, the rows stay.
+        if (looking && !busy && load !is Load.Looking) item(key = "top:looking-again") {
+            TextMMD(stringResource(R.string.family_looking))
+        }
 
         when (val l = load) {
-            Load.Looking -> item { TextMMD(stringResource(R.string.family_looking)) }
-            Load.Failed -> item { TextMMD(stringResource(R.string.family_load_failed)) }
+            Load.Looking -> item(key = "top:looking") { TextMMD(stringResource(R.string.family_looking)) }
+            Load.Failed -> item(key = "top:failed") { TextMMD(stringResource(R.string.family_load_failed)) }
             is Load.Done -> {
                 if (l.look.rows.isEmpty()) {
-                    item { TextMMD(stringResource(R.string.family_empty)) }
+                    item(key = "top:empty") { TextMMD(stringResource(R.string.family_empty)) }
                 }
                 for (row in l.look.rows) {
-                    item(key = row.person.name) {
+                    item(key = personKey(row.person.name)) {
                         PersonRow(
                             row = row,
                             sharing = sharing,
@@ -227,18 +251,26 @@ private fun FamilyScreen() {
                             now = clock,
                             onChoose = { on -> change { repo.setChosen(row.person.name, on) } },
                             // The key on screen, the one they compared, is the one trusted.
-                            onTrust = { change { repo.acceptNewKey(row.person.name, row.person.publicKey64) } },
+                            onTrust = {
+                                change {
+                                    repo.acceptNewKey(row.person.name, row.person.publicKey64)
+                                    openAtRowOf(row.person.name)
+                                }
+                            },
                         )
                     }
                 }
                 // The other side of checking a key: what someone reads out to a person whose
                 // phone says their key changed.
-                repo.myFingerprint?.let { fp -> item { TextMMD(stringResource(R.string.family_my_key, fp)) } }
-                item { TextMMD(stringResource(R.string.family_pull_hint)) }
+                repo.myFingerprint?.let { fp -> item(key = "end:my-key") { TextMMD(stringResource(R.string.family_my_key, fp)) } }
+                item(key = "end:pull-hint") { TextMMD(stringResource(R.string.family_pull_hint)) }
             }
         }
     }
 }
+
+/** A person's row's key in the list; the "top:" and "end:" keys can never be one. */
+private fun personKey(name: String) = "person:$name"
 
 /** What steady sharing shows: the pace in force and the move upload. */
 private data class Steady(
@@ -269,7 +301,7 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
     val chosen = SteadyLogic.chosen(steady.uploadsOn, steady.interval)
     // The heading and its three choices are one row, so a page never ends on the heading alone
     // with the choices on the next (hunt 12-05). About 240 dp: it fits any page.
-    item(key = "every") {
+    item(key = "top:every") {
         val context = LocalContext.current
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             TextMMD(
@@ -308,7 +340,7 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
         }
     }
     if (chosen == null) {
-        item {
+        item(key = "top:steady-now") {
             TextMMD(
                 when {
                     steady.uploadsOn -> stringResource(R.string.steady_now_other, steady.interval.toInt())
@@ -320,9 +352,9 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
             )
         }
     }
-    item { TextMMD(stringResource(R.string.steady_note), style = MaterialTheme.typography.bodyMedium) }
+    item(key = "top:steady-note") { TextMMD(stringResource(R.string.steady_note), style = MaterialTheme.typography.bodyMedium) }
     if (steady.motionSensor || steady.motion) {
-        item {
+        item(key = "top:motion") {
             val context = LocalContext.current
             SwitchRow(
                 text = stringResource(R.string.steady_motion),
@@ -335,7 +367,7 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
                 },
             )
         }
-        item { TextMMD(stringResource(R.string.steady_motion_note), style = MaterialTheme.typography.bodyMedium) }
+        item(key = "top:motion-note") { TextMMD(stringResource(R.string.steady_motion_note), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
