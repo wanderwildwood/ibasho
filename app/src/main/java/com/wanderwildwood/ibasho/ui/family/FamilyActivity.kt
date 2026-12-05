@@ -409,11 +409,15 @@ private fun PersonRow(
                 onChange = onChoose,
             )
         }
+        // A changed key: the keys to compare come first, then Trust, as on the person's screen
+        // (the text above them ends "the new sharing key below"; hunt 7).
         if (row.keyChanged || row.seen == Seen.KeyChanged) {
             TextMMD(stringResource(R.string.family_key_changed_text))
+            KeyLines(prints)
             ArmedTrustButton(enabled = !busy, onTrust = onTrust)
+        } else {
+            KeyLines(prints)
         }
-        KeyLines(prints)
     }
 }
 
