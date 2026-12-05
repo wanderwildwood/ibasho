@@ -135,6 +135,36 @@ object FamilyLogic {
         return out
     }
 
+    /**
+     * "Trust their new key": the key the person compared on screen ([shownKey64]) becomes the
+     * pin. Not the key the server hands out on the next look: a server that showed one key while
+     * it was checked and serves another when Trust is pressed would otherwise get its own key
+     * pinned and sealed to (hunt 12-05). If the server's key differs from the shown one by then,
+     * [plan] and [before] find it changed again.
+     */
+    fun trust(
+        name: String,
+        shownKey64: String,
+        pins: Map<String, String>,
+        keyChanged: Set<String>,
+    ): Pair<Map<String, String>, Set<String>> =
+        (pins + (name to shownKey64)) to (keyChanged - name)
+
+    /**
+     * What the server's pause should be: paused while sharing is off, and also while the
+     * connection is turned off under Finding this phone, since nothing is sent or answered then
+     * and the people this phone shares with should be told so, not left asking (hunt 12-05).
+     */
+    fun serverPaused(sharing: Boolean, connectionOff: Boolean): Boolean = !sharing || connectionOff
+
+    /**
+     * Whether a paused account on the server means sharing was switched off elsewhere (the web
+     * page), so this phone's switch follows. Not while this phone's own connection switch holds
+     * the pause, nor while a pause or unpause from that switch has still to reach the server.
+     */
+    fun followServerPause(serverPaused: Boolean, sharing: Boolean, connectionOff: Boolean, owed: Boolean?): Boolean =
+        serverPaused && sharing && !connectionOff && owed == null
+
     /** "just now", "12 min", "3 h", or null for older (the caller shows a date). */
     fun age(nowMillis: Long, thenMillis: Long): Age {
         val d = (nowMillis - thenMillis).coerceAtLeast(0)

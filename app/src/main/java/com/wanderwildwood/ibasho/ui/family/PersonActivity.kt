@@ -168,13 +168,15 @@ private fun PersonScreen(name: String, resumes: Int) {
     }
 
     val row = look?.rows?.firstOrNull { it.person.name == name }
-    val self = remember(look) {
+    // Ages tick each minute while the screen shows, and when it comes back (hunt 12-05).
+    val clock = rememberMinuteClock()
+    val now = remember(clock, ticks) { System.currentTimeMillis() }
+    val self = remember(look, now) {
         settings.getLastKnownLocation()
-            ?.takeIf { HomeLogic.selfUsable(System.currentTimeMillis(), it.timeMillis) }
+            ?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
     val at = remember(resumes, look) { placesNow(context, look)[name] }
-    val now = ticks.let { System.currentTimeMillis() }
 
     val askLine = row?.let { askLineText(repo, it, now) }
     val gentle = stringResource(R.string.person_not_sent_yet)
@@ -207,7 +209,7 @@ private fun PersonScreen(name: String, resumes: Int) {
                     if (at == null || self != null) {
                         TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
                     }
-                    TextMMD(seenLine(seen))
+                    TextMMD(seenLine(seen, now))
                     // The coordinates once: when this phone has no fresh place of its own the
                     // line above already reads "At 37.388, -122.085".
                     if (self != null || at != null) TextMMD(HomeLogic.rounded(seen.lat, seen.lon))
@@ -262,7 +264,11 @@ private fun PersonScreen(name: String, resumes: Int) {
         if (keyChanged) {
             if (seen != Seen.KeyChanged) item { TextMMD(stringResource(R.string.family_key_changed_text)) }
             prints?.let { item { KeyLines(it) } }
-            item { ArmedTrustButton(enabled = !busy, onTrust = { change { repo.acceptNewKey(name) } }) }
+            item { ArmedTrustButton(enabled = !busy, onTrust = {
+                // The key on screen, the one they compared, is the one trusted (hunt 12-05).
+                val shown = row.person.publicKey64
+                change { repo.acceptNewKey(name, shown) }
+            }) }
         }
 
         // "Where are you now?" for this one person: a button when the server can wake their

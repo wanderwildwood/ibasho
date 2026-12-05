@@ -131,4 +131,32 @@ class HomeLogicTest {
         // And it is not said twice: no attention row for the same thing once the line shows.
         assertFalse(HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = true, placeLineShown = true))
     }
+
+    @Test fun connectionOffSaysNothingIsSentAndComesFirst() {
+        // Hunt 12-05: the connection switched off under Finding this phone, sharing still on.
+        val off = HomeLogic.myPlace(
+            sharing = true, chosen = setOf("Tomas"), present = listOf("Tomas", "Nina"),
+            everyone = true, canLocate = true, sentOnce = true, connectionOff = true,
+        )
+        assertEquals(MyPlace.ConnectionOff, off)
+        assertTrue(HomeLogic.myPlaceFirst(off))
+        // It outranks location: turning the connection on is what lets anything go at all.
+        assertEquals(MyPlace.ConnectionOff, HomeLogic.myPlace(true, emptySet(), emptyList(), canLocate = false, connectionOff = true))
+        // Sharing off says so, whatever the connection.
+        assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, setOf("Tomas"), listOf("Tomas"), connectionOff = true))
+        // Connection on: as before.
+        assertEquals(MyPlace.Everyone, HomeLogic.myPlace(true, setOf("Tomas"), listOf("Tomas"), everyone = true))
+    }
+
+    @Test fun theClockTicksAtEachWholeMinute() {
+        val minute = 60_000L
+        assertEquals(minute, HomeLogic.untilNextMinute(10 * minute))
+        assertEquals(1L, HomeLogic.untilNextMinute(10 * minute - 1))
+        assertEquals(minute - 15_000L, HomeLogic.untilNextMinute(10 * minute + 15_000L))
+        // Never zero or negative, so the clock cannot spin.
+        for (t in listOf(0L, 1L, 59_999L, 1_733_400_000_123L)) {
+            val d = HomeLogic.untilNextMinute(t)
+            assertTrue("$t -> $d", d in 1..minute)
+        }
+    }
 }

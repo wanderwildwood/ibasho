@@ -143,4 +143,44 @@ class FamilyLogicTest {
         assertEquals(FamilyLogic.Keys(null, null), FamilyLogic.keys(newcomer, pins))
         assertEquals(FamilyLogic.Keys("OLD", null), FamilyLogic.keys(newcomer, mapOf("newcomer" to "OLD")))
     }
+
+    @Test fun trustPinsTheKeyThatWasShownNotTheServersNext() {
+        // Hunt 12-05: Tomas's key changed to SHOWN, compared on screen; by the time Trust is
+        // pressed the server hands out OTHER.
+        val pins = mapOf("tomas-reyes" to "KEY-T", "ada-whitlock" to "KEY-A")
+        val (pinned, changed) = FamilyLogic.trust("tomas-reyes", "SHOWN", pins, setOf("tomas-reyes"))
+        assertEquals("SHOWN", pinned["tomas-reyes"])
+        assertEquals("KEY-A", pinned["ada-whitlock"])
+        assertFalse("tomas-reyes" in changed)
+        // The next upload: the server's swapped key is not sealed to, and he is changed again.
+        val swapped = tomas.copy(publicKey64 = "OTHER")
+        val plan = FamilyLogic.plan("me", listOf(swapped, ada), setOf("tomas-reyes", "ada-whitlock"), pinned)
+        assertEquals(listOf("ada-whitlock"), plan.sealTo.map { it.name })
+        assertEquals(listOf("tomas-reyes"), plan.keyChanged)
+        assertEquals("SHOWN", plan.pins["tomas-reyes"])
+        assertEquals(Seen.KeyChanged, FamilyLogic.before(swapped, true, pinned))
+        // And the key that was shown is sealed to when the server serves it.
+        val kept = tomas.copy(publicKey64 = "SHOWN")
+        assertEquals(listOf("tomas-reyes"), FamilyLogic.plan("me", listOf(kept), setOf("tomas-reyes"), pinned).sealTo.map { it.name })
+    }
+
+    @Test fun theConnectionSwitchPausesSharingOnTheServer() {
+        assertFalse(FamilyLogic.serverPaused(sharing = true, connectionOff = false))
+        assertTrue(FamilyLogic.serverPaused(sharing = true, connectionOff = true))
+        assertTrue(FamilyLogic.serverPaused(sharing = false, connectionOff = false))
+        assertTrue(FamilyLogic.serverPaused(sharing = false, connectionOff = true))
+    }
+
+    @Test fun aPauseFromTheConnectionIsNotTakenForSharingTurnedOffElsewhere() {
+        // Paused from the web page: the switch here follows.
+        assertTrue(FamilyLogic.followServerPause(serverPaused = true, sharing = true, connectionOff = false, owed = null))
+        // Paused because this phone's connection is off: sharing stays on, to come back with it.
+        assertFalse(FamilyLogic.followServerPause(true, true, connectionOff = true, owed = null))
+        // Connection just turned on, its unpause not told yet: not a switch-off either.
+        assertFalse(FamilyLogic.followServerPause(true, true, connectionOff = false, owed = false))
+        assertFalse(FamilyLogic.followServerPause(true, true, connectionOff = false, owed = true))
+        // Not paused, or sharing already off: nothing to follow.
+        assertFalse(FamilyLogic.followServerPause(false, true, false, null))
+        assertFalse(FamilyLogic.followServerPause(true, false, false, null))
+    }
 }

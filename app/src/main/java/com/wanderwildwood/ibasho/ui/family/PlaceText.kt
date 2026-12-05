@@ -37,8 +37,8 @@ internal fun whereText(place: Seen.Place, self: FmdLocation?, miles: Boolean): S
 
 /** "12 min ago · battery 82%", "Just now · battery 82%". */
 @Composable
-internal fun seenLine(place: Seen.Place): String {
-    val age = ageText(place.unixMillis)
+internal fun seenLine(place: Seen.Place, now: Long): String {
+    val age = ageText(place.unixMillis, now)
     val battery = place.battery?.takeIf { it in 1..100 }
     val line = if (battery != null) stringResource(R.string.home_seen_battery, age, battery)
     else stringResource(R.string.home_seen, age)

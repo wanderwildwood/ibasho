@@ -44,7 +44,9 @@ import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.family.SteadyLogic
 import com.wanderwildwood.ibasho.family.SteadySharing
+import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.ui.FmdActivity
+import com.wanderwildwood.ibasho.ui.ThisPhoneActivity
 import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.common.FmdTopAppBar
 import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
@@ -96,6 +98,10 @@ private fun FamilyScreen() {
     var failedChange by remember { mutableStateOf(false) }
     var reloads by remember { mutableStateOf(0) }
     var steady by remember { mutableStateOf(Steady.read(context)) }
+    // Ticks each minute and each time the screen comes back: the ages, and whether the
+    // connection was turned off under Finding this phone meanwhile.
+    val clock = rememberMinuteClock()
+    val connectionOff = remember(clock, load) { ConnectionPause.isPaused(context) }
 
     LaunchedEffect(reloads) {
         load = Load.Looking
@@ -143,8 +149,17 @@ private fun FamilyScreen() {
         item {
             TextMMD(
                 stringResource(
-                    if (sharing) R.string.family_share_on_text else R.string.family_share_off_text
-                )
+                    when {
+                        !sharing -> R.string.family_share_off_text
+                        // The switch says on, but nothing goes while the connection is off; the
+                        // family sees sharing as paused (hunt 12-05). The line leads to its switch.
+                        connectionOff -> R.string.family_share_connection_off_text
+                        else -> R.string.family_share_on_text
+                    }
+                ),
+                modifier = if (sharing && connectionOff) {
+                    Modifier.clickable { context.startActivity(Intent(context, ThisPhoneActivity::class.java)) }
+                } else Modifier,
             )
         }
         // "Everyone here" ticks the people here now; it is shown once they are known, and someone
@@ -202,9 +217,11 @@ private fun FamilyScreen() {
                             sharing = sharing,
                             busy = busy,
                             prints = repo.fingerprintsOf(row.person),
-                            newHere = HomeLogic.newHere(System.currentTimeMillis(), repo.joinedMillis),
+                            newHere = HomeLogic.newHere(clock, repo.joinedMillis),
+                            now = clock,
                             onChoose = { on -> change { repo.setChosen(row.person.name, on) } },
-                            onTrust = { change { repo.acceptNewKey(row.person.name) } },
+                            // The key on screen, the one they compared, is the one trusted.
+                            onTrust = { change { repo.acceptNewKey(row.person.name, row.person.publicKey64) } },
                         )
                     }
                 }
@@ -354,13 +371,14 @@ private fun PersonRow(
     busy: Boolean,
     prints: FamilyRepository.Prints?,
     newHere: Boolean,
+    now: Long,
     onChoose: (Boolean) -> Unit,
     onTrust: () -> Unit,
 ) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-        TextMMD(seenText(row.seen, newHere))
+        TextMMD(seenText(row.seen, newHere, now))
         val seen = row.seen
         if (seen is Seen.Place) {
             OutlinedButtonMMD(
@@ -425,8 +443,8 @@ internal fun ArmedTrustButton(enabled: Boolean, onTrust: () -> Unit) {
 
 /** "just now", "12 min ago", "3 h ago", or the date and time for anything older. */
 @Composable
-internal fun ageText(unixMillis: Long): String =
-    when (val a = FamilyLogic.age(System.currentTimeMillis(), unixMillis)) {
+internal fun ageText(unixMillis: Long, now: Long = System.currentTimeMillis()): String =
+    when (val a = FamilyLogic.age(now, unixMillis)) {
         FamilyLogic.Age.JustNow -> stringResource(R.string.family_age_just_now)
         is FamilyLogic.Age.Minutes -> stringResource(R.string.family_age_minutes, a.n)
         is FamilyLogic.Age.Hours -> stringResource(R.string.family_age_hours, a.n)
@@ -438,9 +456,9 @@ internal fun ageText(unixMillis: Long): String =
     }
 
 @Composable
-private fun seenText(seen: Seen, newHere: Boolean): String = when (seen) {
+private fun seenText(seen: Seen, newHere: Boolean, now: Long): String = when (seen) {
     is Seen.Place -> {
-        val age = ageText(seen.unixMillis)
+        val age = ageText(seen.unixMillis, now)
         val battery = seen.battery?.takeIf { it in 1..100 }
         if (battery != null) stringResource(R.string.family_seen_place_battery, age, battery)
         else stringResource(R.string.family_seen_place, age)

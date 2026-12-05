@@ -20,6 +20,7 @@ import com.wanderwildwood.ibasho.net.model.IdentityBody
 import com.wanderwildwood.ibasho.net.model.PauseBody
 import com.wanderwildwood.ibasho.net.model.SealedPut
 import com.wanderwildwood.ibasho.net.model.SealedPutRequest
+import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.utils.SingletonHolder
 import com.wanderwildwood.ibasho.utils.decodeBase64
 import com.wanderwildwood.ibasho.utils.encodeBase64
@@ -122,7 +123,11 @@ class FamilyRepository private constructor(private val context: Context) {
 
     var isSharing: Boolean
         get() = settings.get(Settings.SET_FAMILY_SHARING) as Boolean
-        private set(v) = settings.set(Settings.SET_FAMILY_SHARING, v)
+        private set(v) {
+            settings.set(Settings.SET_FAMILY_SHARING, v)
+            // The move upload listens only while sharing (SteadySharing).
+            SteadySharing.sync(context)
+        }
 
     val chosen: Set<String>
         get() = readJson(Settings.SET_FAMILY_AUDIENCE, object : TypeToken<Set<String>>() {}) ?: emptySet()
@@ -237,9 +242,12 @@ class FamilyRepository private constructor(private val context: Context) {
 
     private suspend fun share(location: FmdLocation) {
         if (!isSharing) return
+        // Connection turned off under Finding this phone: nothing is sent until it is on again.
+        if (ConnectionPause.isPaused(context)) return
         val (me, id) = myIdentity()
+        settleConnection()
         val (paused, people) = family()
-        if (paused) {
+        if (FamilyLogic.followServerPause(paused, isSharing, ConnectionPause.isPaused(context), ConnectionPause.owed(context))) {
             // Switched off elsewhere (the web page): follow it.
             isSharing = false
             return
@@ -270,7 +278,7 @@ class FamilyRepository private constructor(private val context: Context) {
         val last = settings.getLastKnownLocation()
         if (last != null) {
             share(last)
-        } else if (isSharing) {
+        } else if (isSharing && !ConnectionPause.isPaused(context)) {
             myIdentity()
             val me = identity!!.first
             val people = family().people
@@ -279,11 +287,60 @@ class FamilyRepository private constructor(private val context: Context) {
         }
     }
 
-    /** Turns sharing on or off. Off takes every copy off the server at once. */
-    suspend fun setSharing(on: Boolean) = mutex.withLock {
-        call { it.postFamilyPause(PauseBody(paused = !on)) }
-        isSharing = on
-        if (on) shareNow()
+    /**
+     * Turns sharing on or off. Off takes every copy off the server at once. With the connection
+     * turned off the server stays paused either way; turning the connection on lifts it.
+     *
+     * Runs to its end once begun, so leaving the screen during "Saving..." cannot leave the
+     * server unpaused with the switch here off (hunt 12-05).
+     */
+    suspend fun setSharing(on: Boolean) = finishOnceStarted {
+        mutex.withLock {
+            val connectionOff = ConnectionPause.isPaused(context)
+            call { it.postFamilyPause(PauseBody(paused = FamilyLogic.serverPaused(on, connectionOff))) }
+            isSharing = on
+            // Whatever the connection switch owed the server is said by this pause.
+            ConnectionPause.settled(context, null)
+            if (on) shareNow()
+        }
+    }
+
+    /**
+     * The connection was turned off or on (ConnectionPause): tell the server, and with it on
+     * again send the last place. Never throws; what could not be told is told later.
+     */
+    fun tellConnection() {
+        scope.launch {
+            try {
+                mutex.withLock {
+                    settleConnection(quiet = false)
+                    if (isSharing && isAvailable() && !ConnectionPause.isPaused(context)) shareNow()
+                }
+            } catch (e: Exception) {
+                context.log().w(TAG, "Could not tell the server about the connection: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Posts the family pause the connection switch still owes the server, if any. Only matters
+     * while sharing is on: with sharing off the server is paused already. [quiet]: a failure is
+     * logged, not thrown (it is tried again on the next look or upload).
+     */
+    private suspend fun settleConnection(quiet: Boolean = true) {
+        val owed = ConnectionPause.owed(context) ?: return
+        if (!isSharing || !isAvailable()) {
+            ConnectionPause.settled(context, owed)
+            return
+        }
+        try {
+            call { it.postFamilyPause(PauseBody(paused = owed)) }
+            ConnectionPause.settled(context, owed)
+            context.log().i(TAG, if (owed) "Connection off: sharing paused on the server" else "Connection on: sharing goes on")
+        } catch (e: Exception) {
+            if (!quiet) throw e
+            context.log().w(TAG, "Could not tell the server about the connection yet: ${e.message}")
+        }
     }
 
     /**
@@ -291,19 +348,40 @@ class FamilyRepository private constructor(private val context: Context) {
      * screen that has not looked yet cannot tick or untick the wrong people. Throws when the
      * server cannot be asked; then nothing changes. People who join later are not included.
      */
-    suspend fun setEveryone(on: Boolean) = mutex.withLock {
-        val (me, _) = myIdentity()
-        val present = family().people.map { it.name }
-        setAudience(FamilyLogic.withEveryone(me, present, chosen, on))
-        known = known.orEmpty() + present.filter { it != me }
-        if (isSharing) shareNow()
+    suspend fun setEveryone(on: Boolean) = finishOnceStarted {
+        mutex.withLock {
+            val (me, _) = myIdentity()
+            val present = family().people.map { it.name }
+            known = known.orEmpty() + present.filter { it != me }
+            changeAudience(FamilyLogic.withEveryone(me, present, chosen, on))
+        }
     }
 
     /** Ticks or unticks a person. Unticking takes their copy off the server now. */
-    suspend fun setChosen(name: String, on: Boolean) = mutex.withLock {
-        setAudience(if (on) chosen + name else chosen - name)
-        known = known.orEmpty() + name
-        if (isSharing) shareNow()
+    suspend fun setChosen(name: String, on: Boolean) = finishOnceStarted {
+        mutex.withLock {
+            known = known.orEmpty() + name
+            changeAudience(if (on) chosen + name else chosen - name)
+        }
+    }
+
+    /**
+     * Saves new ticks and, while sharing, sends them at once: an untick takes that person's copy
+     * off the server. Callers run it to its end once begun, so leaving the screen during
+     * "Saving..." cannot keep the untick here while the server keeps their copy (hunt 12-05).
+     * If the server cannot be told, the old ticks come back and the error is thrown, so the
+     * screen says it failed and shows what the server still holds.
+     */
+    private suspend fun changeAudience(next: Set<String>) {
+        val before = chosen
+        setAudience(next)
+        if (!isSharing) return
+        try {
+            shareNow()
+        } catch (e: Exception) {
+            setAudience(before)
+            throw e
+        }
     }
 
     /** "Not now" to someone new: they stay unticked and are not asked about again. */
@@ -317,11 +395,18 @@ class FamilyRepository private constructor(private val context: Context) {
         lastLook = lastLook?.let { l -> l.copy(rows = l.rows.map { it.copy(chosen = it.person.name in next) }) }
     }
 
-    /** Trusts a person's new key (after a reinstall, say): the next look pins it again. */
-    suspend fun acceptNewKey(name: String) = mutex.withLock {
-        pins = pins - name
-        keyChanged = keyChanged - name
-        if (isSharing) shareNow()
+    /**
+     * Trusts a person's new key (after a reinstall, say): exactly the key the screen showed and
+     * they compared ([shownKey64]), never whatever the server hands out next. Runs to its end
+     * once begun. The trust stays when the share after it fails; the next upload sends it.
+     */
+    suspend fun acceptNewKey(name: String, shownKey64: String) = finishOnceStarted {
+        mutex.withLock {
+            val (p, k) = FamilyLogic.trust(name, shownKey64, pins, keyChanged)
+            pins = p
+            keyChanged = k
+            if (isSharing) shareNow()
+        }
     }
 
     // ----- looking -----
@@ -340,9 +425,12 @@ class FamilyRepository private constructor(private val context: Context) {
     private suspend fun lookLocked(): Look {
         val gen = generation
         val (me, id) = myIdentity()
+        settleConnection()
         val fam = family()
         val (paused, people) = fam
-        if (paused && isSharing) isSharing = false
+        if (FamilyLogic.followServerPause(paused, isSharing, ConnectionPause.isPaused(context), ConnectionPause.owed(context))) {
+            isSharing = false
+        }
         // The server holds the switch (the web page can change it too); this phone keeps a copy.
         fam.askingAllowed?.let { settings.set(Settings.SET_FAMILY_ASK_ALLOWED, it) }
         val copies = call { it.getFamilyLocations() }.items.orEmpty().associateBy { it.owner }

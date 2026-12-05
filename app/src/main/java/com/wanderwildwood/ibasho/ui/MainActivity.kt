@@ -55,9 +55,11 @@ import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.net.MinRequiredVersionResult
 import com.wanderwildwood.ibasho.net.ServerCommandDownloader
 import com.wanderwildwood.ibasho.net.isMinRequiredVersion
+import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.push.PushChoice
 import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
 import com.wanderwildwood.ibasho.ui.family.FamilyActivity
+import com.wanderwildwood.ibasho.ui.family.rememberMinuteClock
 import com.wanderwildwood.ibasho.ui.family.AtPlace
 import com.wanderwildwood.ibasho.ui.family.PersonActivity
 import com.wanderwildwood.ibasho.ui.family.askLineText
@@ -319,8 +321,11 @@ private fun People(resumes: Int) {
         looking = false
     }
 
-    val now = ticks.let { System.currentTimeMillis() }
-    val self: FmdLocation? = remember(resumes, look) {
+    // Ages tick each minute while the screen shows, and on each return (hunt 12-05: "15 min
+    // ago" stayed put on a screen left open); a follow-up look after asking moves them too.
+    val clock = rememberMinuteClock()
+    val now = remember(clock, ticks, resumes) { System.currentTimeMillis() }
+    val self: FmdLocation? = remember(now, look) {
         settings.getLastKnownLocation()?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
@@ -334,6 +339,7 @@ private fun People(resumes: Int) {
     val otherWarnings = remember(resumes) { setupWarningsOtherThanLocation(context) }
     val needsLocation = remember(resumes) { sharingNeedsLocation(context) }
     val canLocate = remember(resumes) { LocationPermission().isGranted(context) }
+    val connectionOff = remember(resumes, clock) { ConnectionPause.isPaused(context) }
     var sentSeen by remember { mutableIntStateOf(0) }
     val sentOnce = remember(resumes, look, sentSeen) { firstPlaceSent(settings) }
     // "Not sent yet" turns into "shared with ..." when the first upload lands: a minute or so
@@ -380,7 +386,9 @@ private fun People(resumes: Int) {
                 if (looking) item { Line(stringResource(R.string.home_looking)) }
             } else {
                 val rows = HomeLogic.order(l.rows, l.me)
-                val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce)
+                val mine = HomeLogic.myPlace(
+                    sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce, connectionOff,
+                )
                 val mineFirst = HomeLogic.myPlaceFirst(mine)
                 if (mineFirst) item {
                     MyPlaceLine(mine)
@@ -414,7 +422,7 @@ private fun People(resumes: Int) {
                     item {
                         if (i > 0 || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
                         PersonEntry(
-                            row, atPlaces[row.person.name], self, miles,
+                            row, atPlaces[row.person.name], self, miles, now,
                             askLine = askLineText(repo, row, now),
                             newHere = HomeLogic.newHere(now, repo.joinedMillis),
                         ) {
@@ -467,6 +475,7 @@ private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
     val context = LocalContext.current
     val text = when (mine) {
         HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
+        HomeLogic.MyPlace.ConnectionOff -> stringResource(R.string.home_my_place_connection_off)
         HomeLogic.MyPlace.NotSentYet -> stringResource(R.string.home_my_place_not_sent)
         HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
         HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
@@ -478,8 +487,12 @@ private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
     }
     Line(text) {
         // Without location the fix is the permission, on the warnings screen.
-        if (mine == HomeLogic.MyPlace.CannotSend) context.open(SetupWarningsActivity::class.java)
-        else context.open(FamilyActivity::class.java)
+        // With the connection off, to its switch in the title bar of Finding this phone.
+        when (mine) {
+            HomeLogic.MyPlace.CannotSend -> context.open(SetupWarningsActivity::class.java)
+            HomeLogic.MyPlace.ConnectionOff -> context.open(ThisPhoneActivity::class.java)
+            else -> context.open(FamilyActivity::class.java)
+        }
     }
 }
 
@@ -521,6 +534,7 @@ private fun PersonEntry(
     at: AtPlace?,
     self: FmdLocation?,
     miles: Boolean,
+    now: Long,
     askLine: String?,
     newHere: Boolean,
     onOpen: () -> Unit,
@@ -540,7 +554,7 @@ private fun PersonEntry(
                 if (at != null) atPlaceText(at) else whereText(seen, self, miles),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            TextMMD(seenLine(seen), style = MaterialTheme.typography.bodyMedium)
+            TextMMD(seenLine(seen, now), style = MaterialTheme.typography.bodyMedium)
             if (row.keyChanged) {
                 TextMMD(stateText(Seen.KeyChanged), style = MaterialTheme.typography.bodyMedium)
             }

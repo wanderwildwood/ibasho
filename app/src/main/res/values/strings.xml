@@ -819,6 +819,8 @@
     <string name="home_join_invite">Join with an invite</string>
     <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
     <string name="home_my_place_everyone">Your place: shared with everyone here</string>
+    <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off under Finding this phone, so the family sees your sharing as paused and can\'t ask where you are. Tap to turn it on there.</string>
+    <string name="family_share_connection_off_text">On, but the connection is turned off under Finding this phone: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to go there.</string>
     <string name="home_my_place_not_sent">Your place: not sent yet. It goes to the family as soon as this phone finds where it is.</string>
     <string name="family_share_everyone">Everyone here now</string>
     <string name="invite_title">Invite someone</string>

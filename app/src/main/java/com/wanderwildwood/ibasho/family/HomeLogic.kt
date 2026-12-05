@@ -83,6 +83,9 @@ object HomeLogic {
         rows.filter { it.person.name != me }
             .sortedWith(compareBy({ it.seen !is Seen.Place }, { it.person.name.lowercase(Locale.ROOT) }))
 
+    /** How long until the clock's next whole minute (the screens' "N min ago" ticks then). */
+    fun untilNextMinute(nowMillis: Long): Long = 60_000L - Math.floorMod(nowMillis, 60_000L)
+
     /** "Tomas", "Tomas and Nina", "Ada, Tomas and Nina". */
     fun joinNames(names: List<String>, and: String): String = when (names.size) {
         0 -> ""
@@ -99,6 +102,12 @@ object HomeLogic {
 
         /** Sharing is on, but this phone may not use its location, so nothing can be sent. */
         data object CannotSend : MyPlace
+
+        /**
+         * Sharing is on, but the connection is turned off under Finding this phone: nothing is
+         * sent or answered, and the family sees it as paused (hunt 12-05).
+         */
+        data object ConnectionOff : MyPlace
 
         /** Sharing is on and can send, but the server has not taken a place from this phone yet. */
         data object NotSentYet : MyPlace
@@ -120,7 +129,7 @@ object HomeLogic {
      * the one sign that the family sees nothing of this phone (hunt 12-05), the same reason
      * newcomer questions come first. "No one chosen" is a choice and stays at the end.
      */
-    fun myPlaceFirst(mine: MyPlace): Boolean = mine == MyPlace.CannotSend
+    fun myPlaceFirst(mine: MyPlace): Boolean = mine == MyPlace.CannotSend || mine == MyPlace.ConnectionOff
 
     /** Only people still on the server count; a name chosen once and gone since is left out. */
     fun myPlace(
@@ -130,8 +139,11 @@ object HomeLogic {
         everyone: Boolean = false,
         canLocate: Boolean = true,
         sentOnce: Boolean = true,
+        connectionOff: Boolean = false,
     ): MyPlace {
         if (!sharing) return MyPlace.NotShared
+        // Before location: turning the connection on is what lets anything go at all.
+        if (connectionOff) return MyPlace.ConnectionOff
         if (!canLocate) return MyPlace.CannotSend
         val names = present.filter { it in chosen }
         if (!everyone && names.isEmpty()) return MyPlace.NoOneChosen
