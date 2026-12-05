@@ -310,23 +310,28 @@ private fun EditScreen(start: Start, done: () -> Unit) {
             }
         }
 
-        item { Heading(R.string.place_size) }
-        PlacesLogic.RADII.forEach { r ->
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clickable { radius = r },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButtonMMD(selected = radius == r, onClick = { radius = r })
-                    TextMMD(
-                        sizeText(r, miles),
-                        modifier = Modifier.padding(start = 8.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (radius == r) FontWeight.Bold else FontWeight.Normal,
-                    )
+        // The heading and its five sizes are one row, so a page never ends on "Size" alone with
+        // the choices on the next (hunt 12-05; as "How often" on Sharing my place). About 300 dp:
+        // it fits any page.
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Heading(R.string.place_size)
+                PlacesLogic.RADII.forEach { r ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable { radius = r },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButtonMMD(selected = radius == r, onClick = { radius = r })
+                        TextMMD(
+                            sizeText(r, miles),
+                            modifier = Modifier.padding(start = 8.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (radius == r) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    }
                 }
             }
         }
