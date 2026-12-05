@@ -99,3 +99,13 @@ internal fun sizeText(radius: Int, miles: Boolean): String =
         is PlacesLogic.Size.Meters -> stringResource(R.string.place_within_meters, s.n)
         is PlacesLogic.Size.Km -> stringResource(R.string.place_within_km, HomeLogic.number(s.tenths))
     }
+
+/** "Accurate to 30 ft", "Accurate to 10 m": the same units as a place's size. */
+@Composable
+internal fun accuracyText(meters: Int, miles: Boolean): String =
+    when (val s = PlacesLogic.size(meters, miles)) {
+        is PlacesLogic.Size.Feet -> stringResource(R.string.person_accuracy_feet, s.n)
+        is PlacesLogic.Size.Miles -> stringResource(R.string.person_accuracy_miles, HomeLogic.number(s.tenths))
+        is PlacesLogic.Size.Meters -> stringResource(R.string.person_accuracy, s.n)
+        is PlacesLogic.Size.Km -> stringResource(R.string.person_accuracy_km, HomeLogic.number(s.tenths))
+    }

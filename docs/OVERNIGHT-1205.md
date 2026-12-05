@@ -148,6 +148,22 @@
   host (narrowed by the path), plus `ibasho://join`. Alternative: a fixed host of David's
   (would tie every household to one domain).
 
+- Style sweep: Access control's three lists now sit under StoneTabs (copied whole from
+  shared-stonetabs into ui/theme, its test beside it) with no pager, so a sideways swipe no
+  longer slides the page; tabs change by press only. The icons above the tab labels are gone.
+  Alternative: keep MMD's tab row with icons.
+- Style sweep: the info icon on "This phone" is gone; About is reached only from the main
+  screen's info icon. Alternative: keep a second door to About there.
+- Style sweep: the Settings row "Language" is now "Language and dark mode" (the screen held
+  both), its rows plain settings rows (label, value beneath, whole row pressed; no pencil icon,
+  no bold). Alternative: two Settings rows, "Language" and "Dark mode".
+- Style sweep: inherited FindMyDevice wording made plain across about 50 strings ("device" to
+  "phone", "executed" to "ran", "Toggle" to "Turn ... on or off", no "!" or "Please"), including
+  some texts a command sends back by SMS ("The phone should now be ringing."). Command words and
+  keywords are unchanged. Alternative: leave the SMS replies as upstream had them.
+- Style sweep: a person's accuracy line follows the place-size units ("Accurate to 30 ft" in
+  the US), and their bare coordinates show only once. Alternative: meters everywhere.
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -491,3 +507,53 @@ Left:
 - The bridge still shares the iPhone people with accounts made later (SERVER-TODO).
 - A stranger with the token can still make an account and appear as "new here"; a short-lived
   invite code (SERVER-TODO) would close that. The question shows only the name they chose.
+
+## Slice: style
+
+House-style sweep of every screen against STYLE.md. Shots (light, and dark for the changed
+screens) in `~/.claude/handoffs/family-main-1205/shots/style-*.png`: `style-before-*` for
+every screen before the change, `style-after-*` and `style-after-dark-*` after.
+
+What changed:
+- **View screens drew their next page under the navigation bar.** Eight paged view screens
+  (Server, Commands, BeaconDB, Troubleshooting, Language, Log in, Crash, Setup warnings) had
+  `clipToPadding="false"` on their PagingScrollView, so the first rows of the next page showed
+  faintly behind the navigation bar (Delete account, Missing permissions). Now clipped; the
+  page size already left that padding out, so paging is unchanged.
+- **Logs list had no visible rules.** The line-shaped drawable in a 1 dp view drew nothing; a
+  small `ui/common/DottedRuleView.kt` paints the house dotted rule (same measures as
+  DottedRule.kt) and the row uses it. The drawable is deleted.
+- **Access control:** StoneTabs, no pager, no icons (Choices).
+- **No spinner left:** the view loading dialog (log in, delete account) lost its turning
+  ProgressBar; the word alone, as the Compose LoadingDialog already did.
+- **One info icon:** This phone's About item removed (Choices).
+- **Language and dark mode** screen: plain settings rows, title says what it holds (Choices).
+- **Person screen:** coordinates no longer shown twice when this phone has no fresh place of
+  its own; accuracy in ft/mi in the US (`accuracyText` in PlaceText.kt).
+- **About:** the short description now leads with the family ("Shows where your family is, for
+  those who share with you, and finds this phone when it is lost ..."); the privacy text says
+  "Sharing my place" (was "Family") and that named places stay on this phone.
+- **Words:** about 50 inherited strings made plain US English (Choices); Sharing my place's
+  note pared from five sentences to three; its empty and needs-account notes point at Invite
+  someone and drop "on the current protocol"; Server screen reads "Server address:",
+  "Connection: Working".
+
+How it was checked:
+- assembleDebug and testDebugUnitTest on koeda: 288 tests, 0 failures (5 new from
+  StoneTabsTest). Signed on koeda, installed on emulator-5644, every changed screen shot and
+  looked at in light and (via `cmd uimode night yes`, the house DarkMode) dark mode.
+- rounds-check.py --dir on the worktree passes at the branch tip (only the warn-level min-look).
+- Not shot: dark mode before the change (dark is a whole-window inversion of the light
+  drawing, so the light before/after pairs show the same difference).
+
+Left (larger rethinks, not done tonight):
+- "This phone" keeps the fork's bottom bar with its own Settings tab, a second door to
+  settings beside the cog. Folding it away needs a look at what the tab holds that the cog
+  does not.
+- The Server screen keeps icon buttons on its rows (open, copy) and filled black buttons; the
+  Commands screen's headings are the literal command text ("fmd ring"). Both are upstream
+  layouts; a Compose rewrite as settings rows would bring them in line.
+- The Language row's value is the system language picker on Android 13+, the app's own list
+  before; untouched.
+- The setup guide behind "Set up without an invite" still leads with finding the phone.
+- README/PRIVACY.md were not updated to the new About wording.

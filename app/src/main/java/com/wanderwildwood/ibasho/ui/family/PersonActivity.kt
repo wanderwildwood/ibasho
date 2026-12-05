@@ -178,9 +178,11 @@ private fun PersonScreen(name: String, resumes: Int) {
                         TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
                     }
                     TextMMD(seenLine(seen))
-                    TextMMD(HomeLogic.rounded(seen.lat, seen.lon))
+                    // The coordinates once: when this phone has no fresh place of its own the
+                    // line above already reads "At 37.388, -122.085".
+                    if (self != null || at != null) TextMMD(HomeLogic.rounded(seen.lat, seen.lon))
                     seen.accuracy?.takeIf { it > 0f && it.isFinite() }?.let {
-                        TextMMD(stringResource(R.string.person_accuracy, it.roundToInt()))
+                        TextMMD(accuracyText(it.roundToInt(), miles))
                     }
                 }
             }

@@ -31,11 +31,9 @@
         android:layout_marginTop="2dp"
         tools:text="2024-08-01T13:37" />
 
-    <View
+    <com.wanderwildwood.ibasho.ui.common.DottedRuleView
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="8dp"
-        android:layerType="software"
-        android:background="@drawable/dotted_rule" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
 
 </LinearLayout>

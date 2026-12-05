@@ -31,6 +31,7 @@ class AppearanceActivity : FmdActivity() {
 
         viewBinding.switchDark.isChecked = DarkMode.on
         viewBinding.switchDark.setOnCheckedChangeListener { _, on -> DarkMode.set(this, on) }
+        viewBinding.rowDark.setOnClickListener { viewBinding.switchDark.toggle() }
     }
 
     override fun onResume() {

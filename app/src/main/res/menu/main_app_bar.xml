@@ -9,11 +9,6 @@
         app:actionLayout="@layout/menu_connection_switch"
         app:showAsAction="always"/>
 
-    <item
-        android:id="@+id/menuItemAbout"
-        android:title="@string/Settings_About"
-        android:icon="@drawable/ic_info"
-        app:showAsAction="always"/>
-
+    <!-- No About here: the info icon is on the main screen only (one info icon, STYLE.md). -->
 
 </menu>

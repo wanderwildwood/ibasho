@@ -45,7 +45,7 @@
     <string name="Settings_FMDServer" translatable="false">Server</string>
     <string name="Settings_Access_Control">Access control</string>
     <string name="Settings_OpenCellId" translatable="false">BeaconDB &amp; OpenCelliD</string>
-    <string name="Settings_Appearance">Language</string>
+    <string name="Settings_Appearance">Language and dark mode</string>
     <string name="Settings_Import">Import settings</string>
     <string name="Settings_Export">Export settings</string>
     <string name="Settings_Logs">Logs</string>
@@ -71,13 +71,13 @@
     <!-- Title of the About dialog. %1$s is the version number, e.g. 0.1.6. Keep the app's name as it is -->
     <string name="about_title">Whereabouts %1$s</string>
     <string name="about_close">Close</string>
-    <string name="about_what">Finds your phone when it is lost: where it is, a ring, a lock. With its server, the people who share with you appear on one map.</string>
+    <string name="about_what">Shows where your family is, for those who share with you, and finds this phone when it is lost: where it is, a ring, a lock. It works through a server that you or someone you know runs.</string>
     <string name="about_open_drawer">Open %1$s</string>
     <string name="about_close_drawer">Close %1$s</string>
     <string name="about_contact_head">Contact</string>
     <string name="about_links_head">Links</string>
     <string name="about_feed_the_llamas">Feed the llamas</string>
-    <string name="about_sends">This phone\'s location goes only to the server you set, encrypted on the phone first; if you turn on Family, the full location record (place, accuracy, altitude, speed, heading, battery level and time) to the people on that server you tick, sealed so only they can open it; by text to the numbers you allow when they ask, and, if you let it read notifications, as a reply in the messaging app that brought a command with your password. Only your password can read what is on the server, and it cannot be reset.</string>
+    <string name="about_sends">This phone\'s location goes only to the server you set, encrypted on the phone first; if you turn on Sharing my place, the full location record (place, accuracy, altitude, speed, heading, battery level and time) to the people on that server you tick, sealed so only they can open it; by text to the numbers you allow when they ask, and, if you let it read notifications, as a reply in the messaging app that brought a command with your password. Only your password can read what is on the server, and it cannot be reset. Named places stay on this phone.</string>
     <string name="about_sends_network">Cell and Wi-Fi positioning, off until you turn it on or ask for it in a command, asks BeaconDB and OpenCelliD, which learn roughly where you are.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_permissions">Location is read when you ask for it, when a command from an allowed number asks for it, and to upload to your server, also in the background. Text messages are read only to find commands from the numbers you allow, and sent only as replies. Contacts are read only for the contact you pick. Bluetooth is used when a command switches it on or off or scans. Notifications show the app\'s notices, and the notification listener reads other apps\' notifications only to spot the command word, then answers a command through that app\'s own reply and dismisses its notification. Device administration lets the app lock the screen, and nothing else: it cannot erase the phone. Do Not Disturb and display over other apps are for ringing. Phone state is for the cell towers around you. Your fingerprint or screen lock is asked for only before a backup is exported. The write-secure-settings permission is granted by you, over adb, root or Shizuku, and is used only to switch location on and off for a command. The battery-optimization exemption is requested so replies are not delayed.</string>
@@ -105,24 +105,24 @@
     <string name="licences_full_ofl" translatable="false">SIL Open Font License 1.1 (full text)</string>
 
     <!-- Settings: General -->
-    <string name="Settings_FMDCommand_Description">The command used to communicate with Whereabouts.</string>
+    <string name="Settings_FMDCommand_Description">The word a text to this phone starts with, so the app knows the text is for it.</string>
     <string name="Toast_Empty_FMDCommand">Empty command not allowed, using default.</string>
-    <string name="Settings_Ringer_Tone_Description">Select a ringtone for the \"ring\" command.</string>
+    <string name="Settings_Ringer_Tone_Description">The sound \"ring\" plays.</string>
     <string name="sound_chooser_silent">Silent</string>
     <string name="sound_chooser_default">Default</string>
     <string name="sound_chooser_done">Done</string>
     <string name="sound_chooser_cannot_play">This sound could not be played.</string>
-    <string name="Settings_Select_Ringtone">Select ringtone</string>
-    <string name="Settings_no_ringtone_picker">No ringtone picker found!</string>
-    <string name="Settings_Lockscreenmessage_Description">Lock screen message:\nWhen locking the device, this message will appear on the lock screen.</string>
+    <string name="Settings_Select_Ringtone">Choose the sound</string>
+    <string name="Settings_no_ringtone_picker">No sound picker is installed on this phone.</string>
+    <string name="Settings_Lockscreenmessage_Description">Lock screen message:\nShown on the lock screen when a command locks the phone.</string>
 
     <!-- Settings: FMD Server -->
     <string name="Settings_FMD_Server_General">General</string>
-    <string name="Settings_FMD_Server_Server_URL">Server URL:</string>
+    <string name="Settings_FMD_Server_Server_URL">Server address:</string>
     <string name="Settings_FMD_Server_User_ID">Username:</string>
     <string name="Settings_FMD_Server_Fingerprint">Key fingerprint:</string>
-    <string name="Settings_FMD_Server_Connection_Status">Connection status:</string>
-    <string name="Settings_FMD_Server_Connection_Status_Success">Success</string>
+    <string name="Settings_FMD_Server_Connection_Status">Connection:</string>
+    <string name="Settings_FMD_Server_Connection_Status_Success">Working</string>
     <string name="Settings_FMDServer_Change_Password_Button">Change password</string>
     <string name="Settings_FMDServer_Logout_Button">Log out</string>
     <string name="Settings_FMDServer_Delete_Account">Delete account</string>
@@ -132,7 +132,7 @@
          takes the dash and the question follows a semicolon. -->
     <string name="Settings_FMDServer_Delete_Account_Armed">Delete — the locations go too; tap again</string>
     <string name="Settings_FMDServer_Logout_Armed">Log out — tap again</string>
-    <string name="Settings_FMDServer_Unregister_Success">Unregistering and data deletion successful!</string>
+    <string name="Settings_FMDServer_Unregister_Success">The account and what the server held are deleted.</string>
     <string name="Settings_FMDServer_Push_Title" translatable="false">Push</string>
     <string name="Settings_FMDServer_Push_Distributor">Distributor: %s</string>
     <string name="push_description">The server wakes this phone by push to give it commands. Whereabouts has push built in. Another UnifiedPush app, such as Sunup or ntfy, can do it instead.</string>
@@ -164,12 +164,12 @@
     <string name="Settings_FMDServer_Check_Notify_After_Title">Maximum allowed time without connectivity</string>
     <string name="Settings_FMDServer_Check_Notify_After_Description">Whereabouts will notify you if the last successful connection to the server is more than X hours ago. This has no effect if the connectivity check is disabled.</string>
     <string name="Settings_FMDServer_Update_Interval_Title">Background location upload interval</string>
-    <string name="Settings_FMDServer_Update_Interval_Description">Whereabouts uploads the device\'s location every X minutes.</string>
+    <string name="Settings_FMDServer_Update_Interval_Description">Whereabouts sends this phone\'s place every X minutes.</string>
     <string name="Settings_FMDServer_Update_Interval_Description_Constraint">Values below 15 minutes are not recommended.</string>
     <string name="Settings_FMDServer_Location_Type_Title">Location source</string>
-    <string name="Settings_FMDServer_Location_Type_Description">The source(s) from which the location data is uploaded at regular intervals in the background.\nIf none is selected, no locations are uploaded regularly. (You can still use the web interface to force an upload. This requires push.)</string>
+    <string name="Settings_FMDServer_Location_Type_Description">The source(s) from which the location data is uploaded at regular intervals in the background.\nIf none is selected, no locations are uploaded regularly. (The web page can still ask for one, if push is set up.)</string>
     <string name="Settings_FMDServer_LOW_BAT_Upload_Title">Upload on low battery</string>
-    <string name="Settings_FMDServer_LOW_BAT_Upload_Description">Upload the location of this device when the battery level goes low.</string>
+    <string name="Settings_FMDServer_LOW_BAT_Upload_Description">Send this phone\'s place when its battery runs low.</string>
     <string name="password_set">Set password</string>
     <string name="password_change">Change password</string>
     <string name="password_enter">Enter password</string>
@@ -178,7 +178,7 @@
     <string name="server_password_hint">This password cannot be reset, and it is the only thing that can read your locations.</string>
     <string name="password_min_length">At least 8 characters. It cannot be reset, and it is the only thing that can read your locations.</string>
     <string name="password_error_min_length">At least 8 characters.</string>
-    <string name="password_match_command_keyword">The password must not equal one of the commands!</string>
+    <string name="password_match_command_keyword">The password cannot be one of the commands.</string>
     <string name="pw_change_success">Password changed</string>
     <string name="pw_change_empty">Password must not be empty.</string>
     <string name="pw_change_wrong_password">Wrong password</string>
@@ -189,11 +189,11 @@
     <string name="server_message_other_title">Server announcement</string>
     <string name="server_message_other_text">The server\'s operator has posted the following message:\n\n%s</string>
     <string name="server_version_upgrade_required_title">Server upgrade required</string>
-    <string name="server_version_upgrade_required_text">The server you are using has version {CURRENT}, but this app requires at least {MIN}. Controlling your device via the server may not work anymore. Please upgrade your server.</string>
+    <string name="server_version_upgrade_required_text">The server you are using has version {CURRENT}, but this app requires at least {MIN}. Commands from the server may not work any more. Update the server.</string>
     <string name="server_connectivity_lost_title">Server connectivity lost</string>
     <string name="server_connectivity_lost_text">The server at %1$s can no longer be reached. The last successful connection was at %2$s.</string>
     <string name="server_connectivity_check_not_enabled_title">Enable the server connectivity check</string>
-    <string name="server_connectivity_check_not_enabled_text">Whereabouts can regularly check whether the server is still reachable. For privacy reasons this is off by default. But for availability reasons we recommend enabling it.</string>
+    <string name="server_connectivity_check_not_enabled_text">Whereabouts can regularly check whether the server is still reachable. It is off until you turn it on. On, you hear about it when the server is down.</string>
     <string name="server_apparently_deleted_text">Whereabouts cannot log in to your server account \"%s\". It looks like the account was deleted from the server.</string>
 
     <!-- FMD Server registration/login -->
@@ -203,10 +203,10 @@
     <!-- Toast when logging in or registering seemed to work but left no account behind -->
     <string name="server_login_no_user_id">Failed: no user id</string>
     <string name="Settings_FMDServer_AddAccount">Server: Log in</string>
-    <string name="Settings_FMDServer_Info">With a server you can send commands over the internet, from the server to the app. You can also view the device location on a map. For self-hosting instructions, see the website.</string>
+    <string name="Settings_FMDServer_Info">With a server you can send commands over the internet, from the server to the app. You can also see the phone\'s place on a map. How to run your own server is on the website.</string>
     <string name="Settings_FMDServer_open_website">Server website</string>
-    <string name="Settings_FMDServer_Server_Url">Server URL</string>
-    <string name="Settings_FMDServer_Login">Login</string>
+    <string name="Settings_FMDServer_Server_Url">Server address</string>
+    <string name="Settings_FMDServer_Login">Log in</string>
     <string name="Settings_FMDServer_Register">Register</string>
     <string name="Settings_FMDServer_Alert_PrivacyPolicy_Title">Privacy policy</string>
     <string name="server_username">Username</string>
@@ -229,12 +229,12 @@
     <string name="proto_v2_wizard_error">An error occurred:</string>
 
     <string name="proto_v2_wizard_step1_button_more_info">More information</string>
-    <string name="proto_v2_wizard_step1_text_risk">There is a risk of data loss if the migration is interrupted. We recommend to do the following before starting the migration:\n1. Export this app\'s settings.\n2. Log in via the web interface and export your data (locations, pictures).</string>
+    <string name="proto_v2_wizard_step1_text_risk">There is a risk of data loss if the migration is interrupted. Before you start:\n1. Export this app\'s settings.\n2. Log in to the web page and export your data (locations, pictures).</string>
     <string name="proto_v2_wizard_step1_button_open_web">Open %s</string>
     <string name="proto_v2_wizard_step1_text_password">To start the migration, enter the password for your account.</string>
     <string name="proto_v2_wizard_step1_text_keep_app_open">Keep the app open until the migration has finished.</string>
 
-    <string name="proto_v2_wizard_step2_text_intro">Your account has successfully been migrated to v2.</string>
+    <string name="proto_v2_wizard_step2_text_intro">Your account is moved to the new version.</string>
     <string name="proto_v2_wizard_step2_text_data">Choose what should happen with your existing data stored on the server (locations, pictures). You can either:\n1. Delete the data (fast)\n2. Migrate the data (slow)</string>
     <string name="proto_v2_wizard_step2_text_data_migration">If you migrate the data, all locations and pictures will be downloaded, decrypted with v1, re-encrypted with v2, and re-uploaded. This will take some time.</string>
     <string name="proto_v2_wizard_step2_text_num_locations">Number of locations: %d</string>
@@ -260,7 +260,7 @@
     <string name="access_sms_password_add">Add SMS password</string>
     <string name="access_sms_password_used_by">Used by</string>
     <string name="access_sms_password_expiry">Expiry time</string>
-    <string name="access_sms_password_granted_info">Access granted! You can now use Whereabouts for 10 minutes without including the password in your messages. Any new password that you send before your current access expires will be ignored.</string>
+    <string name="access_sms_password_granted_info">Access granted. You can now use Whereabouts for 10 minutes without including the password in your messages. Any new password that you send before your current access expires will be ignored.</string>
 
     <string name="access_notification_password_hint">The passwords in this list can be used to access Whereabouts from any app that shows a notification with a \"reply\" quick action (such as messenger apps). The notification text should be \"%s password command\".</string>
     <string name="access_notification_password_add">Add notification password</string>
@@ -270,13 +270,13 @@
     <string name="access_add_password_label_message">Choose a label so that you can identify the password. The password will not be shown again after you save this entry.</string>
 
     <string name="fmd_permission_allowed_commands_title">Choose allowed commands</string>
-    <string name="fmd_permission_allowed_commands_description_server">Decide which commands this server account is allowed to execute (and which not). On a new setup, lock is off until you switch it on here: it can put any message on the screen.</string>
+    <string name="fmd_permission_allowed_commands_description_server">Choose which commands this server account may run. On a new setup, lock is off until you switch it on here: it can put any message on the screen.</string>
 
     <!-- Settings: Allowed contacts -->
     <string name="WhiteList_Add_Contact">Add contact</string>
-    <string name="tip_first_contact_added">Congratulations, you have added your first contact! You can now communicate with Whereabouts by sending an SMS that starts with \"%1$s\" from the allowed phone number. For example, send \"%2$s help\" or \"%3$s flash\". When everything works, the app will respond.</string>
+    <string name="tip_first_contact_added">Your first number is added. Whereabouts now answers a text that starts with \"%1$s\" from the allowed phone number. For example, send \"%2$s help\" or \"%3$s flash\". When everything works, the app will respond.</string>
     <string name="Toast_Duplicate_contact">This contact already exists.</string>
-    <string name="WhiteList_no_contact_picker">No contact picker application found!</string>
+    <string name="WhiteList_no_contact_picker">No contacts app is installed on this phone.</string>
     <string name="allowlist_add_phone_number">Add phone number</string>
     <string name="allowlist_phone_number_name">Name</string>
     <string name="allowlist_phone_number">Phone number</string>
@@ -286,7 +286,7 @@
     <string name="allowlist_delete_title_password">Delete password?</string>
     <string name="allowlist_delete_message">Once this entry is deleted, it will no longer be able to access Whereabouts. You can re-add it later if you change your mind.</string>
     <string name="allowlist_reset_title">Allowed contacts reset</string>
-    <string name="allowlist_reset_text">Due to a crash, the allowed contacts were reset. Please configure them again.</string>
+    <string name="allowlist_reset_text">After a crash the allowed numbers were cleared. Add them again under Access control.</string>
     <string name="allowlist_invalid_number">This is not a phone number the app can use. Check it and include the country code.</string>
 
     <!-- Settings: Temporary allowed contacts -->
@@ -296,7 +296,7 @@
     <string name="locate_by_cell_title">Locate by cell towers and Wi-Fi</string>
     <string name="locate_by_cell_description">When this is on, a plain locate also asks BeaconDB (and OpenCelliD, if you set a key below) where the cell towers and Wi-Fi networks the phone sees are. That helps indoors, and the services learn roughly where the phone is. \"locate cell\" and \"locate all\", and Cell ticked for the server\'s regular upload, ask them whatever this says.</string>
     <string name="network_info_general">Whereabouts can use the BeaconDB and OpenCelliD services to get a location estimate based on the surrounding cell towers (both) and Wi-Fi networks (BeaconDB only). An internet connection is required for every location query.</string>
-    <string name="network_info_privacy">Privacy: Keep in mind that BeaconDB and OpenCelliD learn your location with every query. Please see their respective privacy policies for details.</string>
+    <string name="network_info_privacy">Privacy: Keep in mind that BeaconDB and OpenCelliD learn your location with every query. Their own privacy policies say more.</string>
     <string name="beacondb_open_website">Open BeaconDB website</string>
     <string name="OpenCellId_open_website">Open OpenCelliD website</string>
     <string name="network_crowdsourcing_description">You can contribute to BeaconDB and OpenCelliD by collecting and uploading cell tower and Wi-Fi data. See the documentation for more information.</string>
@@ -323,7 +323,7 @@
     <string name="Settings_Import_Success">Import successful</string>
     <string name="Settings_Import_Failed">Import failed</string>
     <string name="import_success_message">The settings were successfully imported.</string>
-    <string name="import_failed_message">The import failed or was only partially successful. Please check the logs for details.</string>
+    <string name="import_failed_message">The import failed or was only partially successful. The logs say more.</string>
 
     <!-- Settings: Logs -->
     <string name="log_view_title">Logs</string>
@@ -349,7 +349,7 @@
     <string name="notify_crypto_update_title">Action required</string>
     <string name="notify_crypto_update_text">You need to update some settings to continue using Whereabouts. Click to open.</string>
     <string name="server_unregister_failed_title">Unregistering failed</string>
-    <string name="server_unregister_failed_body">Unregistering failed with the following error: {ERROR}\n\nYou can continue anyway, but your account might not have been deleted from the server. If you continue, your account will be deleted locally from this device.</string>
+    <string name="server_unregister_failed_body">Unregistering failed with the following error: {ERROR}\n\nYou can continue anyway, but your account might not have been deleted from the server. If you continue, the account is removed from this phone.</string>
     <string name="server_unregister_continue_anyway">Continue anyway</string>
     <string name="server_unregister_dont_continue">Don\'t continue</string>
 
@@ -357,11 +357,11 @@
 
     <!-- Commands -->
 
-    <string name="cmd_missing_fmd_permissions">Cannot execute command \"%s\": You are not allowed to execute this command.</string>
-    <string name="cmd_missing_android_permissions">Cannot execute command \"%1$s\": The following Android permission(s) are not granted to Whereabouts: %2$s.</string>
+    <string name="cmd_missing_fmd_permissions">Cannot run \"%s\": it is not allowed for you.</string>
+    <string name="cmd_missing_android_permissions">Cannot run \"%1$s\": The following Android permission(s) are not granted to Whereabouts: %2$s.</string>
 
-    <string name="cmd_bluetooth_description_short">Toggle Bluetooth on and off</string>
-    <string name="cmd_bluetooth_response_no_bluetooth">The device does not seem to have Bluetooth.</string>
+    <string name="cmd_bluetooth_description_short">Turn Bluetooth on or off</string>
+    <string name="cmd_bluetooth_response_no_bluetooth">This phone has no Bluetooth.</string>
     <string name="cmd_bluetooth_response_on">Bluetooth turned on.</string>
     <string name="cmd_bluetooth_response_off">Bluetooth turned off.</string>
     <string name="cmd_bluetooth_response_is_on">Bluetooth is on.</string>
@@ -376,7 +376,7 @@
 
     <string name="cmd_flash_description_short">Flash the camera light</string>
 
-    <string name="cmd_gps_description_short">Toggle Location Services on and off</string>
+    <string name="cmd_gps_description_short">Turn location on or off</string>
     <string name="cmd_gps_response_on">Location Services turned on.</string>
     <string name="cmd_gps_response_off">Location Services turned off.</string>
     <string name="cmd_gps_response_is_on">Location Services are on.</string>
@@ -385,35 +385,35 @@
     <string name="cmd_help_description_short">Show the help</string>
     <string name="cmd_help_message_start">Whereabouts commands:</string>
 
-    <string name="cmd_locate_description_short">Locate the device</string>
-    <string name="cmd_locate_description_long">Locate the device using one or more location providers. GPS has the highest accuracy, but may not always work. The \"fused\" provider is defined by Android, and uses a combination of sources (often WiFi or cell towers). The \"cell\" provider queries the public OpenCelliD and BeaconDB services for the surrounding cell tower locations. A plain locate uses it only when \"Locate by cell towers and Wi-Fi\" is on.</string>
+    <string name="cmd_locate_description_short">Find where the phone is</string>
+    <string name="cmd_locate_description_long">Find where the phone is, from one or more sources. GPS has the highest accuracy, but may not always work. The \"fused\" provider is defined by Android, and uses a combination of sources (often WiFi or cell towers). The \"cell\" provider queries the public OpenCelliD and BeaconDB services for the surrounding cell tower locations. A plain locate uses it only when \"Locate by cell towers and Wi-Fi\" is on.</string>
     <string name="cmd_locate_response_location_off">Cannot locate: location is turned off.</string>
     <string name="cmd_locate_response_gps_will_follow">GPS coordinates will be sent soon.</string>
-    <string name="cmd_locate_response_opencellid_failed">Error gaining location from OpenCelliD. This can happen if the cell tower is not in the database.\n\nPlease try the following the link: %1$s\n\n%2$s</string>
+    <string name="cmd_locate_response_opencellid_failed">OpenCelliD gave no place. This can happen if the cell tower is not in the database.\n\nTry this link: %1$s\n\n%2$s</string>
     <string name="cmd_locate_response_beacondb_failed">Error gaining location from BeaconDB. This can happen if the cell tower is not in the database.\n\n%s</string>
     <string name="cmd_locate_response_gps_fail">Getting a fresh GPS location failed. Maybe due to a timeout.</string>
     <string name="cmd_locate_provider_disabled">The requested location provider \"%s\" is disabled.</string>
     <string name="cmd_locate_last_known_location_text">Last known location</string>
     <string name="cmd_locate_last_known_location_not_available">No last known location. Request the latest location to force a location update.</string>
 
-    <string name="cmd_lock_description_short">Lock the device</string>
-    <string name="cmd_lock_description_long">Lock the device and optionally show a message on the lockscreen. After this, biometric unlock is unavailable and your device password is required to unlock the device.</string>
-    <string name="cmd_lock_response">The device should now be locked.</string>
+    <string name="cmd_lock_description_short">Lock the phone</string>
+    <string name="cmd_lock_description_long">Lock the phone, with a message on the lock screen if you give one. Only the phone\'s own PIN or password opens it after that, not a fingerprint.</string>
+    <string name="cmd_lock_response">The phone should now be locked.</string>
 
-    <string name="cmd_ring_description_short">Make the device ring</string>
-    <string name="cmd_ring_response">The device should now be ringing.</string>
+    <string name="cmd_ring_description_short">Make the phone ring</string>
+    <string name="cmd_ring_response">The phone should now be ringing.</string>
 
     <string name="cmd_ringermode_description_short">Change the ringer mode</string>
     <string name="cmd_ringermode_description_long">Note that \"silent\" also enables Do Not Disturb mode. This is expected behavior and is defined by Android.</string>
     <string name="cmd_ringermode_response_empty">The current ringer mode is \"%s\".</string>
     <string name="cmd_ringermode_response">The ringer mode was changed from \"%1$s\" (old) to \"%2$s\" (new).</string>
 
-    <string name="cmd_nodisturb_description_short">Toggle Do Not Disturb on and off</string>
+    <string name="cmd_nodisturb_description_short">Turn Do Not Disturb on or off</string>
     <string name="cmd_nodisturb_response_on">Do Not Disturb mode turned on.</string>
     <string name="cmd_nodisturb_response_off">Do Not Disturb mode turned off.</string>
 
     <string name="cmd_stats_description_short">Get network statistics</string>
-    <string name="cmd_stats_description_long">Get network statistics from the device. For example, its IP address and a list of surrounding Wi-Fi networks.</string>
+    <string name="cmd_stats_description_long">Get network details from the phone. For example, its IP address and a list of surrounding Wi-Fi networks.</string>
     <string name="cmd_stats_response">Network statistics:\n\nDevice IPs:\n%1$s\n\nWi-Fi networks:\n%2$s</string>
     <string name="cmd_stats_wifi_entry">SSID: %1$s\nBSSID: %2$s</string>
 
@@ -445,8 +445,8 @@
     <string name="perm_write_secure_settings_name">Write to secure settings</string>
 
     <!-- Permissions: Descriptions -->
-    <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">This application is supposed to work in the background. To ensure it works even when your device is in standby, you need to turn off battery optimization for this app.</string>
-    <string name="Permission_POST_NOTIFICATIONS">Whereabouts will occasionally send you notifications, for example to warn you that someone is locating your device.</string>
+    <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">This application is supposed to work in the background. For it to work while the phone sleeps, turn off battery optimization for it.</string>
+    <string name="Permission_POST_NOTIFICATIONS">Whereabouts shows a notice now and then, for example when someone asks where this phone is.</string>
     <string name="perm_unused_app_description">Android pauses apps that are not opened for a few months and removes their permissions. Whereabouts, however, is supposed to work in the background. After setting it up you rarely need to open it. Therefore you need to exempt Whereabouts from being paused, otherwise it may not work in a few months.</string>
 
     <!-- Permissions: Other strings -->
@@ -454,7 +454,7 @@
     <string name="optional_permissions_title">Optional permissions</string>
     <string name="grant">Grant</string>
     <string name="grant_write_secure_settings_title">Grant write access to secure settings</string>
-    <string name="grant_write_secure_settings_description">This permission can only be granted with Android\'s \"pm grant\" command line tool. You can execute this command manually via the Android Debug Bridge (ADB) using a computer. You can also execute it directly on your device using root or Shizuku.\n\nUser ID: %d</string>
+    <string name="grant_write_secure_settings_description">This permission can only be granted with Android\'s \"pm grant\" command line tool. You can run it from a computer over adb. You can also run it on the phone itself with root or Shizuku.\n\nUser ID: %d</string>
     <string name="grant_via_adb">Grant via ADB</string>
     <string name="grant_via_root">Grant via root</string>
     <string name="grant_via_shizuku">Grant via Shizuku</string>
@@ -464,7 +464,7 @@
     <!-- Transports -->
 
     <string name="transport_sms_title">SMS</string>
-    <string name="transport_sms_description">Send commands to your device over SMS. E.g., text \"%s help\" to your device. Whereabouts will reply with an SMS.</string>
+    <string name="transport_sms_description">Send commands to this phone by text. For example, text \"%s help\" to it, and Whereabouts texts back.</string>
     <string name="transport_sms_description_auth">Only phone numbers that are in the allowlist can send commands. To send commands from a phone number that is not in the allowlist, you can define and include a password: \"%s your-password help\". For convenience, so that you don\'t have to re-type the password every time, this new phone number is added to a temporary allowlist for the next 10 minutes.</string>
     <string name="transport_sms_description_note">SMS may incur costs for both you and the person texting you. SMS requires your SIM card to be unlocked (e.g., after a reboot).</string>
 
@@ -475,12 +475,12 @@
     <string name="transport_notification_reply_destination_unknown">Notification Response</string>
 
     <string name="transport_fmd_server_title" translatable="false">Server</string>
-    <string name="transport_fmd_server_description">The server gives you a web page to control your device and see its location. You run it yourself. Data is stored encrypted on the server, protected by your password.</string>
-    <string name="transport_fmd_server_description_auth">Anyone who knows your username and password can log in to the server and control your device.</string>
+    <string name="transport_fmd_server_description">The server gives you a web page to send this phone commands and see where it is. You run it yourself. Data is stored encrypted on the server, protected by your password.</string>
+    <string name="transport_fmd_server_description_auth">Anyone who knows your username and password can log in to the server and send this phone commands.</string>
     <string name="transport_fmd_server_description_note">Using the server needs an internet connection. This can be a mobile network (thus the SIM needs to be unlocked) or WiFi.</string>
 
     <string name="transport_inapp_title">In-app</string>
-    <string name="transport_inapp_description">Send commands locally from within Whereabouts to your device. This is useful for testing. Whereabouts will reply with a notification.</string>
+    <string name="transport_inapp_description">Send commands from inside Whereabouts, to try them. The answer comes as a notice.</string>
     <string name="transport_inapp_send_command_title">Send in-app command</string>
     <string name="transport_inapp_send_command_command_placeholder">Command</string>
     <string name="transport_inapp_send_command_button_send">Send</string>
@@ -502,11 +502,11 @@
     <string name="Notification_ExecutionService_Description">Notifications for currently executing commands</string>
 
     <!-- Usage notifications -->
-    <string name="usage_notification_title">Command executed</string>
-    <string name="usage_notification_text">The command \"%s\" was executed.</string>
-    <string name="usage_notification_text_source">The command \"%1$s\" was executed by \"%2$s\".</string>
+    <string name="usage_notification_title">Command run</string>
+    <string name="usage_notification_text">The command \"%s\" ran.</string>
+    <string name="usage_notification_text_source">\"%2$s\" ran the command \"%1$s\".</string>
     <string name="executing_title">Executing command</string>
-    <string name="executing_text">The command \"%1$s\" is being executed by \"%2$s\".</string>
+    <string name="executing_text">\"%2$s\" is running the command \"%1$s\".</string>
 
     <!-- Setup warnings -->
     <string name="setup_warnings_title">Setup warnings</string>
@@ -518,11 +518,11 @@
 
     <!-- Notifications-->
     <string name="push_registration_failed_title">Push registration failed</string>
-    <string name="push_registration_upload_failed_text">The push URL could not be sent to the server. Therefore, you are unable to receive commands from the server. To fix this, please open the server settings and click \"Register again\" to manually renew the push registration.</string>
+    <string name="push_registration_upload_failed_text">The push URL could not be sent to the server. Until it is, commands from the server do not reach this phone. Open Settings, Server and press \"Register again\".</string>
 
 
     <!-- Lock screen message-->
-    <string name="Locked_Lock_Screen">Whereabouts\nThis device is locked!\nMessage from the owner:</string>
+    <string name="Locked_Lock_Screen">Whereabouts\nThis phone is locked.\nMessage from the owner:</string>
     <string name="LockScreen_Usage_detectd">LockScreenMessage: Usage detected.</string>
     <string name="LockScreen_Backbutton_pressed">LockScreenMessage: Back-Button pressed.</string>
 
@@ -532,7 +532,7 @@
 
     <!-- Crash activity -->
     <string name="crashed_title">Crash report</string>
-    <string name="crashed_text">Whereabouts has crashed! Here is the log:</string>
+    <string name="crashed_text">Whereabouts stopped. Here is what it logged:</string>
     <string name="crashed_send_log">Send log</string>
     <string name="crashed_copy_log">Copy log</string>
     <string name="crashed_open_issuetracker">Open issue tracker</string>
@@ -610,15 +610,15 @@
     <string name="family_title">Sharing my place</string>
     <string name="family_share_my_place">Share where this phone was last</string>
     <string name="family_share_off_text">Off. No one in the family sees where this phone is. Tick it to choose who may.</string>
-    <string name="family_share_on_text">On. Each time this phone uploads its place, the people ticked below get a copy only they can open. Only the last place is kept, never a trail. Someone new is never added on their own: the main screen asks first.</string>
+    <string name="family_share_on_text">On. The people ticked below see where this phone was last, sealed so only they can open it. No trail is kept. Someone new is asked about first, on the main screen.</string>
     <string name="family_share_with_them">Share my place with them</string>
     <string name="family_saving">Saving…</string>
     <string name="family_change_failed">That did not reach the server. Try again when the phone is online.</string>
     <string name="family_looking">Looking…</string>
     <string name="family_load_failed">Could not reach the server. Pull down to try again.</string>
-    <string name="family_empty">No one else has an account on this server yet. Others join with the server\'s address and its registration token.</string>
+    <string name="family_empty">No one else has an account on this server yet. Invite them from Settings, Invite someone.</string>
     <string name="family_pull_hint">Pull down to look again.</string>
-    <string name="family_needs_account">Family needs this phone to be signed in to a server, on the current protocol. Everyone signed in to the same server is family.</string>
+    <string name="family_needs_account">Sharing needs this phone to be signed in to a server. Everyone signed in to the same server is family.</string>
     <string name="family_server_settings">Server settings</string>
     <string name="family_open_in_map">Open in a map</string>
     <string name="family_no_map_app">No map app is installed.</string>
@@ -669,6 +669,9 @@
 
     <!-- One person's own screen. -->
     <string name="person_accuracy">Accurate to %1$d m</string>
+    <string name="person_accuracy_feet">Accurate to %1$d ft</string>
+    <string name="person_accuracy_miles">Accurate to %1$s mi</string>
+    <string name="person_accuracy_km">Accurate to %1$s km</string>
     <string name="person_share_with">Share my place with %1$s</string>
     <string name="person_share_turns_on">Ticking this also turns on sharing, for everyone you have chosen.</string>
     <string name="person_gone">%1$s is no longer on this server.</string>

@@ -15,12 +15,6 @@
         android:icon="@drawable/ic_warning"
         app:showAsAction="always"/>
 
-    <!-- About stays rightmost whether or not the warning is showing. -->
-    <item
-        android:id="@+id/menuItemAbout"
-        android:title="@string/Settings_About"
-        android:icon="@drawable/ic_info"
-        app:showAsAction="always"/>
-
+    <!-- No About here: the info icon is on the main screen only (one info icon, STYLE.md). -->
 
 </menu>
