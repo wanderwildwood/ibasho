@@ -158,6 +158,28 @@ object FamilyNotes {
         NotificationManagerCompat.from(context).notify(id, builder.build())
     }
 
+    /**
+     * Takes this phone's family notes out of the shade: arrive, leave, battery and "asked where
+     * you are". Run when the account goes (log out, delete, a lost login), since a note from the
+     * old account opens a person this phone can no longer look at. The IDs are slots made from
+     * names, so the notes are found by their channels, not by ID.
+     */
+    fun clearAll(context: Context) {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        val channels = setOf(
+            Notifications.CHANNEL_FAMILY_NOTES.toString(),
+            Notifications.CHANNEL_FAMILY_ASKS.toString(),
+        )
+        val ours = try {
+            nm.activeNotifications.filter { it.notification.channelId in channels }
+        } catch (e: RuntimeException) {
+            context.log().w(TAG, "Could not list the notes to clear: ${e.message}")
+            return
+        }
+        ours.forEach { nm.cancel(it.tag, it.id) }
+        if (ours.isNotEmpty()) context.log().i(TAG, "Cleared ${ours.size} family notes")
+    }
+
     private fun readSet(context: Context, key: Int): Set<String> {
         val s = SettingsRepository.getInstance(context).get(key) as String
         if (s.isEmpty()) return emptySet()

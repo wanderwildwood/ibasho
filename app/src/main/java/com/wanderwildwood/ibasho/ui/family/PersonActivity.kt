@@ -76,6 +76,16 @@ class PersonActivity : FmdActivity() {
             finish()
             return
         }
+        // Opened from an old note or a recent task after the account went: there is nobody to
+        // look at, so the main screen says what to do rather than "Could not reach the server".
+        if (!FamilyRepository.getInstance(this).isAvailable()) {
+            startActivity(
+                Intent(this, com.wanderwildwood.ibasho.ui.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+            finish()
+            return
+        }
         setContent {
             AppTheme {
                 Scaffold(topBar = {

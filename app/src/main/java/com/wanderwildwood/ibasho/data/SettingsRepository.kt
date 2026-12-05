@@ -380,6 +380,10 @@ class SettingsRepository private constructor(private val context: Context) {
         // after a delete a move still ran a full locate with nowhere to send it (hunt 12-05).
         com.wanderwildwood.ibasho.family.FamilyNotes.sync(context)
         com.wanderwildwood.ibasho.family.SteadySharing.sync(context)
+        // Notes about this account's family leave the shade with it: tapped later, one opened a
+        // person this phone could no longer look at, and read "Could not reach the server" (hunt
+        // 12-05 round 5).
+        com.wanderwildwood.ibasho.family.FamilyNotes.clearAll(context)
     }
 
     /**
