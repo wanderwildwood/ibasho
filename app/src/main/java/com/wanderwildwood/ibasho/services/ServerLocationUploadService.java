@@ -85,6 +85,37 @@ public class ServerLocationUploadService extends FmdJobService {
         }
     }
 
+    /**
+     * Uploads this phone's place once, silently, the way the regular job does (with the location
+     * sources ticked for it). Also used by steady sharing after the phone moves.
+     */
+    public static void enqueueUpload(Context context) {
+        SettingsRepository settings = SettingsRepository.Companion.getInstance(context);
+        int locTypeInt = ((Number) settings.get(Settings.SET_FMDSERVER_LOCATION_TYPE)).intValue();
+        BackgroundLocationType locType = new BackgroundLocationType(locTypeInt);
+
+        String locateCommand = settings.get(Settings.SET_FMD_COMMAND) + " locate";
+        if (locType.getCell()) {
+            locateCommand += " cell";
+        }
+        if (locType.getFused()) {
+            locateCommand += " fused";
+        }
+        if (locType.getGps()) {
+            locateCommand += " gps";
+        }
+
+        Data inputData = new Data.Builder()
+                .putString(CommandExecutionWorker.KEY_COMMAND, locateCommand)
+                .putString(CommandExecutionWorker.KEY_TRANSPORT_TYPE, CommandExecutionWorker.TRANS_FMD_SERVER)
+                .putString(CommandExecutionWorker.KEY_DESTINATION, SOURCE_REGULAR_BACKGROUND_UPLOAD)
+                .build();
+        WorkRequest workRequest = new OneTimeWorkRequest.Builder(CommandExecutionWorker.class)
+                .setInputData(inputData)
+                .build();
+        WorkManager.getInstance(context).enqueue(workRequest);
+    }
+
     public static void cancelJob(Context context) {
         FmdLogKt.log(context).d(TAG, "Cancelling upload service");
         JobScheduler jobScheduler = context.getSystemService(JobScheduler.class);
@@ -131,30 +162,7 @@ public class ServerLocationUploadService extends FmdJobService {
             return false;
         }
 
-        int locTypeInt = ((Number) settings.get(Settings.SET_FMDSERVER_LOCATION_TYPE)).intValue();
-        BackgroundLocationType locType = new BackgroundLocationType(locTypeInt);
-
-        String locateCommand = settings.get(Settings.SET_FMD_COMMAND) + " locate";
-        if (locType.getCell()) {
-            locateCommand += " cell";
-        }
-        if (locType.getFused()) {
-            locateCommand += " fused";
-        }
-        if (locType.getGps()) {
-            locateCommand += " gps";
-        }
-
-        // TODO: Should we use a PeriodicWorkRequest?? Instead of creating Work from a Job?
-        Data inputData = new Data.Builder()
-                .putString(CommandExecutionWorker.KEY_COMMAND, locateCommand)
-                .putString(CommandExecutionWorker.KEY_TRANSPORT_TYPE, CommandExecutionWorker.TRANS_FMD_SERVER)
-                .putString(CommandExecutionWorker.KEY_DESTINATION, SOURCE_REGULAR_BACKGROUND_UPLOAD)
-                .build();
-        WorkRequest workRequest = new OneTimeWorkRequest.Builder(CommandExecutionWorker.class)
-                .setInputData(inputData)
-                .build();
-        WorkManager.getInstance(this).enqueue(workRequest);
+        enqueueUpload(this);
 
         // Schedule next occurrence now. The work request is single-shot, and is unaware of the periodicity.
         scheduleNextOccurrence();

@@ -52,6 +52,38 @@
 - "Where I am now" waits up to 30 s for a fresh fix (GPS and network together, the first one
   within 50 m wins), then falls back to the newest fix under 30 min old, and says which it used.
 
+- Notes (slice notes) are off until turned on, under Settings → "Arrive and leave notes". On,
+  the phone looks at the family about every 15 min with a network (WorkManager's floor).
+  Alternative: on by default once a place is named.
+- Notes are per person (a tick for each, new people ticked), not per place. Alternative: per
+  place, or both.
+- Only the background look posts notes. When a screen looks first, the change shows there and
+  no note follows. Alternative: notes from every look, even with the app open.
+- Going straight from one place to another (Home to School between two looks) gives only
+  "Tomas arrived at School", not also "left Home". Alternative: both notes.
+- One note per person, replaced by the next ("left School" replaces "arrived at School"), plus
+  one battery note per person. Alternative: a note for every change, stacked.
+- Notes say "Seen at 8:05 AM", the time of the fix, because a note can come up to 15 min after
+  the move. Alternative: no time.
+- Low battery: one heads-up when it falls below 15 %. It is armed again only at 20 % or above,
+  and never from a fix over 3 h old. It is on whenever notes are on (its own tick).
+  Alternative: a different threshold, or warn again at 10 %.
+- Notes use their own channel at default importance: they sound or buzz as the phone is set to,
+  with no pop-up over the screen. Alternative: low importance, silent.
+- Tapping a note opens that person's screen. Alternative: the main screen.
+- Steady sharing: "How often" on Sharing my place (shown while sharing is on) offers every 15 /
+  30 min / hour. It sets the same interval as Finding this phone's upload, which is shared by
+  both. Picking one while uploads are off turns them on with GPS + the phone's own fused
+  provider, and sends a place at once. Any other interval set there shows as "Now every N min"
+  and is left alone. Alternative: a separate family-only pace (two jobs, more battery).
+- Move upload: "Also soon after this phone starts moving", only where the phone has a
+  significant-motion sensor (or the box is already ticked). One upload per move, at most every
+  15 min, none within 5 min of any other upload. Off by default. Alternative: on by default
+  where the sensor exists.
+- The debug build has a receiver to run the background look once from adb
+  (`.family.DebugNotesReceiver`), because WorkManager won't run periodic work early. Debug
+  source set only.
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -162,3 +194,96 @@ Left:
 - Rig state now: places Home (37.3952,-122.0905, 150 m) and School (37.3874,-122.0846, 150 m) on
   the emulator; Tomas at 37.3955,-122.0903 (Home), Nina at 37.3876,-122.0848 (School); the
   emulator's GPS is set to 37.3952,-122.0905.
+
+## Slice: notes
+
+What changed:
+- **Viewer side, arrive and leave notes.** New Settings row "Arrive and leave notes" under Places
+  (`ui/family/NotesActivity`, a settings page: whole rows, no lines). It has:
+  - the main tick, with a one-line note saying how often it looks;
+  - "Also when a battery runs low" ("Below 15%, once each time it drops");
+  - "About whom", a tick for each person whose place this phone can see;
+  - "No places named yet" + "Name a place" when there are none;
+  - on a Kompakt (DuraSpeed present), a line saying notes need Whereabouts switched on in
+    DuraSpeed, with the existing "Open DuraSpeed" button.
+- `workers/FamilyNotesWorker`: a unique periodic job, 15 min, needs a network, KEEP. It is
+  scheduled by `family/FamilyNotes.sync()` from the app start (`restartServices`), the main tick
+  and logging out. It does one `FamilyRepository.lookWithChanges()` (the look and its place
+  changes under one lock, so a screen looking at the same moment can't take the changes).
+  Then `NotesLogic` turns them into notes, which are posted on a new channel "Arrive and leave
+  notes" (`Notifications.CHANNEL_FAMILY_NOTES` = 51). The notes read:
+  - "Tomas arrived at School" / "Seen at 1:37 AM"
+  - "Tomas left School"
+  - "Tomas's battery is at 9%" / "Last at School, 10 min ago" or "Last seen just now"
+- No retry on failure: the next look is at most 15 min off. Paused connection or no account:
+  cancelled.
+- **Owner side, steady sharing.** On Sharing my place, while sharing is on, a bold "How often"
+  with three radio rows, the "Now ..." line when none applies, and a battery note
+  (`family/SteadySharing.setEvery`).
+- The move upload (`SteadySharing`) uses `Sensor.TYPE_SIGNIFICANT_MOTION`, a one-shot trigger.
+  When it fires, `SteadyLogic.onMotion` decides between uploading once now
+  (`ServerLocationUploadService.enqueueUpload`, factored out of the job, same silent "Regular
+  Background Upload" path, so family copies follow as usual) and waiting. Either way a one-time
+  `RearmWorker` listens again after the gap. Armed again on each app start. It turns off with
+  the regular upload's sources (FMDServerActivity) and on log-out.
+- Settings 132–137 (notes on, battery, muted, warned, motion on, last motion upload). Log-out
+  clears muted and warned.
+- Pure logic in `family/NotesLogic.kt` (`NotesLogic`, `SteadyLogic`), with `NotesLogicTest`
+  (8 tests). They cover: an edge walk giving exactly one arrive and one leave, no note on the
+  first look, muted people and deleted places, battery once per drop with re-arm at 20 %, old
+  and unknown levels, battery over a whole look, the pace choices, and the move rate limit
+  including a clock set back. `SettingsOrderTest` is updated.
+
+Battery cost, plainly:
+- **Watching phone.** One small HTTPS request about every 15 min while notes are on. Android
+  batches it into its maintenance windows when the phone is idle, so in deep sleep it can be
+  later. There is no fix and no GPS on this side.
+- **Sharing phone.** The cost is GPS: one locate per upload, up to the locate's own time limit
+  when indoors. Every 15 min is four locates an hour against one at the default hour. That is
+  plausibly a noticeable share of a Kompakt's day (not measured), so 60 stays the default and
+  the choice says "uses more battery".
+- **Move upload.** The sensor itself costs next to nothing (the sensor hub watches it). Each
+  move costs one locate, and there are at most 4 an hour on top of the pace.
+- **DuraSpeed.** On a Kompakt the watcher's look and the move listener both need Whereabouts
+  switched on in DuraSpeed, the same as the regular upload. The move listener only works while
+  the app's process is alive. The built-in push connection's foreground service keeps it alive,
+  but with another push app and DuraSpeed off it will not fire.
+
+How verified:
+- testDebugUnitTest on koeda: all pass, 8 new. assembleDebug, signed, installed on
+  emulator-5644.
+- End to end with the rig. Turned notes on (the periodic job ran at once: 0 changes).
+- Moved Tomas Home → School and ran the look: "Tomas arrived at School / Seen at 1:37 AM".
+- Moved him 400 m north with battery 9: "Tomas left School" and "Tomas's battery is at 9% / Last
+  seen just now".
+- Moved him into Home at 12 %: "arrived at Home", no second battery note.
+- Moved Nina out of School: "Nina left School". Unticked Nina and moved her back in: the look
+  logged 1 change, 0 notes.
+- Tapping a note (in the expanded group) opens Tomas's screen.
+- "Every 30 min" on Sharing my place (uploads were off on Ada): upload job 108 started at once
+  ("fmd locate fused gps"), "Shared the last place with 1 of 1 chosen", next run at +30 min. The
+  emulator has no significant-motion sensor, and the move row is not shown.
+- The jobscheduler hook (`cmd jobscheduler run -f`) does not work for this: WorkManager delays
+  periodic work run early, hence the debug receiver.
+- Shots in shots/notes-*.png:
+  - settings-off, settings-on, settings-row, settings-nina-off
+  - arrived, left-battery, tap-opens-person
+  - steady-off, steady-30, steady-page2
+
+Left:
+- The move upload is not tested on a device: the emulator has no such sensor and phones are off
+  limits. Only its logic is unit-tested. Whether the Kompakt has the sensor
+  (`dumpsys sensorservice | grep -i significant`) is worth a look when David tests. If it does
+  not, the row stays hidden there.
+- Notes are only as quick as the 15-min look. Real "the moment it happens" notes, and notes for
+  places the whole family shares, need the server (SERVER-TODO-1205.md, "Arrive and leave
+  notes from the server").
+- "No places named yet" was not screenshotted (the emulator has places).
+- The share text above "How often" still says "Each time this phone uploads its place", which
+  is true but leans on the line under the choices when uploads are off.
+- Rig/emulator state now:
+  - Tomas is at Home (37.3954,-122.0904), battery 12 %, already warned.
+  - Nina is at School (37.3876,-122.0848).
+  - On the emulator, Ada uploads every 30 min (fused + gps), and notes are on for both, battery
+    included.
+

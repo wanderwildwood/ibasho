@@ -74,6 +74,17 @@ public class Settings extends HashMap<Integer, Object> {
     // where each person was last judged to be, with since when (JSON map by account name).
     public static final int SET_PLACES = 130;
     public static final int SET_PLACE_PRESENCE = 131;
+    // Arrive and leave notes (family/FamilyNotes.kt): on or off, the low-battery heads-up, the
+    // people this phone tells nothing about (JSON list, so someone new is told about), and the
+    // people already warned about a low battery (JSON list).
+    public static final int SET_NOTES_ON = 132;
+    public static final int SET_NOTES_BATTERY = 133;
+    public static final int SET_NOTES_MUTED = 134;
+    public static final int SET_NOTES_BATTERY_WARNED = 135;
+    // Steady sharing (family/SteadySharing.kt): an upload soon after this phone moves, and when
+    // a move last caused one.
+    public static final int SET_STEADY_MOTION = 136;
+    public static final int SET_STEADY_MOTION_LAST = 137;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -126,7 +137,13 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_SETUP_GUIDE_DONE:
                 case SET_FAMILY_SHARING:
                 case SET_LOCATE_BY_CELL:
+                case SET_NOTES_ON:
+                case SET_STEADY_MOTION:
                     return false;
+                case SET_NOTES_BATTERY:
+                    return true;
+                case SET_STEADY_MOTION_LAST:
+                    return 0L;
                 case SET_FMD_LOW_BAT_SEND:
                     return true;
                 case SET_FMD_COMMAND:
@@ -157,6 +174,8 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_FAMILY_KEY_CHANGED:
                 case SET_PLACES:
                 case SET_PLACE_PRESENCE:
+                case SET_NOTES_MUTED:
+                case SET_NOTES_BATTERY_WARNED:
                     return "";
                 case SET_FMDSERVER_LAST_CMD_MILLIS:
                 case SET_FMDSERVER_LAST_UPLOAD_JOB_MILLIS:

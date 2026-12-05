@@ -30,6 +30,7 @@ object Notifications {
     const val CHANNEL_IN_APP: Int = 48
     const val CHANNEL_EXECUTION_SERVICE = 49
     const val CHANNEL_PUSH_CONNECTION = 50
+    const val CHANNEL_FAMILY_NOTES = 51
 
     // ------- Notification IDs -------
 
@@ -152,6 +153,15 @@ object Notifications {
             channel9.description = context.getString(R.string.push_connection_channel_description)
             channel9.setShowBadge(false)
 
+            // Arrive and leave notes and the low-battery heads-up. Default, not high: it may sound
+            // as the phone is set to, but never drops over what is on an E Ink screen.
+            val channel10 = NotificationChannel(
+                CHANNEL_FAMILY_NOTES.toString(),
+                context.getString(R.string.notes_channel),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            channel10.description = context.getString(R.string.notes_channel_description)
+
             val notificationManager =
                 context.getSystemService<NotificationManager>(NotificationManager::class.java)
             notificationManager.createNotificationChannel(channel1)
@@ -162,6 +172,7 @@ object Notifications {
             notificationManager.createNotificationChannel(channel7)
             notificationManager.createNotificationChannel(channel8)
             notificationManager.createNotificationChannel(channel9)
+            notificationManager.createNotificationChannel(channel10)
         }
     }
 }

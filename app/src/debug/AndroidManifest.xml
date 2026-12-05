@@ -7,6 +7,11 @@
         <receiver
             android:name=".push.DebugPushReceiver"
             android:exported="true" />
+        <!-- Debug builds only: runs the background look behind arrive and leave notes once,
+             from adb. See DebugNotesReceiver. -->
+        <receiver
+            android:name=".family.DebugNotesReceiver"
+            android:exported="true" />
     </application>
 
 </manifest>

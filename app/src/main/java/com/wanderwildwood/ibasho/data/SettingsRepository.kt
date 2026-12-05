@@ -362,6 +362,8 @@ class SettingsRepository private constructor(private val context: Context) {
         set(Settings.SET_FAMILY_KEY_CHANGED, "")
         // Where people were is about this account's family; the named places stay on the phone.
         set(Settings.SET_PLACE_PRESENCE, "")
+        set(Settings.SET_NOTES_MUTED, "")
+        set(Settings.SET_NOTES_BATTERY_WARNED, "")
 
         // The next account's uploads are judged from its own first run.
         set(Settings.SET_FMDSERVER_FIRST_UPLOAD_JOB_MILLIS, 0L)

@@ -717,6 +717,37 @@
     <string name="place_within_meters">Within %1$d m</string>
     <string name="place_within_km">Within %1$s km</string>
 
+    <!-- Arrive and leave notes, and the low-battery heads-up (slice notes) -->
+    <string name="notes_title">Arrive and leave notes</string>
+    <string name="notes_on">Tell me when someone arrives or leaves</string>
+    <string name="notes_on_note">This phone looks about every 15 minutes, at the places named on this phone.</string>
+    <string name="notes_battery_row">Also when a battery runs low</string>
+    <string name="notes_battery_row_note" formatted="false">Below 15%, once each time it drops.</string>
+    <string name="notes_who">About whom</string>
+    <string name="notes_no_places">No places named yet.</string>
+    <string name="notes_name_place">Name a place</string>
+    <string name="notes_kompakt">On a Kompakt, notes come only once Whereabouts is switched on in DuraSpeed.</string>
+    <string name="notes_no_one">No one shares their place with this phone yet.</string>
+    <string name="notes_note_arrived">%1$s arrived at %2$s</string>
+    <string name="notes_note_left">%1$s left %2$s</string>
+    <string name="notes_note_seen_at">Seen at %1$s</string>
+    <string name="notes_note_battery">%1$s\'s battery is at %2$d%%</string>
+    <string name="notes_note_battery_last_at">Last at %1$s, %2$s</string>
+    <string name="notes_note_battery_last_seen">Last seen %1$s</string>
+    <string name="notes_channel">Arrive and leave notes</string>
+    <string name="notes_channel_description">When someone in the family arrives at or leaves a named place, or their battery runs low.</string>
+
+    <!-- Steady sharing, on Sharing my place (slice notes) -->
+    <string name="steady_heading">How often</string>
+    <string name="steady_every_15">Every 15 min</string>
+    <string name="steady_every_30">Every 30 min</string>
+    <string name="steady_every_60">Every hour</string>
+    <string name="steady_note">More often keeps your place fresher and uses more battery.</string>
+    <string name="steady_now_off">Now this phone sends its place only when asked.</string>
+    <string name="steady_now_other">Now every %1$d min, as set under Finding this phone.</string>
+    <string name="steady_motion">Also soon after this phone starts moving</string>
+    <string name="steady_motion_note">At most once every 15 min.</string>
+
     <!-- Settings as its own screen, and the old first screen behind it. -->
     <string name="Settings_This_Phone">Finding this phone</string>
     <string name="this_phone_title">This phone</string>

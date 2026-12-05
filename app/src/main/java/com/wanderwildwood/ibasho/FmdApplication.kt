@@ -130,6 +130,9 @@ class FmdApplication : Application() {
                 EmbeddedPush.sync(this)
             }
         }
+        // Each checks the account and the pause itself, and stops when either says so.
+        com.wanderwildwood.ibasho.family.FamilyNotes.sync(this)
+        com.wanderwildwood.ibasho.family.SteadySharing.sync(this)
     }
 
     private fun restartPush() {

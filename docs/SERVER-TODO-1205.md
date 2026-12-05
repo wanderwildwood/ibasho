@@ -54,3 +54,22 @@ What the server needs:
   (it holds that account's keys already) to fill `place` + `since`. Without it, viewers keep
   judging the iPhone person's places themselves, as today; nothing breaks.
 - The web page could show the place names the same way once it can open the sealed list.
+
+## Arrive and leave notes from the server (slice "notes")
+
+Today the watching phone looks every ~15 min (WorkManager) and judges places itself, so a note
+can come up to 15 min late, and only on a phone that runs in the background (DuraSpeed on a
+Kompakt). A server path would be quicker and cheaper:
+
+- When a sealed copy for viewer V arrives (`POST /family/locations`, or the Overland bridge
+  sealing for the iPhone path), the server sends V a UnifiedPush message with no content (just
+  "family copy changed"). The server can't read places or positions, so it can't judge
+  arrivals itself, and shouldn't.
+- On that push the app runs the same `FamilyNotes.lookAndTell` it runs today (one look, places
+  judged on the phone, notes posted). The periodic look becomes a fallback (e.g. every 60 min).
+- Rate limit on the server: at most one such push per viewer per owner per 5 min.
+- Nothing changes for the Overland/iPhone person, who only uploads. The bridge already seals for
+  each viewer, and the push is sent where the sealed copy is stored.
+- App seam: `FamilyNotes.lookAndTell(context)` is the one call the push handler needs. A new
+  push message kind ("family") would route to it next to the command path.
+

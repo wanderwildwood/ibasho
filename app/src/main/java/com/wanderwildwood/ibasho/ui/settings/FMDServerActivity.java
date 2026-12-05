@@ -213,6 +213,8 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
             } else {
                 ServerLocationUploadService.cancelJob(this);
             }
+            // The upload after a move rides on the regular one: off with it, back with it.
+            com.wanderwildwood.ibasho.family.SteadySharing.INSTANCE.sync(this);
         } else if (buttonView == checkBoxLowBat) {
             settings.set(Settings.SET_FMD_LOW_BAT_SEND, isChecked);
             // Whereabouts: the job stays either way; it is also the upload watchdog, and it
@@ -295,6 +297,9 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         ServerLocationUploadService.cancelJob(this);
         ServerConnectivityCheckService.cancelJob(this);
         unregisterWithUnifiedPush(this);
+        // With the account gone both stop: no background look, no upload after a move.
+        com.wanderwildwood.ibasho.family.FamilyNotes.INSTANCE.sync(this);
+        com.wanderwildwood.ibasho.family.SteadySharing.INSTANCE.sync(this);
         finish();
     }
 

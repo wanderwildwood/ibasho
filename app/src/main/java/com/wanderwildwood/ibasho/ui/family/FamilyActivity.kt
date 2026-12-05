@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -33,12 +34,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
+import com.mudita.mmd.components.radio_button.RadioButtonMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyLogic
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
 import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.family.SteadyLogic
+import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.ui.FmdActivity
 import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.common.FmdTopAppBar
@@ -90,6 +94,7 @@ private fun FamilyScreen() {
     var busy by remember { mutableStateOf(false) }
     var failedChange by remember { mutableStateOf(false) }
     var reloads by remember { mutableStateOf(0) }
+    var steady by remember { mutableStateOf(Steady.read(context)) }
 
     LaunchedEffect(reloads) {
         load = Load.Looking
@@ -140,6 +145,7 @@ private fun FamilyScreen() {
                 )
             )
         }
+        if (sharing) steadyItems(steady, onSteady = { steady = it })
         if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
         if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }
 
@@ -165,6 +171,96 @@ private fun FamilyScreen() {
                 item { TextMMD(stringResource(R.string.family_pull_hint)) }
             }
         }
+    }
+}
+
+/** What steady sharing shows: the pace in force and the move upload. */
+private data class Steady(
+    val uploadsOn: Boolean,
+    val interval: Long,
+    val motion: Boolean,
+    val motionSensor: Boolean,
+) {
+    companion object {
+        fun read(context: android.content.Context) = Steady(
+            SteadySharing.uploadsOn(context),
+            SteadySharing.intervalMinutes(context),
+            SteadySharing.motionOn(context),
+            SteadySharing.hasMotionSensor(context),
+        )
+    }
+}
+
+/**
+ * How often this phone sends its place, while it shares: three plain paces, and an upload soon
+ * after it starts moving where the phone has the sensor for it (or the choice is already on, so
+ * it can be turned off).
+ */
+private fun LazyListScope.steadyItems(steady: Steady, onSteady: (Steady) -> Unit) {
+    item {
+        TextMMD(
+            stringResource(R.string.steady_heading),
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+    val chosen = SteadyLogic.chosen(steady.uploadsOn, steady.interval)
+    for (minutes in SteadyLogic.EVERY_MINUTES) {
+        item(key = "every-$minutes") {
+            val context = LocalContext.current
+            val pick = {
+                SteadySharing.setEvery(context, minutes)
+                onSteady(Steady.read(context))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = pick),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButtonMMD(selected = chosen == minutes, onClick = pick)
+                TextMMD(
+                    stringResource(
+                        when (minutes) {
+                            15L -> R.string.steady_every_15
+                            30L -> R.string.steady_every_30
+                            else -> R.string.steady_every_60
+                        }
+                    ),
+                    modifier = Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (chosen == minutes) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
+        }
+    }
+    if (chosen == null) {
+        item {
+            TextMMD(
+                if (!steady.uploadsOn) stringResource(R.string.steady_now_off)
+                else stringResource(R.string.steady_now_other, steady.interval.toInt()),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+    item { TextMMD(stringResource(R.string.steady_note), style = MaterialTheme.typography.bodyMedium) }
+    if (steady.motionSensor || steady.motion) {
+        item {
+            val context = LocalContext.current
+            CheckRow(
+                text = stringResource(R.string.steady_motion),
+                checked = steady.motion,
+                // It rides on the regular upload: with that off there is nothing to send.
+                enabled = steady.uploadsOn || steady.motion,
+                onChange = { on ->
+                    SteadySharing.setMotionOn(context, on)
+                    onSteady(Steady.read(context))
+                },
+            )
+        }
+        item { TextMMD(stringResource(R.string.steady_motion_note), style = MaterialTheme.typography.bodyMedium) }
     }
 }
 

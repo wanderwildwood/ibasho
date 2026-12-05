@@ -36,8 +36,8 @@ import kotlin.coroutines.resumeWithException
  * Family sharing on this phone: the identity key, whom this phone shares with, the sealed copy
  * sent after each regular upload, and what others share with this phone. See docs/PLAN-family.md.
  *
- * No work of its own is scheduled: sharing rides on the regular upload, and looking happens when
- * the Family screen asks.
+ * No work of its own is scheduled here: sharing rides on the regular upload, and looking happens
+ * when a screen asks or, with notes on, when [FamilyNotes]' background look runs.
  */
 class FamilyRepository private constructor(private val context: Context) {
 
@@ -235,7 +235,17 @@ class FamilyRepository private constructor(private val context: Context) {
     // ----- looking -----
 
     /** Who is here, and the last place of each person who shares with this phone. */
-    suspend fun look(): Look = mutex.withLock {
+    suspend fun look(): Look = mutex.withLock { lookLocked() }
+
+    /**
+     * A look, with what it found changed at named places, taken together under the lock so a
+     * screen looking at the same moment cannot swap the changes for its own (arrive and leave
+     * notes, [FamilyNotes]).
+     */
+    suspend fun lookWithChanges(): Pair<Look, List<Pair<String, PlaceChange>>> =
+        mutex.withLock { lookLocked() to lastChanges }
+
+    private suspend fun lookLocked(): Look {
         val (me, id) = myIdentity()
         val (paused, people) = family()
         if (paused && isSharing) isSharing = false
@@ -259,7 +269,7 @@ class FamilyRepository private constructor(private val context: Context) {
             }
             Row(p, seen, p.name in chosenNow, p.name in changed)
         }
-        Look(me, rows).also {
+        return Look(me, rows).also {
             // Named places judge each new place here, so "since" is kept whichever screen looked.
             lastChanges = PlacesRepository.getInstance(context).observe(it)
             lastLook = it

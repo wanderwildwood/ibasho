@@ -107,6 +107,9 @@
             android:name=".ui.family.PersonActivity"
             android:label="@string/app_name" />
         <activity
+            android:name=".ui.family.NotesActivity"
+            android:label="@string/notes_title" />
+        <activity
             android:name=".ui.places.PlacesActivity"
             android:label="@string/places_title" />
         <activity
