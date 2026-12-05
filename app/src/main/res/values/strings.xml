@@ -122,7 +122,7 @@
     <string name="Settings_FMD_Server_General">General</string>
     <string name="Settings_FMD_Server_Server_URL">Server address:</string>
     <string name="Settings_FMD_Server_User_ID">Username:</string>
-    <string name="Settings_FMD_Server_Fingerprint">Account key (for the server, not the sharing key):</string>
+    <string name="Settings_FMD_Server_Fingerprint">Account key:</string>
     <string name="Settings_FMD_Server_Connection_Status">Connection:</string>
     <string name="Settings_FMD_Server_Connection_Status_Success">Working</string>
     <string name="Settings_FMDServer_Change_Password_Button">Change password</string>
