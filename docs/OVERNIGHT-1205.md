@@ -352,6 +352,22 @@
     cut to "This p..."); the switch keeps its spoken name. The connection-off lines now say
     "Tap to open This phone, then turn on the Connection switch at the top." Alternative: a tap
     on the line turns the connection on at once.
+- Hunt round 6:
+  - The PagedColumn fix (a row taller than the page, brought under the list's top padding by a
+    turn, now opens its page) is made in the shared copy, but on a branch only:
+    `tall-row-pad-1205` in worktree `/opt/projects/.wt/shared-pagedcolumn-tallpad-1205` (commit
+    fe78179), copied into this app with its `copy.sh`. shared-pagedcolumn's main and the other
+    apps are untouched. Rolling it out (merge to main, a round in rounds.json, `copy.sh` in every
+    app) is yours to say. Every PagedColumn with top padding and a row taller than a page has the
+    same blank-page bug today. Alternative: keep it to Whereabouts.
+  - This phone's own fix still counts for distances when its time is up to 2 minutes ahead of
+    the phone's clock (fix time against a drifting clock). A fix further ahead is still ignored.
+  - Joining: a server error (5xx), 408, 423 or 429 to a join counts as "no sure answer", the same
+    as no answer. The phone keeps its password and logs in to check. Only 400, 401, 403 and 404
+    (and other 4xx) drop it. The server's own register, which can make the account and then
+    answer 500, is left as upstream has it. The app now copes with that.
+  - With no regular upload and asking off (or no push), Sharing my place reads "Now this phone
+    does not send its place to the family. Choose how often above."
 
 ## Slice: test rig
 
@@ -1161,3 +1177,51 @@ Seen, not changed:
 Rig and emulator after this check: the emulator app is account **Ada-Quill** (push address
 restored to Mozilla's after the catch). New Overland newcomer Nina-Moor. Ana last shared
 37.3879,-122.0822.
+
+## Hunt round 6: fixes (12-05, about 09:30)
+
+Four confirmed findings, all fixed in the app. The server needed no change, so the :8643 rig
+binary is unchanged. Commits on mock/family-main-1205 (local): 8470bbce, ff622699, 8f97245d,
+cb5f7c2d. The shared PagedColumn change is on branch tall-row-pad-1205 (fe78179) of
+shared-pagedcolumn, in its own worktree. 346 unit tests pass (3 new, 2 extended), run fresh on
+koeda; rounds-check passes (min-look warns only, as before).
+
+- Blank page at a person whose key changed (Sharing my place): the cause was in PagedColumn. With
+  top padding, the list lays out the row before the page's first row to fill the padding. The
+  page took it as its own first row, so the tall key-changed row looked cut at the foot: nothing
+  drawn, and a turn forward went to where the list already was. `rowsOnPage` now leaves out a
+  row that ends at or above the top of the content (an empty row at the very top stays).
+  PagedColumnTest has the laid-out case, both with and without spacing; its "before" asserts show
+  the old reading (foot 8, Turn.To). Emulator (account Nina-Hollow, Ana's key swapped for
+  Brook's, Ana asked, push woken by hand; the log read 25 of 27): paging went Ada-Whitlock >
+  Ana's row top (fix6-02-ana-top) > the rest of it, Trust button and both keys (fix6-03-ana-rest)
+  > Brook, Nina ... > Tomas-Vale and "This phone's sharing key" (fix6-01-end), 17 pages. The
+  second part of Ana's row opens with a line cut in half under the top edge. That is how every
+  row taller than a page is read (a turn moves one page height), not new. Ana's key was put back
+  and checked equal (91647765), the saved copy deleted.
+- Coordinates instead of distance after a fresh fix: `now` was read on the minute, on ask ticks
+  and on resumes. A look that brought a fix newer than that `now` gave a negative age, and the fix
+  was ignored. Now `now` is read again with each look (MainActivity and PersonActivity), and
+  `selfUsable` takes a fix up to 2 min ahead (HomeLogicTest). Emulator: main screen open at
+  09:25:02 (pulled down), geo fix sent, Ana asked Nina-Hollow, the push was woken by hand. The
+  phone stored its fix at 09:25:14. Pulled down again at 09:25:30: Ana reads "About 0.5 mi from
+  you" (fix6-05-distance-after-fix). Both changes were in, so this does not show which one did it.
+- Join after a server error: `JoinLogic.sureAnswer` (4xx except 408, 423 and 429).
+  `afterLostAnswer` and `keepAttempt` use it, and `JoinRun` checks by logging in after any
+  register error that is not sure, not only after no answer. JoinLogicTest covers 500, 502, 503,
+  504, 429, 408 and 423 against 400, 401, 403 and 404. Unit tests only: the rig server cannot be
+  made to answer 500 after it has made an account without changing its code.
+- "Only when asked" with asking off: `steadyItems` is told whether anyone can ask (asking on and
+  push not known to be missing). Emulator, regular upload off (Fused and GPS unticked under
+  Server): asking on reads "Now this phone sends its place only when asked."
+  (fix6-07-steady-off-ask-on). Asking off reads "Now this phone does not send its place to the
+  family. Choose how often above." (fix6-08-steady-off-ask-off). Then asking on, Fused + GPS
+  ticked again (interval still 30).
+
+Not done this round: no break-on-purpose run of the new tests. The PagedColumn test asserts the
+old reading next to the new one. The join and self-fix tests assert values the old code got
+wrong (500 kept, now + 1 usable), by reading, not by running the old code.
+
+Rig and emulator after this round: the emulator app is account **Nina-Hollow** (its push address
+caught for the asks, then restored). Ana last shared 37.3910,-122.0700. The emulator's own place
+is 37.3960,-122.0810 (geo fix).
