@@ -250,6 +250,37 @@
   - Pressing "Where are you now?" for someone paused or not sharing notes that, so an older
     ask's "Asked, but no fresh place came yet" no longer sits under "Has turned sharing off".
 
+- Hunt round 2 (12-05, about 05:25):
+  - A phone with sharing on that has never sent a place sends one at once when location is
+    allowed and whenever the app comes to the front (also when its last upload is over two
+    intervals old), at most once in ten minutes. Until the server has taken a first place the
+    main screen says "Your place: not sent yet ...". Alternative: wait for the regular upload.
+  - Location refused while sharing no longer adds "This phone needs attention" when the "Your
+    place" line already says it (both led to the same screen). The row stays for any other
+    warning, and when the list has not loaded.
+  - Setup warnings now lists Permissions first (Location first among them), then
+    Recommendations. A card that is fine has a plain title and text ("Push messages", "Server
+    check", "Background use"); the problem title shows only with the problem. The permission
+    button says "Allow" everywhere (it said "Grant"). Setup warnings is now a family-path
+    screen (the main screen's "Tap to allow it" leads there); it is still the XML screen, not
+    PagedColumn, so it has no page arrows.
+  - Approximate location counts as not allowed (places and distances need precise); the join
+    page says "Allowed, but only roughly" and its button opens the app's settings page.
+  - Logging out of a phone that made its own password shows the password first ("Write down
+    your password first", Log out / Cancel). A phone whose person typed their password logs
+    out as before.
+  - The server login page's intro now starts with the family and points to "Join with an
+    invite"; the same text shows when it is opened from Settings. Alternative: a family text
+    only when opened from the main screen.
+  - A backup leaves out where each person was last judged to be, recent askers and two more
+    short-lived values. It still carries whom this phone shares with, the people it has seen
+    and the keys it pinned (SET_FAMILY_AUDIENCE, _KNOWN, _PINS): restoring onto the same
+    account keeps those choices and the key check. Alternative: leave those out too (a restored
+    phone would pin keys again on its first look, unchecked).
+  - Server: answered ask notes are removed ten minutes after the ask, like waiting ones (each
+    ask call sweeps every expired note, and the server sweeps once a minute); pausing removes
+    answered notes too. The rate limits are unchanged.
+
 ## Slice: test rig
 
 What changed: a throwaway server + Overland bridge on the build box (release
@@ -772,3 +803,74 @@ push address still the built-in Mozilla one: catch it before anyone asks it). Th
 Tomas-Hill and the Overland person Nina-Pine. Ana: asking on, pause off, shared again at 04:17.
 Ada-Lane's identity was put back. Scratch on koeda: /tmp/hunt-e2e-1205/type-invite.sh (types
 the rig invite into the emulator, never prints it).
+
+## Hunt round 2: fixes (12-05, about 05:25)
+
+App: 10 commits on mock/family-main-1205 (7d18c87f .. ced1af6e). Server: 1 commit on
+family-ask-1205 (2a6ec25). 323 app unit tests pass (11 new); `go test ./...` and `go test -race`
+on ./backend ./user pass on koeda (3 new tests, each seen to fail without its fix). Debug build
+(sha256 of the signed APK 286f70d7...62d5) installed on emulator-5644 and checked there; shots
+`fix2-*.png` in the handoff folder.
+
+- Cached place with no bearing: the fix is stored without NaN fields and read back from any form
+  an older file holds. Checked: NaN and "NaN" planted in the emulator's settings for altitude,
+  bearing and speed, force-stop, reopen: "About 0.4 mi from you" / "Close to you" still show
+  (fix2-nan-main); Sharing my place off then on: the server went 15 -> 0 -> 15 copies for the
+  emulator account, log "Shared the last place with 15 of 15 chosen" (fix2-nan-sharing-on).
+  Unit test: a fix with no bearing through Gson save and load, and both old NaN forms.
+- First place after location is allowed (catch-up upload): joined as Nina-Fern with location
+  only approximate, Done with sharing ticked: 0 copies; the main screen's last page shows only
+  "Your place: ... Tap to allow it", no second attention row (fix2-noloc-main-end). Then
+  precise + background granted with `pm grant` (as App info does) and back to the main
+  screen: 16 copies on the server within 20 s, log "Sharing on but nothing sent lately:
+  uploading now", `rig.sh ana family` shows "Nina-Fern: askState=can canAsk=true". "Not sent
+  yet" line (fix2-notsent-main, location switched off so the upload could not run) turned
+  into "shared with everyone here" about 10 s after the upload job ran (fix2-sent-main).
+- Setup warnings from "Tap to allow it": Permissions first, Location first with Allow, the text
+  names "Use precise location" (fix2-warnings-p1); pages end on whole rows (fix2-warnings-p2,
+  -p3); "Nothing has been sent yet: this phone may not use its location (see Location above)."
+  before any upload; plain titles and texts beside ticks (fix2-warnings-ok-p2, -p3).
+- Approximate only: Android's dialog now offers Precise / Approximate (fix2-join-loc-dialog);
+  after Approximate + While using the app the join page reads "Allowed, but only roughly ..."
+  with "Open settings", which opens App info (fix2-join-loc-approx).
+- Unfinished join: force-stop on "You are in", reopen, "Joining is not finished": the page reads
+  "... on the web page at 10.0.2.2:8643, ..." (checked by reading that one sentence from a
+  uiautomator dump; no shot, the page shows the password).
+- Logout: "Log out — tap again" then a dialog "Write down your password first" with Cancel and
+  Log out (labels only; the password line was hidden, `rig/emu.sh` now hides that dialog too).
+  Cancel kept the account; Log out logged out.
+- Server login page from "Join a family server": the family intro (fix2-login-intro).
+- Registration token: Register with a wrong token (refused, HTTP 401), Cancel, Register again:
+  the token field still holds the rig token (compared on koeda, never printed; the old code
+  would have kept the wrong one).
+- Key changed (Ana's identity_public swapped for Brook's in the rig DB, put back after): page
+  1 holds the short line, the explanation, "New key" and "Key this phone saw first"; page 2
+  starts with "Trust their new key", then the ask button (fix2-keychanged-p1, -p2).
+- Person screen offline after a force-stop: only "Could not reach the server. Pull down to try
+  again.", no "Looking…" (fix2-person-offline).
+- Sharing my place: page 2 starts with "How often" and its three choices (fix2-sharing-p2);
+  "Off. ... Turn it on to choose who may." read on screen.
+- This phone > Channels > Texts: "Only numbers listed under Phone numbers in Access control
+  ..." (fix2-thisphone-channels).
+- Server: the rig server (:8643) now runs the new build (sha256 9c19c31c...2970), DB and CA kept,
+  DB copied first to db-backup-20261205-sweep/. The three ask notes it held (30 to 88 min old,
+  answered or not) were gone after the first minute.
+
+Not verified on screen (unit tests or code only):
+- The follow-up looks stopping on Home (unit test for the steps left on return; the lifecycle
+  gate itself was not watched).
+- Allowing location from the in-app dialog (LocationPermission.onResult -> catch-up); on the
+  emulator the grant was made with `pm grant` and the catch-up came from returning to the app.
+- Deleting an account stopping the move listener and the notes look (the emulator has no
+  significant-motion sensor; no account was deleted).
+- The backup export leaving out the four values (unit test on the settings copy; no export
+  run).
+- The Access control hint and the password notification channel's description (strings only).
+
+Rig and emulator after this round: the emulator app is account **Nina-Wren** (joined 05:22 from
+an `ibasho://join` link with location already allowed; sharing with everyone, 17 copies). Its
+push address is the built-in Mozilla one: catch it before anyone asks it. New throwaway
+accounts on the rig: Nina-Fern (logged out on the emulator), Wrong-Token was refused (not
+made). Ana shared again at 05:18 (with 16). Scratch on koeda: /tmp/hunt-e2e-1205/open-invite.sh
+(opens the rig invite as a link on the emulator) and cmp-token.sh (says whether the token field
+holds the rig token, prints no value).
