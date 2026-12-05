@@ -65,6 +65,38 @@ class PagedColumnTest {
     }
 
     @Test
+    fun aTallRowATurnBroughtUnderTopPaddingOpensItsPage() {
+        // Whereabouts, 5 Dec 2026: padding 8 above the content, 12 between rows. A turn brings the
+        // tall row 5 to the top; the list still lays out row 4 above it, ending in the padding.
+        val laidOut = listOf(RowSpan(4, -150, -4), RowSpan(5, 8, 1500))
+        val p = PageView(rowsOnPage(laidOut, 8), 700, 9)
+        assertEquals(listOf(RowSpan(5, 8, 1500)), p.rows)
+        assertNull(p.foot)
+        assertEquals(Turn.By(700), forward(p))
+        // With no spacing the row above ends right at the padding: still the page before's.
+        assertEquals(listOf(RowSpan(5, 8, 1500)), rowsOnPage(listOf(RowSpan(4, -150, 8), RowSpan(5, 8, 1500)), 8))
+        // Counted as this page's, it blanked the page and the turn went nowhere.
+        val before = PageView(laidOut, 700, 9)
+        assertEquals(8, before.foot)
+        assertEquals(Turn.To(5), forward(before))
+    }
+
+    @Test
+    fun rowsShownOnThePageAreKept() {
+        // The first page, with padding above row 0, and a page opening part-way into a tall row.
+        val first = listOf(RowSpan(0, 8, 200), RowSpan(1, 212, 400))
+        assertEquals(first, rowsOnPage(first, 8))
+        val within = listOf(RowSpan(2, -1400, 200), RowSpan(3, 212, 900))
+        assertEquals(within, rowsOnPage(within, 8))
+        // A row that reaches 1 px below the padding is on the page.
+        assertEquals(listOf(RowSpan(1, -100, 9)), rowsOnPage(listOf(RowSpan(1, -100, 9)), 8))
+        // An empty row at the very top is still the first row: the first page stays the first.
+        val empty = listOf(RowSpan(0, 8, 8), RowSpan(1, 8, 300))
+        assertEquals(empty, rowsOnPage(empty, 8))
+        assertTrue(PageView(rowsOnPage(empty, 8), 700, 2).atStart)
+    }
+
+    @Test
     fun aTurnBackLandsOnARow() {
         assertEquals(3, backSnap(page(700, 9, Triple(2, -60, 120), Triple(3, 120, 300))))
         assertNull(backSnap(page(700, 9, Triple(0, 0, 120), Triple(1, 120, 300))))

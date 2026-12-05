@@ -634,11 +634,24 @@ internal fun thumb(barHeight: Float, page: PageView, visible: Int, first: Int): 
 
 private fun LazyListLayoutInfo.view(cutRow: Boolean = false): PageView {
     val items = visibleItemsInfo.filter { it.contentType != TAIL }
-    val rows = items.map { RowSpan(it.index, it.offset - viewportStartOffset, it.offset - viewportStartOffset + it.size) }
+    val spans = items.map { RowSpan(it.index, it.offset - viewportStartOffset, it.offset - viewportStartOffset + it.size) }
+    val rows = rowsOnPage(spans, -viewportStartOffset)
     // The list ends in the tail, which is not a row.
     val count = (totalItemsCount - 1).coerceAtLeast(0)
     return PageView(rows, viewportSize.height - afterContentPadding, count, cutRow)
 }
+
+/**
+ * The rows a page shows, from the laid-out [spans] (viewport pixels): a row that starts above the
+ * top of the content, [topPadding] down, and ends at or above it is left out (an empty row at the
+ * very top stays, so the first page is still the first). The list lays such a row out to fill the
+ * padding above the content (with spacing between rows it is not even drawn there), but it belongs
+ * to the page before. Counted as this page's first row, it made a row taller than the page that a
+ * turn brought to the top look cut instead of opening the page: the page drew nothing and a turn
+ * forward went nowhere (Whereabouts, Sharing my place, a person whose key had changed, 5 Dec 2026).
+ */
+internal fun rowsOnPage(spans: List<RowSpan>, topPadding: Int): List<RowSpan> =
+    spans.filter { it.bottom > topPadding || it.top >= topPadding }
 
 /** Where the page opens now (see [PageStart]). */
 private fun LazyListState.start(): PageStart {
