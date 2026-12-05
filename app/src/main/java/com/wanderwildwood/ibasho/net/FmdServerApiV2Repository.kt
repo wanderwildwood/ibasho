@@ -270,6 +270,9 @@ class FmdServerApiV2Repository private constructor(
         service.register(registerRequest).enqueue(
             { response ->
                 settings.set(Settings.SET_FMDSERVER_ID, username)
+                // A new account: nobody has shared with it yet, so for a day the family reads
+                // "No place sent to you yet" rather than "Not sharing with you" (HomeLogic.newHere).
+                settings.set(Settings.SET_FAMILY_JOINED_MILLIS, System.currentTimeMillis())
 
                 this.ltk = ltk
                 encryptedSettings.putString(

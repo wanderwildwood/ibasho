@@ -134,16 +134,10 @@ class FamilyRepository private constructor(private val context: Context) {
      */
     private var known: Set<String>?
         get() = readJson(Settings.SET_FAMILY_KNOWN, object : TypeToken<Set<String>>() {})
-        set(v) {
-            // The first time this account notes who is here (its first look, or the join
-            // wizard's "everyone here") is about when this phone joined.
-            if ((settings.get(Settings.SET_FAMILY_KNOWN) as String).isEmpty() &&
-                (settings.get(Settings.SET_FAMILY_JOINED_MILLIS) as Number).toLong() == 0L
-            ) {
-                settings.set(Settings.SET_FAMILY_JOINED_MILLIS, System.currentTimeMillis())
-            }
-            settings.set(Settings.SET_FAMILY_KNOWN, gson.toJson(v.orEmpty()))
-        }
+        // Not a sign of joining: a phone updated from a version that did not keep this list
+        // notes everyone on its first look too, months after it joined. When an account was
+        // made is stamped where it is made (FmdServerApiV2Repository.register; hunt 12-05).
+        set(v) = settings.set(Settings.SET_FAMILY_KNOWN, gson.toJson(v.orEmpty()))
 
     /** People new on the server since this phone last looked, to ask about, from the last look. */
     val newcomers: List<String>
@@ -395,7 +389,10 @@ class FamilyRepository private constructor(private val context: Context) {
         if (known == null) known = others.toSet()
     }
 
-    /** When this phone first looked at its family on this account (0 if before this was kept). */
+    /**
+     * When this phone made its account on the server (the join wizard or Register); 0 for an
+     * account logged into, or made before this was kept: nobody new is waiting to be shared with.
+     */
     val joinedMillis: Long
         get() = (settings.get(Settings.SET_FAMILY_JOINED_MILLIS) as Number).toLong()
 

@@ -65,8 +65,8 @@ object HomeLogic {
     /**
      * Right after joining, everyone reads as not sharing until each one's phone sends its next
      * place (up to half an hour, or whenever an iPhone next sends). For the first day that reads
-     * gentler: "No place sent to you yet". [joinedMillis] 0 means not known (joined before this
-     * was kept), and then the plain words stay.
+     * gentler: "No place sent to you yet". [joinedMillis] 0 means not known (an account logged
+     * into, or made before this was kept), and then the plain words stay.
      */
     fun newHere(nowMillis: Long, joinedMillis: Long): Boolean =
         joinedMillis > 0 && nowMillis - joinedMillis in 0 until NEW_HERE_MILLIS
