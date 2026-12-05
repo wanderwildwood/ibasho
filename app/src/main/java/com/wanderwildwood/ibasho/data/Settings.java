@@ -70,6 +70,10 @@ public class Settings extends HashMap<Integer, Object> {
     // cell towers and Wi-Fi networks the phone sees. Off until the person turns it on;
     // "locate cell" and "locate all" ask them whatever this says.
     public static final int SET_LOCATE_BY_CELL = 129;
+    // Named places (family/PlacesLogic.kt), kept on this phone only: the places (JSON list) and
+    // where each person was last judged to be, with since when (JSON map by account name).
+    public static final int SET_PLACES = 130;
+    public static final int SET_PLACE_PRESENCE = 131;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -151,6 +155,8 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_FAMILY_AUDIENCE:
                 case SET_FAMILY_PINS:
                 case SET_FAMILY_KEY_CHANGED:
+                case SET_PLACES:
+                case SET_PLACE_PRESENCE:
                     return "";
                 case SET_FMDSERVER_LAST_CMD_MILLIS:
                 case SET_FMDSERVER_LAST_UPLOAD_JOB_MILLIS:

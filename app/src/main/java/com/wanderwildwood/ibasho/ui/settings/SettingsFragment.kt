@@ -16,6 +16,7 @@ import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import android.app.Activity
 import com.wanderwildwood.ibasho.ui.family.FamilyActivity
+import com.wanderwildwood.ibasho.ui.places.PlacesActivity
 import com.wanderwildwood.ibasho.ui.setup.SetupGuideActivity
 import android.app.KeyguardManager
 import android.content.Context
@@ -101,6 +102,7 @@ class SettingsFragment : TaggedFragment() {
                 Intent(context, FMDServerActivity::class.java)
             }
             SettingsEntry.Action.FAMILY -> settingIntent = Intent(context, FamilyActivity::class.java)
+            SettingsEntry.Action.PLACES -> settingIntent = Intent(context, PlacesActivity::class.java)
             SettingsEntry.Action.THIS_PHONE -> settingIntent = Intent(context, ThisPhoneActivity::class.java)
             SettingsEntry.Action.COMMANDS -> settingIntent = Intent(context, FMDConfigActivity::class.java)
             SettingsEntry.Action.ACCESS_CONTROL -> settingIntent = Intent(context, AccessControlActivity::class.java)

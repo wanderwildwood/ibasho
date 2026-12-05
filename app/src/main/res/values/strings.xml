@@ -668,10 +668,54 @@
     <string name="home_needs_current_text">Seeing your family needs this phone\'s server account on the current protocol.</string>
 
     <!-- One person's own screen. -->
-    <string name="person_accuracy">Within %1$d m</string>
+    <string name="person_accuracy">Accurate to %1$d m</string>
     <string name="person_share_with">Share my place with %1$s</string>
     <string name="person_share_turns_on">Ticking this also turns on sharing, for everyone you have chosen.</string>
     <string name="person_gone">%1$s is no longer on this server.</string>
+    <string name="person_name_place">Name this place</string>
+    <string name="person_change_place">Change %1$s</string>
+
+    <!-- Named places, kept on this phone. -->
+    <string name="places_title">Places</string>
+    <string name="places_empty">No places yet. Name the places your family comes and goes from, such as Home or school, and the main screen says who is there.</string>
+    <string name="places_add">Add a place</string>
+    <string name="places_on_this_phone">Places are kept on this phone only.</string>
+    <string name="places_is_here">%1$s is here</string>
+    <string name="places_are_here">%1$s are here</string>
+    <string name="place_add_title">New place</string>
+    <string name="place_change_title">Change place</string>
+    <string name="place_name">Name, such as Home or School</string>
+    <string name="place_where">Where</string>
+    <string name="place_where_none">Not chosen yet.</string>
+    <string name="place_where_saved">As saved.</string>
+    <string name="place_where_me_now">Where this phone is now.</string>
+    <string name="place_where_me_known">Where this phone was, %1$s.</string>
+    <string name="place_where_person">Where %1$s was, %2$s.</string>
+    <string name="place_where_typed">As typed.</string>
+    <string name="place_finding">Finding where this phone is… This can take half a minute outdoors, longer inside.</string>
+    <string name="place_use_me">Where I am now</string>
+    <string name="place_use_person">Where %1$s is</string>
+    <string name="place_type">Type the coordinates</string>
+    <string name="place_type_label">Latitude, longitude</string>
+    <string name="place_type_use">Use these</string>
+    <string name="place_type_bad">Those are not coordinates. Write them as 37.3875, -122.0840.</string>
+    <string name="place_size">Size</string>
+    <string name="place_size_note">Someone counts as there within this distance of the center. Larger catches a rough location; smaller tells near neighbors apart.</string>
+    <string name="place_save">Save</string>
+    <string name="place_needs_name">Give the place a name.</string>
+    <string name="place_needs_center">Choose where the place is.</string>
+    <string name="place_name_taken">Another place already has that name.</string>
+    <string name="place_no_permission">This phone is not allowed to use its location. Allow it under Finding this phone.</string>
+    <string name="place_no_fix">This phone could not find where it is. Try again outdoors, or use where someone else is.</string>
+    <string name="place_delete">Delete this place</string>
+    <string name="place_delete_armed">Delete this place — tap again</string>
+    <string name="place_at">At %1$s</string>
+    <string name="place_at_since">At %1$s since %2$s</string>
+    <string name="place_at_since_yesterday">At %1$s since yesterday, %2$s</string>
+    <string name="place_within_feet">Within %1$d ft</string>
+    <string name="place_within_miles">Within %1$s mi</string>
+    <string name="place_within_meters">Within %1$d m</string>
+    <string name="place_within_km">Within %1$s km</string>
 
     <!-- Settings as its own screen, and the old first screen behind it. -->
     <string name="Settings_This_Phone">Finding this phone</string>

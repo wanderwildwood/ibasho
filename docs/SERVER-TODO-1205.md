@@ -27,3 +27,30 @@ What the server needs:
   minutes" instead of waiting for an answer that will not come.
 - Privacy: the server learns that an ask happened (who asked, when), nothing more; it still
   sees no coordinates.
+
+## Named places shared across the family (slice "places")
+
+App side today: places live on each phone only (`Settings.SET_PLACES`, JSON, in the backup
+export like any other setting), and "At Home since 8:05 AM" is each phone's own bookkeeping
+(`family/PlacesLogic.kt`, `family/PlacesRepository.kt`). So each parent names Home and School on
+their own phone, and "since" is only as good as how often that phone looked: two looks more than
+90 minutes apart leave "since" unknown ("At Home") rather than guess.
+
+The seam: `PlacesRepository.places` / `save()` / `delete()`. A shared list would be read and
+written there; nothing else in the app knows where places come from.
+
+What the server needs:
+- A family-wide places list: `GET/PUT /api/v1/family/places`, one blob for the whole server
+  (everyone signed in is family). Sealed like a place copy, so the server never sees where Home
+  is: each writer seals the list to every member's pinned key (the same `FamilyCrypto.seal` the
+  location copies use), with a version number so two parents editing at once do not silently
+  overwrite each other (409 on a stale version; the app re-reads and asks).
+- Exact "since" and arrive/leave notes come from the person's own phone, not the viewer's:
+  once the list is shared, the sharing phone can judge its own fixes against it at upload time
+  and put `place` + `since` inside the sealed copy it already sends. Viewers then show that
+  instead of their own guess. No new server storage beyond the list; the server still sees no
+  coordinates and no place names.
+- iPhone/Overland: the bridge seals for the iPhone person, so it would need the list too
+  (it holds that account's keys already) to fill `place` + `since`. Without it, viewers keep
+  judging the iPhone person's places themselves, as today; nothing breaks.
+- The web page could show the place names the same way once it can open the sealed list.

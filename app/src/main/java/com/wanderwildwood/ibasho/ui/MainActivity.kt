@@ -47,7 +47,10 @@ import com.wanderwildwood.ibasho.net.isMinRequiredVersion
 import com.wanderwildwood.ibasho.push.PushChoice
 import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
 import com.wanderwildwood.ibasho.ui.family.FamilyActivity
+import com.wanderwildwood.ibasho.ui.family.AtPlace
 import com.wanderwildwood.ibasho.ui.family.PersonActivity
+import com.wanderwildwood.ibasho.ui.family.atPlaceText
+import com.wanderwildwood.ibasho.ui.family.placesNow
 import com.wanderwildwood.ibasho.ui.family.seenLine
 import com.wanderwildwood.ibasho.ui.family.stateText
 import com.wanderwildwood.ibasho.ui.family.whereText
@@ -255,6 +258,7 @@ private fun People(resumes: Int) {
     val sharing = remember(resumes, look) { repo.isSharing }
     val chosen = remember(resumes, look) { repo.chosen }
     val attention = remember(resumes) { shouldShowSetupWarnings(context) }
+    val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
     Column(Modifier.fillMaxSize()) {
         PagedColumn(
@@ -275,7 +279,7 @@ private fun People(resumes: Int) {
                 rows.forEachIndexed { i, row ->
                     item {
                         if (i > 0) DottedRule(start = 20.dp)
-                        PersonEntry(row, self, miles) {
+                        PersonEntry(row, atPlaces[row.person.name], self, miles) {
                             context.startActivity(PersonActivity.intent(context, row.person.name))
                         }
                     }
@@ -327,6 +331,7 @@ private fun Line(text: String, onClick: (() -> Unit)? = null) {
 @Composable
 private fun PersonEntry(
     row: FamilyRepository.Row,
+    at: AtPlace?,
     self: FmdLocation?,
     miles: Boolean,
     onOpen: () -> Unit,
@@ -341,7 +346,11 @@ private fun PersonEntry(
         TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
         val seen = row.seen
         if (seen is Seen.Place) {
-            TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
+            // Inside a named place, its name says more than a distance (Life360's "At Home").
+            TextMMD(
+                if (at != null) atPlaceText(at) else whereText(seen, self, miles),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             TextMMD(seenLine(seen), style = MaterialTheme.typography.bodyMedium)
             if (row.keyChanged) {
                 TextMMD(stateText(Seen.KeyChanged), style = MaterialTheme.typography.bodyMedium)

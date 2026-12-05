@@ -79,6 +79,11 @@ class FamilyRepository private constructor(private val context: Context) {
     var lastLookAt: Long = 0L
         private set
 
+    /** What the last look found changed at named places, by person (for arrive and leave notes). */
+    @Volatile
+    var lastChanges: List<Pair<String, PlaceChange>> = emptyList()
+        private set
+
     private val api get() = FmdServerApiV2Repository.getInstance(FmdServerApiV2RepoSpec(context))
 
     /** Family sharing needs a server account on the current protocol. */
@@ -255,6 +260,8 @@ class FamilyRepository private constructor(private val context: Context) {
             Row(p, seen, p.name in chosenNow, p.name in changed)
         }
         Look(me, rows).also {
+            // Named places judge each new place here, so "since" is kept whichever screen looked.
+            lastChanges = PlacesRepository.getInstance(context).observe(it)
             lastLook = it
             lastLookAt = System.currentTimeMillis()
         }
@@ -270,5 +277,6 @@ class FamilyRepository private constructor(private val context: Context) {
         identity = null
         lastLook = null
         lastLookAt = 0L
+        lastChanges = emptyList()
     }
 }

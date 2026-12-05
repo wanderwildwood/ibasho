@@ -1,12 +1,21 @@
 package com.wanderwildwood.ibasho.ui.family
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.FmdLocation
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.family.NamedPlace
+import com.wanderwildwood.ibasho.family.PlacesLogic
+import com.wanderwildwood.ibasho.family.PlacesRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.family.HomeLogic.Distance
+import java.util.TimeZone
+import java.util.Date
 
 /**
  * Where someone is, in words: how far from this phone when this phone's own last place is fresh,
@@ -44,3 +53,49 @@ internal fun stateText(seen: Seen): String = when (seen) {
     Seen.KeyChanged -> stringResource(R.string.home_key_changed)
     Seen.Unreadable -> stringResource(R.string.home_unreadable)
 }
+
+/** Someone inside a named place: which, and since when ([Presence.since] 0 when unknown). */
+internal data class AtPlace(val place: NamedPlace, val since: Long)
+
+/** For each person in [look], the named place this phone last judged them to be in. */
+internal fun placesNow(context: Context, look: FamilyRepository.Look?): Map<String, AtPlace> {
+    if (look == null) return emptyMap()
+    val repo = PlacesRepository.getInstance(context)
+    val places = repo.places.associateBy { it.id }
+    if (places.isEmpty()) return emptyMap()
+    val out = mutableMapOf<String, AtPlace>()
+    for (row in look.rows) {
+        if (row.seen !is Seen.Place) continue
+        val presence = repo.presenceOf(row.person.name) ?: continue
+        val place = presence.placeId?.let { places[it] } ?: continue
+        out[row.person.name] = AtPlace(place, presence.since)
+    }
+    return out
+}
+
+/** "At Home", "At school since 8:05 AM", "At Home since yesterday, 6:10 PM". */
+@Composable
+internal fun atPlaceText(at: AtPlace): String {
+    if (at.since <= 0L) return stringResource(R.string.place_at, at.place.name)
+    val ctx = LocalContext.current
+    val time = DateFormat.getTimeFormat(ctx).format(Date(at.since))
+    return when (PlacesLogic.day(System.currentTimeMillis(), at.since, TimeZone.getDefault())) {
+        PlacesLogic.Day.TODAY -> stringResource(R.string.place_at_since, at.place.name, time)
+        PlacesLogic.Day.YESTERDAY -> stringResource(R.string.place_at_since_yesterday, at.place.name, time)
+        PlacesLogic.Day.EARLIER -> stringResource(
+            R.string.place_at_since,
+            at.place.name,
+            DateFormat.getMediumDateFormat(ctx).format(Date(at.since)) + " " + time,
+        )
+    }
+}
+
+/** "Within 490 ft", "Within 150 m", "Within 0.6 mi". */
+@Composable
+internal fun sizeText(radius: Int, miles: Boolean): String =
+    when (val s = PlacesLogic.size(radius, miles)) {
+        is PlacesLogic.Size.Feet -> stringResource(R.string.place_within_feet, s.n)
+        is PlacesLogic.Size.Miles -> stringResource(R.string.place_within_miles, HomeLogic.number(s.tenths))
+        is PlacesLogic.Size.Meters -> stringResource(R.string.place_within_meters, s.n)
+        is PlacesLogic.Size.Km -> stringResource(R.string.place_within_km, HomeLogic.number(s.tenths))
+    }

@@ -39,6 +39,7 @@ import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.ui.FmdActivity
 import com.wanderwildwood.ibasho.ui.PagedColumn
+import com.wanderwildwood.ibasho.ui.places.PlaceEditActivity
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -50,6 +51,14 @@ import kotlin.math.roundToInt
  * and looks again when pulled down or after a change.
  */
 class PersonActivity : FmdActivity() {
+
+    /** Bumped each time the screen comes back, so a place named in the editor shows at once. */
+    private var resumes by mutableIntStateOf(0)
+
+    override fun onResume() {
+        super.onResume()
+        resumes++
+    }
 
     companion object {
         private const val EXTRA_NAME = "name"
@@ -78,7 +87,7 @@ class PersonActivity : FmdActivity() {
                         },
                     )
                 }) { pad ->
-                    Box(Modifier.padding(pad)) { PersonScreen(name) }
+                    Box(Modifier.padding(pad)) { PersonScreen(name, resumes) }
                 }
             }
         }
@@ -86,7 +95,7 @@ class PersonActivity : FmdActivity() {
 }
 
 @Composable
-private fun PersonScreen(name: String) {
+private fun PersonScreen(name: String, resumes: Int) {
     val context = LocalContext.current
     val repo = remember { FamilyRepository.getInstance(context) }
     val settings = remember { SettingsRepository.getInstance(context) }
@@ -140,6 +149,7 @@ private fun PersonScreen(name: String) {
             ?.takeIf { HomeLogic.selfUsable(System.currentTimeMillis(), it.timeMillis) }
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
+    val at = remember(resumes, look) { placesNow(context, look)[name] }
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
@@ -161,7 +171,12 @@ private fun PersonScreen(name: String) {
         if (seen is Seen.Place) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
+                    if (at != null) TextMMD(atPlaceText(at), style = MaterialTheme.typography.bodyLarge)
+                    // The distance still helps under a place's name; bare coordinates are already
+                    // two lines down.
+                    if (at == null || self != null) {
+                        TextMMD(whereText(seen, self, miles), style = MaterialTheme.typography.bodyLarge)
+                    }
                     TextMMD(seenLine(seen))
                     TextMMD(HomeLogic.rounded(seen.lat, seen.lon))
                     seen.accuracy?.takeIf { it > 0f && it.isFinite() }?.let {
@@ -174,6 +189,24 @@ private fun PersonScreen(name: String) {
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { openInMap(context, name, seen) },
                 ) { TextMMD(stringResource(R.string.family_open_in_map)) }
+            }
+            item {
+                // Inside a named place, the button changes that place; elsewhere it names a new
+                // one around where they are, so naming "school" is one tap from their screen.
+                OutlinedButtonMMD(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        context.startActivity(
+                            if (at != null) PlaceEditActivity.edit(context, at.place.id)
+                            else PlaceEditActivity.addAt(context, name, seen.lat, seen.lon, seen.unixMillis)
+                        )
+                    },
+                ) {
+                    TextMMD(
+                        if (at != null) stringResource(R.string.person_change_place, at.place.name)
+                        else stringResource(R.string.person_name_place)
+                    )
+                }
             }
         } else {
             item { TextMMD(stateText(seen), style = MaterialTheme.typography.bodyLarge) }

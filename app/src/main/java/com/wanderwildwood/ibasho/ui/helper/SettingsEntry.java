@@ -22,7 +22,7 @@ public class SettingsEntry {
 
     /** What a row opens. The list is matched on this, never on a row's position. */
     public enum Action {
-        SERVER, FAMILY,
+        SERVER, FAMILY, PLACES,
         THIS_PHONE, COMMANDS, ACCESS_CONTROL,
         LOCATION_SOURCES,
         EXPORT, IMPORT,
@@ -34,6 +34,7 @@ public class SettingsEntry {
     public static final List<Row> ORDER = Collections.unmodifiableList(Arrays.asList(
             new Row(Action.SERVER, R.string.Settings_FMDServer, true),
             new Row(Action.FAMILY, R.string.Settings_Family, false),
+            new Row(Action.PLACES, R.string.places_title, false),
             new Row(Action.THIS_PHONE, R.string.Settings_This_Phone, true),
             new Row(Action.COMMANDS, R.string.Settings_FMDConfig, false),
             new Row(Action.ACCESS_CONTROL, R.string.Settings_Access_Control, false),

@@ -107,6 +107,13 @@
             android:name=".ui.family.PersonActivity"
             android:label="@string/app_name" />
         <activity
+            android:name=".ui.places.PlacesActivity"
+            android:label="@string/places_title" />
+        <activity
+            android:name=".ui.places.PlaceEditActivity"
+            android:label="@string/places_title"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.settings.SettingsActivity"
             android:label="@string/Settings_Settings" />
         <!-- Finding this phone: the first screen until Family took its place (2026-12-05). -->
