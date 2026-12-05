@@ -170,6 +170,7 @@ class SettingsRepository private constructor(private val context: Context) {
      */
     fun exportJsonBytes(): ByteArray {
         val copy = synchronized(lock) { Settings().also { it.putAll(settings) } }
+        BackupLeavesOut.strip(copy)
         SealedSettings.putBack(copy) { encSettings.getString(it) }
         return gson.toJson(copy, Settings::class.java).toByteArray(Charsets.UTF_8)
     }

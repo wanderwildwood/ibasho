@@ -24,8 +24,9 @@ sent to this project, and there is no account with anyone but your own server.
   asked whom, and when, for ten minutes, and never the place. When you ask someone, the
   same is kept about you.
 - **Named places and notes** stay on this phone. Home, School and the rest are never sent
-  to the server or to anyone else (a backup you export yourself includes them), and arrive and leave notes are worked out on the phone from the places the others
-  already share with you.
+  to the server or to anyone else (a backup you export yourself includes them, but not
+  where each person was last seen or who asked lately), and arrive and leave notes are worked
+  out on the phone from the places the others already share with you.
 - **Invites.** An invite is a message you send yourself, through the app you pick. It carries
   your server's address and its registration token, so anyone who has it can make an account there.
 - **Mozilla's push service**, while a server is set up and the built-in push connection is
