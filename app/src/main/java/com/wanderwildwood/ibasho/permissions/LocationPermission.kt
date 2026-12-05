@@ -27,6 +27,16 @@ class LocationPermission : Permission() {
         ) == PERMISSION_GRANTED
     }
 
+    /**
+     * Approximate location allowed, precise not: Android 12's "Use precise location" left off.
+     * Places and distances need the precise one, so this counts as not allowed, but the person
+     * has to be told which switch is missing (hunt 12-05).
+     */
+    fun isApproximateOnly(context: Context): Boolean =
+        !isForegroundGranted(context) && ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PERMISSION_GRANTED
+
     fun isBackgroundGranted(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContextCompat.checkSelfPermission(
@@ -47,9 +57,10 @@ class LocationPermission : Permission() {
         // Thus this method will usually be called twice (since calling it once will not get you both permissions).
         if (!isForegroundGranted(activity.applicationContext)) {
             foregroundAskedAt = SystemClock.elapsedRealtime()
+            // Both, as Android 12 expects: its dialog then offers precise and approximate.
             ActivityCompat.requestPermissions(
                 activity,
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
                 REQUEST_CODE
             )
             return

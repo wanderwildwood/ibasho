@@ -406,11 +406,15 @@ private fun NameStep(server: String, token: String, from: String, joining: JoinR
 private fun PasswordStep(server: String, onNext: () -> Unit) {
     val context = LocalContext.current
     val password = EncryptedSettingsRepository.getInstance(context).getAccountPassword()
+    // A join picked up again after the app was closed has no link: the address is the saved one.
+    val shown = server.ifBlank {
+        SettingsRepository.getInstance(context).get(Settings.SET_FMDSERVER_URL) as String
+    }
     Page(footer = { Main(R.string.setup_next, onClick = onNext) }) {
         item { Heading(stringResource(R.string.join_password_title)) }
         item { Body(stringResource(R.string.join_password_text)) }
         item { TextMMD(password, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge) }
-        item { Body(stringResource(R.string.join_password_where, InviteLink.hostOf(server))) }
+        item { Body(stringResource(R.string.join_password_where, InviteLink.hostOf(shown))) }
         item { Body(stringResource(R.string.join_password_again)) }
     }
 }
@@ -448,6 +452,9 @@ private fun LocationStep(resumed: Int, onNext: () -> Unit) {
     val perm = LocationPermission()
     val fore = resumed.let { perm.isForegroundGranted(activity) }
     val back = resumed.let { perm.isBackgroundGranted(activity) }
+    // Approximate only: asking again only brings Android's "change to precise?" question, and
+    // after two refusals nothing at all; the switch is on the app's settings page (hunt 12-05).
+    val rough = resumed.let { perm.isApproximateOnly(activity) }
     AskStep(
         title = stringResource(R.string.join_location_title),
         text = stringResource(R.string.join_location_text),
@@ -455,12 +462,17 @@ private fun LocationStep(resumed: Int, onNext: () -> Unit) {
             when {
                 fore && back -> R.string.join_location_all
                 fore -> R.string.join_location_open_only
+                rough -> R.string.join_location_rough
                 else -> R.string.join_location_none
             }
         ),
         granted = fore && back,
-        action = if (fore) R.string.join_location_action_all else R.string.setup_allow,
-        onAction = { perm.request(activity) },
+        action = when {
+            fore -> R.string.join_location_action_all
+            rough -> R.string.join_open_settings
+            else -> R.string.setup_allow
+        },
+        onAction = { if (!fore && rough) openAppSettings(activity) else perm.request(activity) },
         onNext = onNext,
     )
 }

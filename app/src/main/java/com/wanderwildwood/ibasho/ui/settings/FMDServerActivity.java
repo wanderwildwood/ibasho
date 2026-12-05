@@ -130,7 +130,7 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         ArmedButtonKt.armThenRun(findViewById(R.id.buttonLogout),
                 R.string.Settings_FMDServer_Logout_Button,
                 R.string.Settings_FMDServer_Logout_Armed,
-                this::runLogout);
+                this::confirmLogout);
         ArmedButtonKt.armThenRun(findViewById(R.id.buttonDeleteData),
                 R.string.Settings_FMDServer_Delete_Account,
                 R.string.Settings_FMDServer_Delete_Account_Armed,
@@ -304,15 +304,33 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         Utils.copyToClipboard(this, label, fmdServerRepo.getKeyFingerprint());
     }
 
+    /**
+     * A phone that joined from an invite made its own password, and keeps the only copy: logging
+     * out throws it away. Show it first, with what it is for, and log out only on a second yes
+     * (hunt 12-05). A password the person typed themselves is theirs already: no question.
+     */
+    private void confirmLogout() {
+        String kept = com.wanderwildwood.ibasho.data.EncryptedSettingsRepository.Companion
+                .getInstance(this).getAccountPassword();
+        if (kept.isEmpty()) {
+            runLogout();
+            return;
+        }
+        new EInkAlertDialogBuilder(this)
+                .setTitle(R.string.server_logout_password_title)
+                .setMessage(getString(R.string.server_logout_password_text, kept))
+                .setPositiveButton(R.string.Settings_FMDServer_Logout_Button, (d, w) -> runLogout())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     private void runLogout() {
         fmdServerRepo.logout();
         settings.removeServerAccount(false);
         ServerLocationUploadService.cancelJob(this);
         ServerConnectivityCheckService.cancelJob(this);
         unregisterWithUnifiedPush(this);
-        // With the account gone both stop: no background look, no upload after a move.
-        com.wanderwildwood.ibasho.family.FamilyNotes.INSTANCE.sync(this);
-        com.wanderwildwood.ibasho.family.SteadySharing.INSTANCE.sync(this);
+        // The notes and the move listener stop inside removeServerAccount.
         finish();
     }
 

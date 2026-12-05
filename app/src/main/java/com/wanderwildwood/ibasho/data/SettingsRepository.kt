@@ -373,6 +373,12 @@ class SettingsRepository private constructor(private val context: Context) {
         // What the family screens hold in memory belongs to this account too: the next account
         // (joined in the same run of the app) must not start from this one's family.
         com.wanderwildwood.ibasho.family.FamilyRepository.getInstance(context).forget()
+
+        // With the account gone the background look and the move listener stop, however it went
+        // (log out, delete, a v1 account removed): before, only logging out stopped them, and
+        // after a delete a move still ran a full locate with nowhere to send it (hunt 12-05).
+        com.wanderwildwood.ibasho.family.FamilyNotes.sync(context)
+        com.wanderwildwood.ibasho.family.SteadySharing.sync(context)
     }
 
     /**

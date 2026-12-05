@@ -140,6 +140,11 @@ object SteadySharing {
 
     private fun onMoved(context: Context) {
         val settings = SettingsRepository.getInstance(context)
+        // Nothing to send to, or uploads switched off since it was armed: stay off.
+        if (!settings.serverAccountExists() || !uploadsOn(context)) {
+            sync(context)
+            return
+        }
         val now = System.currentTimeMillis()
         val decision = SteadyLogic.onMotion(
             now,
