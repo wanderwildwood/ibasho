@@ -15,7 +15,7 @@ screen will do.
 | | |
 |---|---|
 | ![Setting up: texts only, or texts and a server](screenshots/1-setup.png) | ![Ready: what a phone you trust can text it](screenshots/2-ready.png) |
-| ![The commands it answers, and what each needs](screenshots/3-commands.png) | ![Settings: Server, Family, Commands and more](screenshots/4-settings.png) |
+| ![The commands it answers, and what each needs](screenshots/3-commands.png) | ![Settings: Server, Sharing my place, Commands and more](screenshots/4-settings.png) |
 
 ## Family
 
@@ -30,8 +30,8 @@ that place was sent, and their battery. Tap someone for their own screen.
   them before you say so.
 - **Joining.** **Invite someone** sends one message with a link. The new person opens it in
   Whereabouts (or pastes it under **Join with an invite**), types a name, and is in; their phone shares with everyone already there,
-  ticked for them, and they can untick anyone. The invite carries your server's sign-up
-  code, so send it only to the person you mean.
+  ticked for them, and they can untick anyone. The invite carries your server's registration
+  token, so send it only to the person you mean.
 - **Places.** Name Home, School and so on, from where you are, where someone is, or typed
   coordinates. The main screen then says "At School since 8:05 AM". Places live on each
   phone; nothing about them goes to the server.
@@ -42,7 +42,7 @@ that place was sent, and their battery. Tap someone for their own screen.
   place. Each asked phone looks once and sends its place, as it always does, to everyone it
   shares with; the screen shows the newer place as it comes in, over the next two minutes or
   so. You can ask the same person once every two minutes. Only someone a phone shares with can ask
-  it, the asked phone shows a quiet line ("Ada asked where you are"), and one switch, **Let
+  it, the asked phone shows a notification ("Ada asked where you are"), and one switch, **Let
   family ask where I am**, turns asking off. An iPhone sharing through the Overland app
   cannot be woken, so it shows "Updates on its own". Asking needs a Whereabouts server that
   knows how; with any other server the button looks again at the newest places the server

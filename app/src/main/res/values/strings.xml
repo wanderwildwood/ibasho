@@ -152,7 +152,7 @@
     <string name="connection_turn_on">Turn on connection</string>
     <string name="connection_switch_description">Connection to the server</string>
     <string name="connection_tile_label">Whereabouts</string>
-    <string name="connection_turned_off">Connection off. The server can\'t reach this phone and no locations are uploaded until you turn it on again. SMS commands still work.</string>
+    <string name="connection_turned_off">Connection off. The server can\'t reach this phone and no locations are uploaded until you turn it on again. Commands by text still work.</string>
     <string name="connection_turned_on">Connection on.</string>
     <string name="push_connection_notification_text">Keeps a connection to Mozilla\'s push service open, so the server can reach this phone.</string>
     <string name="Settings_FMDServer_Push_Url">Push URL: %s</string>
@@ -248,16 +248,16 @@
 
     <!-- Settings: Access control -->
     <string name="access_tab_phone_number">Phone numbers</string>
-    <string name="access_tab_sms_password">SMS passwords</string>
+    <string name="access_tab_sms_password">Text passwords</string>
     <string name="access_tab_notification_password">Notification passwords</string>
 
     <string name="access_permission_hint">For each entry, you can choose which commands are allowed. By default, new entries are restricted to the most basic commands.</string>
 
-    <string name="access_phone_number_hint">The phone numbers in this list are allowed to access Whereabouts via SMS, by texting \"%s command\".</string>
+    <string name="access_phone_number_hint">These numbers can send commands to Whereabouts by text, as \"%s command\".</string>
     <string name="access_phone_number_empty">No phone numbers yet. Add one with a button below.</string>
 
-    <string name="access_sms_password_hint">The passwords in this list can be used to access Whereabouts from any phone number via SMS, by texting \"%s password command\".</string>
-    <string name="access_sms_password_add">Add SMS password</string>
+    <string name="access_sms_password_hint">Anyone who knows one of these passwords can send commands by text from any number, as \"%s password command\".</string>
+    <string name="access_sms_password_add">Add text password</string>
     <string name="access_sms_password_used_by">Used by</string>
     <string name="access_sms_password_expiry">Expiry time</string>
     <string name="access_sms_password_granted_info">Access granted. You can now use Whereabouts for 10 minutes without including the password in your messages. Any new password that you send before your current access expires will be ignored.</string>
@@ -447,7 +447,7 @@
 
     <!-- Permissions: Descriptions -->
     <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">This application is supposed to work in the background. For it to work while the phone sleeps, turn off battery optimization for it.</string>
-    <string name="Permission_POST_NOTIFICATIONS">Whereabouts shows a notice now and then, for example when someone asks where this phone is.</string>
+    <string name="Permission_POST_NOTIFICATIONS">Whereabouts shows a notification now and then, for example when someone asks where this phone is.</string>
     <string name="perm_unused_app_description">Android pauses apps that are not opened for a few months and removes their permissions. Whereabouts, however, is supposed to work in the background. After setting it up you rarely need to open it. Therefore you need to exempt Whereabouts from being paused, otherwise it may not work in a few months.</string>
 
     <!-- Permissions: Other strings -->
@@ -464,10 +464,10 @@
 
     <!-- Transports -->
 
-    <string name="transport_sms_title">SMS</string>
+    <string name="transport_sms_title">Texts</string>
     <string name="transport_sms_description">Send commands to this phone by text. For example, text \"%s help\" to it, and Whereabouts texts back.</string>
     <string name="transport_sms_description_auth">Only phone numbers that are in the allowlist can send commands. To send commands from a phone number that is not in the allowlist, you can define and include a password: \"%s your-password help\". For convenience, so that you don\'t have to re-type the password every time, this new phone number is added to a temporary allowlist for the next 10 minutes.</string>
-    <string name="transport_sms_description_note">SMS may incur costs for both you and the person texting you. SMS requires your SIM card to be unlocked (e.g., after a reboot).</string>
+    <string name="transport_sms_description_note">Texts may cost you and the person texting you. They work only once the SIM card is unlocked (after a restart, say).</string>
 
     <string name="transport_notification_reply_title">Notification reply</string>
     <string name="transport_notification_reply_description">You can allow Whereabouts to read your notifications to listen for commands. Whereabouts can then reply via Android\'s built-in notification reply feature. This allows you to control Whereabouts using a messaging application of your choice, as long as it posts notifications that can be replied to. For example, you can send a Signal message \"%s your-password help\" to your phone.</string>
@@ -685,7 +685,7 @@
     <string name="ask_note_title">%1$s asked where you are</string>
     <string name="ask_note_text">This phone sends its place to the people you share with.</string>
     <string name="ask_channel">Asked where you are</string>
-    <string name="ask_channel_description">A quiet line when someone you share with asks this phone for a fresh place.</string>
+    <string name="ask_channel_description">A notification when someone you share with asks this phone for a fresh place.</string>
     <string name="family_let_ask">Let family ask where I am</string>
     <string name="family_let_ask_note">The people you share with can ask this phone for a fresh place. It looks once and sends it to everyone you share with.</string>
     <string name="family_let_ask_off_note">Off. Nobody can ask this phone for a fresh place; the people you share with see the place it sends on its own.</string>
@@ -710,7 +710,7 @@
 
     <!-- Named places, kept on this phone. -->
     <string name="places_title">Places</string>
-    <string name="places_empty">No places yet. Name the places your family comes and goes from, such as Home or school, and the main screen says who is there.</string>
+    <string name="places_empty">No places yet. Name the places your family comes and goes from, such as Home or School, and the main screen says who is there.</string>
     <string name="places_add">Add a place</string>
     <string name="places_on_this_phone">Places are kept on this phone only.</string>
     <string name="places_is_here">%1$s is here</string>
@@ -738,7 +738,7 @@
     <string name="place_needs_name">Give the place a name.</string>
     <string name="place_needs_center">Choose where the place is.</string>
     <string name="place_name_taken">Another place already has that name.</string>
-    <string name="place_no_permission">This phone is not allowed to use its location. Allow it under Finding this phone.</string>
+    <string name="place_no_permission">This phone is not allowed to use its location. Allow it in the phone\'s Settings: Apps, Whereabouts, Permissions, Location.</string>
     <string name="place_no_fix">This phone could not find where it is. Try again outdoors, or use where someone else is.</string>
     <string name="place_delete">Delete this place</string>
     <string name="place_delete_armed">Delete this place — tap again</string>
@@ -777,7 +777,7 @@
     <string name="steady_every_60">Every hour</string>
     <string name="steady_note">More often keeps your place fresher and uses more battery.</string>
     <string name="steady_now_off">Now this phone sends its place only when asked.</string>
-    <string name="steady_now_other">Now every %1$d min, as set under Finding this phone.</string>
+    <string name="steady_now_other">Now every %1$d min, as set under Settings, Server.</string>
     <string name="steady_motion">Also soon after this phone starts moving</string>
     <string name="steady_motion_note">At most once every 15 min.</string>
 
@@ -793,7 +793,7 @@
     <string name="about_write_to">Write to %1$s</string>
     <string name="about_no_mail_app">No email app is installed. The address is %1$s.</string>
     <string name="privacy_who_title">Who we are</string>
-    <string name="privacy_who">This app is made by wander wildwood, an independent developer: one person, not a company. That makes wander wildwood the data controller for anything the app itself handles, and that is very little: what you put in stays on this phone. The only things that go out are the ones described above: the location, encrypted first, to your own server; if you turn on Family, a sealed copy of the last location record (the place with its accuracy, altitude, speed and heading, the battery level and the time) for each person on your server you tick, which only they can open (the server learns whom you share with and when each place was taken, not where); text replies to the numbers you allow, with the location or the answer to their command; if you let it read notifications, replies through another app\'s notification to whoever sent a command with your password; a connection to Mozilla\'s push service so your server can wake the phone, with no command in it; and, if you turn on cell and Wi-Fi positioning or ask for it in a command, a request to BeaconDB or OpenCelliD naming the cell towers and Wi-Fi networks the phone sees. The developer receives nothing.</string>
+    <string name="privacy_who">This app is made by wander wildwood, an independent developer: one person, not a company. That makes wander wildwood the data controller for anything the app itself handles, and that is very little: what you put in stays on this phone. The only things that go out are the ones described above: the location, encrypted first, to your own server; if you turn on Sharing my place, a sealed copy of the last location record (the place with its accuracy, altitude, speed and heading, the battery level and the time) for each person on your server you tick, which only they can open (the server learns whom you share with and when each place was taken, not where); when someone asks \"Where are you now?\", or you ask them, the server keeps who asked whom, and when, for ten minutes, never the place; an invite you send yourself, which carries your server\'s address and its registration token; text replies to the numbers you allow, with the location or the answer to their command; if you let it read notifications, replies through another app\'s notification to whoever sent a command with your password; a connection to Mozilla\'s push service so your server can wake the phone, with no command in it; and, if you turn on cell and Wi-Fi positioning or ask for it in a command, a request to BeaconDB or OpenCelliD naming the cell towers and Wi-Fi networks the phone sees. The developer receives nothing.</string>
     <string name="privacy_contact_title">How to contact us</string>
     <string name="privacy_contact">Write to email@wanderthe.dev, about your data or anything else.</string>
     <string name="privacy_rights_title">Your rights</string>
@@ -852,7 +852,7 @@
     <string name="join_error_other">The server said no (%1$d). Try again later, or ask for a new invite.</string>
     <string name="join_password_title">You are in</string>
     <string name="join_password_text">This phone made a password for you and keeps it, so you will not need to type it here.</string>
-    <string name="join_password_where">You need it only to see the family on a computer, on the web page at %1$s, or to sign this account in on another phone. Write it down if you might.</string>
+    <string name="join_password_where">You need it only to see the family on a computer, on the web page at %1$s, or to sign this account in on another phone. Write it down if you might need it.</string>
     <string name="join_password_again">It is shown again under Settings, Server.</string>
     <string name="join_not_now">Not now</string>
     <string name="join_open_settings">Open settings</string>

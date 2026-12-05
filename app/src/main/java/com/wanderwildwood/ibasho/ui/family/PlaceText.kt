@@ -14,6 +14,7 @@ import com.wanderwildwood.ibasho.family.PlacesLogic
 import com.wanderwildwood.ibasho.family.PlacesRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.family.HomeLogic.Distance
+import java.util.Locale
 import java.util.TimeZone
 import java.util.Date
 
@@ -34,13 +35,16 @@ internal fun whereText(place: Seen.Place, self: FmdLocation?, miles: Boolean): S
     }
 }
 
-/** "12 min ago · battery 82%". */
+/** "12 min ago · battery 82%", "Just now · battery 82%". */
 @Composable
 internal fun seenLine(place: Seen.Place): String {
     val age = ageText(place.unixMillis)
     val battery = place.battery?.takeIf { it in 1..100 }
-    return if (battery != null) stringResource(R.string.home_seen_battery, age, battery)
+    val line = if (battery != null) stringResource(R.string.home_seen_battery, age, battery)
     else stringResource(R.string.home_seen, age)
+    // "just now" stays lower case inside sentences ("Where this phone was, just now."); a line
+    // that starts with it starts with a capital.
+    return line.replaceFirstChar { it.titlecase(Locale.getDefault()) }
 }
 
 /** One short line for someone whose place this phone cannot show. */

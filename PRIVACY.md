@@ -11,7 +11,7 @@ sent to this project, and there is no account with anyone but your own server.
   [Whereabouts server](https://github.com/wanderwildwood/ibasho-server)). Locations are
   encrypted on the phone before they leave, with a password chosen on the device, so the
   server stores them without being able to read them.
-- **Others on your server**, only if you turn on Family and tick them. Each time the phone
+- **Others on your server**, only if you turn on Sharing my place and tick them. Each time the phone
   uploads its place, each person ticked gets a copy of that last location record, sealed on
   the phone so that only they can open it: the place with its accuracy, altitude, speed and
   heading, how it was found (satellites or network), the phone's battery level and the time.
@@ -20,14 +20,14 @@ sent to this project, and there is no account with anyone but your own server.
 - **"Where are you now?"** Someone you share with can ask this phone for a fresh place,
   unless you turn **Let family ask where I am** off. The server wakes the phone with the same
   empty push a command uses; the phone takes one fresh fix and shares it as above, with
-  everyone you share with, and shows a quiet line saying who asked. The server keeps who
+  everyone you share with, and shows a notification saying who asked. The server keeps who
   asked whom, and when, for ten minutes, and never the place. When you ask someone, the
   same is kept about you.
 - **Named places and notes** stay on this phone. Home, School and the rest are never sent
-  anywhere, and arrive and leave notes are worked out on the phone from the places the others
+  to the server or to anyone else (a backup you export yourself includes them), and arrive and leave notes are worked out on the phone from the places the others
   already share with you.
 - **Invites.** An invite is a message you send yourself, through the app you pick. It carries
-  your server's address and its sign-up code, so anyone who has it can make an account there.
+  your server's address and its registration token, so anyone who has it can make an account there.
 - **Mozilla's push service**, while a server is set up and the built-in push connection is
   chosen, so commands reach the phone. It learns that the phone is connected and when your
   server wakes it, not what the command is. Another push app can be chosen instead.
@@ -69,7 +69,7 @@ Whereabouts already has.
 <!-- shared-about privacy section -->
 ## Who we are
 
-Whereabouts is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put into Whereabouts stays on your phone. The only things that go out are the ones described above: the phone's location, encrypted on the phone first, to your own server; if you turn on Family, a sealed copy of the last place, with the battery level, for each person on your server you tick, which only they can open; replies by text to the numbers you allow, carrying the location or the answer to their command; if you let it read notifications, replies through another app's notification to whoever sent a command with your password; a connection to Mozilla's push service so your server can wake the phone, which carries no command; and, if you turn on locating by cell towers and Wi-Fi or ask for it in a command, a request to BeaconDB or OpenCelliD naming the towers and networks the phone sees. The developer receives nothing, so the developer holds no data about you.
+Whereabouts is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put into Whereabouts stays on your phone. The only things that go out are the ones described above: the phone's location, encrypted on the phone first, to your own server; if you turn on Sharing my place, a sealed copy of the last place, with the battery level, for each person on your server you tick, which only they can open; when someone asks "Where are you now?", or you ask them, a note on the server of who asked whom, and when, kept ten minutes, never the place; an invite you send yourself, carrying your server's address and its registration token; replies by text to the numbers you allow, carrying the location or the answer to their command; if you let it read notifications, replies through another app's notification to whoever sent a command with your password; a connection to Mozilla's push service so your server can wake the phone, which carries no command; and, if you turn on locating by cell towers and Wi-Fi or ask for it in a command, a request to BeaconDB or OpenCelliD naming the towers and networks the phone sees. The developer receives nothing, so the developer holds no data about you.
 
 ## How to contact us
 
