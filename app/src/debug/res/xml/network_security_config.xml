@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Debug builds only: replaces the main config (same base) and adds, through debug-overrides,
+     the throwaway CA of the family test rig on the build box, so a debug build can reach that
+     rig's server at https://10.0.2.2:8643 from the emulator. Release builds never see this file. -->
+
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+        <certificateTransparency enabled="false" />
+    </base-config>
+
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="@raw/fm1205_rig_ca" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
