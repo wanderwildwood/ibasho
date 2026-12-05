@@ -22,7 +22,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -180,6 +183,19 @@ private fun EditScreen(start: Start, done: () -> Unit) {
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
     val list = rememberLazyListState()
     val nameFocus = remember { FocusRequester() }
+    val typedFocus = remember { FocusRequester() }
+    // The typed-coordinates field's place in the list below: the name, "Where", where it stands,
+    // "Where I am now", one button per person, then the field. Keep in step with the items.
+    val typedIndex = 4 + others.size
+    // "Type the coordinates" opens the field at the top of the page with the keyboard up, so
+    // what is typed and "Use these coordinates" stay above the keyboard; laid out where the
+    // button was, the field sat under it and was typed blind (hunt 12-05).
+    LaunchedEffect(typing) {
+        if (!typing) return@LaunchedEffect
+        list.scrollToItem(typedIndex)
+        withFrameNanos { }
+        runCatching { typedFocus.requestFocus() }
+    }
     // A problem shows next to what it is about, never in the Save button's place: one about the
     // name under the name field, one about the center under "Where" (hunt 12-05: a message above
     // Save pushed Save to the next page, with the field two pages back).
@@ -265,7 +281,11 @@ private fun EditScreen(start: Start, done: () -> Unit) {
         } else {
             item {
                 TextFieldMMD(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(typedFocus)
+                        // A tap back into the field later brings it up the same way.
+                        .onFocusChanged { if (it.isFocused) scope.launch { list.scrollToItem(typedIndex) } },
                     value = typed,
                     onValueChange = { typed = it; typedBad = false },
                     label = { TextMMD(stringResource(R.string.place_type_label)) },
@@ -283,6 +303,8 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                         setCenter(p.first, p.second, From.TYPED)
                         typing = false
                         typed = ""
+                        // Back to "Where", which now shows what was typed.
+                        scope.launch { list.scrollToItem(1) }
                     }
                 }
             }
