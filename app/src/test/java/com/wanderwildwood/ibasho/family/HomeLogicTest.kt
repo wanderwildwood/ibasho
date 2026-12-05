@@ -119,4 +119,16 @@ class HomeLogicTest {
         assertEquals(true, HomeLogic.showAttention(otherWarnings = true, sharingNeedsLocation = true, placeLineShown = true))
         assertEquals(false, HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = false, placeLineShown = false))
     }
+
+    @Test fun nothingSentOpensTheMainScreen() {
+        // Location refused while sharing: the one sign that nothing goes out comes first.
+        assertTrue(HomeLogic.myPlaceFirst(HomeLogic.MyPlace.CannotSend))
+        // Every other line stays after the people: a choice, or nothing wrong.
+        for (m in listOf(
+            HomeLogic.MyPlace.NotShared, HomeLogic.MyPlace.NoOneChosen, HomeLogic.MyPlace.Everyone,
+            HomeLogic.MyPlace.NotSentYet, HomeLogic.MyPlace.SharedWith(listOf("Tomas")),
+        )) assertFalse(m.toString(), HomeLogic.myPlaceFirst(m))
+        // And it is not said twice: no attention row for the same thing once the line shows.
+        assertFalse(HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = true, placeLineShown = true))
+    }
 }

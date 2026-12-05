@@ -105,13 +105,22 @@ object HomeLogic {
     }
 
     /**
-     * Whether the main screen ends on "This phone needs attention". Location refused while
+     * Whether the main screen shows "This phone needs attention" (at its top, under an unfinished
+     * join: each of these warnings stops the phone from being found or seen). Location refused while
      * sharing is already said by the "Your place" line, which leads to the same screen; a second
      * row for it was one problem twice (hunt 12-05). Without that line (nothing loaded yet) the
      * attention row says it.
      */
     fun showAttention(otherWarnings: Boolean, sharingNeedsLocation: Boolean, placeLineShown: Boolean): Boolean =
         otherWarnings || (sharingNeedsLocation && !placeLineShown)
+
+    /**
+     * Whether the "Your place" line opens the main screen instead of following the people.
+     * Only when it says nothing is sent: at the end of a long family it sat on the last page,
+     * the one sign that the family sees nothing of this phone (hunt 12-05), the same reason
+     * newcomer questions come first. "No one chosen" is a choice and stays at the end.
+     */
+    fun myPlaceFirst(mine: MyPlace): Boolean = mine == MyPlace.CannotSend
 
     /** Only people still on the server count; a name chosen once and gone since is left out. */
     fun myPlace(

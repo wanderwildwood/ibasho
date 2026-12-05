@@ -368,10 +368,22 @@ private fun People(resumes: Int) {
                 DottedRule(start = 20.dp)
             }
             if (failed) item { Line(stringResource(R.string.home_load_failed)) }
+            // Problems that stop the family seeing this phone come first, not after everyone
+            // (hunt 12-05: on a long list they sat on the last page, unseen).
+            if (HomeLogic.showAttention(otherWarnings, needsLocation, placeLineShown = l != null)) item {
+                Line(stringResource(R.string.home_attention)) { context.open(SetupWarningsActivity::class.java) }
+                DottedRule(start = 20.dp)
+            }
             if (l == null) {
                 if (looking) item { Line(stringResource(R.string.home_looking)) }
             } else {
                 val rows = HomeLogic.order(l.rows, l.me)
+                val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce)
+                val mineFirst = HomeLogic.myPlaceFirst(mine)
+                if (mineFirst) item {
+                    MyPlaceLine(mine)
+                    DottedRule(start = 20.dp)
+                }
                 if (rows.isEmpty()) item { Line(stringResource(R.string.home_empty)) }
                 // Someone new is asked about first, on the first page: nothing is sealed to them
                 // until someone here says yes, so a question at the end of the list could go
@@ -410,30 +422,12 @@ private fun People(resumes: Int) {
                 }
                 item {
                     if (rows.isNotEmpty() || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
-                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce)
-                    val text = when (mine) {
-                        HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
-                        HomeLogic.MyPlace.NotSentYet -> stringResource(R.string.home_my_place_not_sent)
-                        HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
-                        HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
-                        HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
-                        is HomeLogic.MyPlace.SharedWith -> stringResource(
-                            R.string.home_my_place_with,
-                            HomeLogic.joinNames(mine.names, stringResource(R.string.home_and)),
-                        )
+                    if (!mineFirst) {
+                        MyPlaceLine(mine)
+                        DottedRule(start = 20.dp)
                     }
-                    Line(text) {
-                        // Without location the fix is the permission, on the warnings screen.
-                        if (mine == HomeLogic.MyPlace.CannotSend) context.open(SetupWarningsActivity::class.java)
-                        else context.open(FamilyActivity::class.java)
-                    }
-                    DottedRule(start = 20.dp)
                     Line(stringResource(R.string.invite_title)) { context.open(InviteActivity::class.java) }
                 }
-            }
-            if (HomeLogic.showAttention(otherWarnings, needsLocation, placeLineShown = l != null)) item {
-                DottedRule(start = 20.dp)
-                Line(stringResource(R.string.home_attention)) { context.open(SetupWarningsActivity::class.java) }
             }
         }
         Column(
@@ -462,6 +456,28 @@ private fun People(resumes: Int) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+    }
+}
+
+/** The "Your place" line; without location it leads to the permission, else to Sharing my place. */
+@Composable
+private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
+    val context = LocalContext.current
+    val text = when (mine) {
+        HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
+        HomeLogic.MyPlace.NotSentYet -> stringResource(R.string.home_my_place_not_sent)
+        HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
+        HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
+        HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
+        is HomeLogic.MyPlace.SharedWith -> stringResource(
+            R.string.home_my_place_with,
+            HomeLogic.joinNames(mine.names, stringResource(R.string.home_and)),
+        )
+    }
+    Line(text) {
+        // Without location the fix is the permission, on the warnings screen.
+        if (mine == HomeLogic.MyPlace.CannotSend) context.open(SetupWarningsActivity::class.java)
+        else context.open(FamilyActivity::class.java)
     }
 }
 
