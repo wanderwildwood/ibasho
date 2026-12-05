@@ -260,6 +260,13 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
 
         var accept: Button? = null
         var failed = false
+        var loaded = false
+        var shownOn: WebView? = null
+        // Accept comes on only once the page has loaded into a view that has room to show it.
+        fun acceptIfShown() {
+            val view = shownOn ?: return
+            if (!failed && loaded && view.height > 0) accept?.isEnabled = true
+        }
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         fun fail(message: Int) {
             failed = true
@@ -327,11 +334,20 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
                         if (failed) return
                         handler.removeCallbacksAndMessages(null)
                         status.visibility = View.GONE
-                        accept?.isEnabled = true
+                        loaded = true
+                        acceptIfShown()
                     }
                 }
+                // A real height: the dialog's panel wraps its content, and a WebView given 0 and a
+                // weight there was measured at 0 px and never grew, so the policy was never seen
+                // while Accept still came on (hunt 12-05). Half the screen leaves room for the
+                // title and the buttons; the page scrolls inside it.
                 box.addView(webView, android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    resources.displayMetrics.heightPixels / 2))
+                // Accept follows the page being both loaded and laid out with room to show it.
+                webView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> acceptIfShown() }
+                shownOn = webView
                 webView.loadUrl(url)
                 // A page that never answers is told as such rather than left blank.
                 handler.postDelayed({ fail(R.string.setup_page_unavailable) }, 20_000)
