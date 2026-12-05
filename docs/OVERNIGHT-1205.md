@@ -72,7 +72,7 @@
   with no pop-up over the screen. Alternative: low importance, silent.
 - Tapping a note opens that person's screen. Alternative: the main screen.
 - Steady sharing: "How often" on Sharing my place (shown while sharing is on) offers every 15 /
-  30 min / hour. It sets the same interval as Finding this phone's upload, which is shared by
+  30 min / hour. It sets the same interval as the Server screen's upload, which is shared by
   both. Picking one while uploads are off turns them on with GPS + the phone's own fused
   provider, and sends a place at once. Any other interval set there shows as "Now every N min"
   and is left alone. Alternative: a separate family-only pace (two jobs, more battery).
@@ -134,8 +134,10 @@
 - Permissions in the wizard, one page each, skipped when already granted: location all the
   time, notifications, battery (unoptimized and not background-restricted), "remove permissions
   if unused" off, and DuraSpeed on a Kompakt (shown once, since no app can read that switch).
-  Each has "Not now"; nothing is asked again after the wizard (the existing attention line on
-  the main screen still shows what is missing). Alternative: leave out the unused-app page.
+  Each has "Not now"; nothing is asked again after the wizard. Location refused while sharing
+  is on now shows on the main screen ("Your place: sharing is on, but this phone may not use its
+  location ...", and "This phone needs attention", whose screen lists Location with Grant;
+  hunt round 1). Alternative: leave out the unused-app page.
 - A joined phone shares every 30 min (the "How often" choice from slice notes), and turns the
   server connectivity check on at 12 h (it already talks to the server every half hour, so the
   check costs no privacy). Without that, a freshly joined phone showed "This phone needs
@@ -205,6 +207,48 @@
   screenshots are still the old ones.
 - apps.tsv not touched: the `stonetabs` flag for Whereabouts is still to be added there (rounds-check
   warns only).
+
+- Hunt round 1 (fixes, 12-05 early morning):
+  - Back on the join's "You are in" page stays on the page (its one way on is Next).
+    Alternative: Back goes on to the next page, or leaves to the family as before.
+  - A join left before its last page (Home, the app stopped, or the screen closed while
+    "Joining..." ran) leaves "Joining is not finished: location and sharing are still to set
+    up. Tap to go on." as the first row of the main screen; it opens the wizard again at the
+    password page. Alternative: pick up at the first permission page (skipping the password),
+    or no row.
+  - The join itself now runs outside the screen, and the password, protocol and "not finished"
+    mark are written before the server call (put back if joining fails), so an account the
+    server makes is never left without its password. Back does nothing while "Joining..." shows.
+  - A changed key: the person's screen shows "New key" (the one to check) and "Key this phone
+    saw first". Nothing showed a phone its own key, so "check with them" could not be done:
+    Sharing my place now ends with "This phone's key: ... Someone checking your key compares
+    it with this." Alternative: own key on a separate screen.
+  - Sharing my place pages whole rows now (no cut row anywhere on it), as settings screens do.
+    Alternative: split it into a settings screen and a people screen with the cut row.
+  - On/off settings are switches (SwitchMMD): "Share where this phone was last", "Let family
+    ask where I am", the move upload, arrive and leave notes on, low-battery heads-up. Choosing
+    people ("Everyone here now", each person, the join's "Share my place with everyone here")
+    stays tick boxes.
+  - "Registration token" everywhere: README and PRIVACY.md said "sign-up code", every app
+    string and the server's own config say registration token. Alternative: "sign-up code" in
+    all six app strings.
+  - Texts, not SMS, in what people read: Access control's "Text passwords" and "Add text
+    password", the plain-worded hints there, the "Texts" channel title, "Commands by text still
+    work." "SMS" stays only as the name of Android's own SMS permission.
+  - Status lines under a name: one phrase has no full stop ("Sent a fresh place"), two
+    sentences keep them ("Asked. Waiting for a fresh place."). A line that starts with "just
+    now" starts with a capital.
+  - Location refused while sharing is on is a setup warning ("This phone needs attention", and
+    Location with Grant on that screen) only while sharing is on; Grant opens App info when
+    Android no longer shows its dialog (refused twice), for the first step as well as "all the
+    time".
+  - The move upload does nothing without a network and listens again after the 15-minute gap
+    (no queued upload that would run when coverage returns). Alternative: queue it for the
+    network.
+  - The place editor shows a problem beside what it is about, and a failed Save goes back to
+    the name field with the keyboard up (or to "Where").
+  - Pressing "Where are you now?" for someone paused or not sharing notes that, so an older
+    ask's "Asked, but no fresh place came yet" no longer sits under "Has turned sharing off".
 
 ## Slice: test rig
 
@@ -437,7 +481,8 @@ What changed:
     skipped when already fine, detected on return;
   - "Your place": "Share my place with everyone here", ticked; Done turns on sharing with
     everyone at every 30 min and lands on the family with nothing behind it.
-  - Back walks back through the permission pages; from the password page it goes to the family.
+  - Back walks back through the permission pages; on the password page it stays (hunt round 1;
+    it used to go to the family and skip the permissions and sharing).
   - The account is made through the existing `FmdServerApiV2Repository.register`; afterwards the
     same things the server screen does (protocol, connectivity time, built-in push), without its
     nudge notification.
@@ -669,3 +714,61 @@ Not verified:
 - A locate that finds no fix leaves its asks to run out on the server (10 minutes); not seen.
 - Notifications switched off on the asked phone: the note is skipped (SecurityException
   caught), not tested.
+
+## Hunt round 1: fixes (12-05, about 04:20)
+
+Fixed, one commit each area (12562a93 .. 12c3321f), 312 unit tests pass, debug build installed
+on emulator-5644 and checked there (shots `fix1-*.png` in the handoff folder):
+
+- Key changed: Ada-Lane's screen (her identity swapped for Ada-Whitlock's on the rig, then put
+  back) shows "New key: 50331 ..." (the swapped-in key) and "Key this phone saw first: 37099
+  ...", and its first line no longer says "Tap to check it" (fix1-keychanged-person*). Sharing
+  my place ends with "This phone's key" (fix1-sharing-mykey). Unit test: pin A, server sends B,
+  the shown fingerprint is B's.
+- Join: Back (system and top bar) on "You are in" stays; Join then Back twice at once ends on
+  "You are in" with the account whole; after a force-stop the main screen's first row is
+  "Joining is not finished ..." and opens the wizard at the password page (fix1-finish-join-row,
+  fix1-resume-location); finishing removes the row. Back from the name page keeps the pasted
+  invite (checked with uiautomator only, no shot: the field shows the registration token). The
+  name page opens at its top after the keyboard closes (fix1-name-after-keyboard).
+- Location: refused twice on the join's location page, the third Allow opens App info
+  (fix1-join-allow3); the warnings screen's Grant does the same (fix1-location-grant-fallback).
+  With sharing on and no location the main screen says so and shows "This phone needs
+  attention"; the warnings screen lists Location (fix1-after-join-noloc,
+  fix1-location-warnings, fix1-location-row). After the grant it reads "shared with everyone
+  here".
+- Newcomer first: `rig.sh add Nina-Pine` plus one point, the question is the first item on
+  page 1 (fix1-newcomer-first); Share worked.
+- Ask: Ana asked, answered, then paused; a pull and a second press show only "Has turned sharing
+  off" (fix1-ana-paused), at 70 s and again past the two-minute follow-up.
+- Sharing my place: switches, no cut row with asking off (fix1-sharing-askoff), "No place
+  sent to you yet." right after joining (fix1-sharing-p2). Notes switches (fix1-notes-switches),
+  Access control words (fix1-access-words).
+- Place editor: Save with no name goes back to the field, message under it, keyboard up
+  (fix1-place-noname); naming it then saves.
+- Unit tests only (not on screen): the move upload without a network; log-out forgetting the
+  family in memory; the identity tied to the master key.
+- Docs: SERVER-ASK.md's order of checks corrected (paused before not_shared, as the code does;
+  the server code is unchanged, no new binary). The test helper `rig/emu.sh texts` prints only
+  control labels on the "You are in" page and the "Your password" dialog ("[hidden]" for the
+  rest).
+
+Not fixed, on purpose:
+- README screenshots: the caption now says Sharing my place, but the four shots are still the
+  old first screen. New ones need a clean, populated fake family (the rig holds many
+  throwaway accounts, most with no place) and David's look before they ship.
+
+Not verified:
+- A join whose server call is slow (the rig answers at once): leaving mid-call is covered by
+  the code path (JoinRun outside the screen), seen only as Join + Back + Back.
+- Process death in the middle of the join's server call (the pre-written password and the
+  "not finished" row are meant for it).
+- Log-out then join in one run of the app, on screen.
+- The move upload on a phone with a significant-motion sensor (the emulator has none).
+
+Rig and emulator after this round: the emulator app is account Tomas-Hill (joined 04:06 from
+an `ibasho://join` link, location granted afterwards with `pm grant`, place "School" named,
+push address still the built-in Mozilla one: catch it before anyone asks it). The rig gained
+Tomas-Hill and the Overland person Nina-Pine. Ana: asking on, pause off, shared again at 04:17.
+Ada-Lane's identity was put back. Scratch on koeda: /tmp/hunt-e2e-1205/type-invite.sh (types
+the rig invite into the emulator, never prints it).
