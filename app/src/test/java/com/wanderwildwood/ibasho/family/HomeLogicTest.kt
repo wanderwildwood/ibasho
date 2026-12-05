@@ -94,5 +94,8 @@ class HomeLogicTest {
         // Someone chosen once and gone from the server since is not named.
         assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, setOf("Ada"), present))
         assertEquals(MyPlace.SharedWith(listOf("Tomas")), HomeLogic.myPlace(true, setOf("Tomas", "Ada"), present))
+        // Sharing with no location allowed sends nothing: said so, whoever is ticked.
+        assertEquals(MyPlace.CannotSend, HomeLogic.myPlace(true, setOf("Tomas"), present, everyone = true, canLocate = false))
+        assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, setOf("Tomas"), present, canLocate = false))
     }
 }

@@ -17,6 +17,9 @@ class LocationPermission : Permission() {
     @get:StringRes
     override val name = R.string.perm_location_name
 
+    @get:StringRes
+    override val description = R.string.perm_location_description
+
     fun isForegroundGranted(context: Context): Boolean {
         return ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
@@ -42,6 +45,7 @@ class LocationPermission : Permission() {
         // The must be granted one after the other.
         // Thus this method will usually be called twice (since calling it once will not get you both permissions).
         if (!isForegroundGranted(activity.applicationContext)) {
+            foregroundAskedAt = SystemClock.elapsedRealtime()
             ActivityCompat.requestPermissions(
                 activity,
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
@@ -65,22 +69,33 @@ class LocationPermission : Permission() {
         private const val CODE = 8050
         private const val SILENT_MS = 500L
         private var backgroundAskedAt = 0L
+        private var foregroundAskedAt = 0L
 
         /**
-         * Once "all the time" has been turned down twice, Android answers the request at once
-         * without showing anything, and the Grant button looks dead. A refusal that comes back
-         * faster than anyone could press is that case: open the app's own settings page, where
-         * Permissions > Location still offers "Allow all the time".
+         * Once location has been turned down twice (either step: while using the app, or "all
+         * the time"), Android answers the request at once without showing anything, and the
+         * Allow button looks dead. A refusal that comes back faster than anyone could press is
+         * that case: open the app's own settings page, where Permissions > Location still
+         * offers both.
          */
         fun onResult(
             activity: Activity, requestCode: Int, permissions: Array<out String>, results: IntArray,
         ) {
             if (requestCode != CODE) return
-            val i = permissions.indexOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-            if (i < 0 || results.getOrNull(i) == PERMISSION_GRANTED) return
-            val took = SystemClock.elapsedRealtime() - backgroundAskedAt
-            backgroundAskedAt = 0L
-            if (took in 0..SILENT_MS) openAppSettings(activity)
+            val now = SystemClock.elapsedRealtime()
+            val back = permissions.indexOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            val fore = permissions.indexOf(Manifest.permission.ACCESS_FINE_LOCATION)
+            val (i, askedAt) = when {
+                back >= 0 -> back to backgroundAskedAt.also { backgroundAskedAt = 0L }
+                fore >= 0 -> fore to foregroundAskedAt.also { foregroundAskedAt = 0L }
+                else -> return
+            }
+            if (results.getOrNull(i) == PERMISSION_GRANTED) return
+            if (silentRefusal(askedAt, now)) openAppSettings(activity)
         }
+
+        /** A refusal that came back too fast for anyone to have pressed: Android did not ask. */
+        internal fun silentRefusal(askedAtMillis: Long, nowMillis: Long): Boolean =
+            askedAtMillis > 0L && nowMillis - askedAtMillis in 0..SILENT_MS
     }
 }

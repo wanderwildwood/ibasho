@@ -8,6 +8,7 @@ import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.databinding.ActivitySetupWarningsBinding
+import com.wanderwildwood.ibasho.permissions.LocationPermission
 import com.wanderwildwood.ibasho.permissions.globalAppPermissions
 import com.wanderwildwood.ibasho.permissions.isMissingGlobalAppPermission
 import com.wanderwildwood.ibasho.services.ServerConnectivityCheckService
@@ -52,7 +53,7 @@ class SetupWarningsActivity : FmdActivity() {
             this,
             viewBinding.permissionsRequiredTitle,
             viewBinding.permissionsRequiredList,
-            globalAppPermissions()
+            globalAppPermissions() + listOfNotNull(LocationPermission().takeIf { isSharing(this) })
         )
     }
 
@@ -159,4 +160,15 @@ fun shouldShowSetupWarnings(context: Context): Boolean {
             || isBackgroundRestricted(context)
             // Neither is visible from the server, which just stops hearing from the phone.
             || uploadStall(context) != UploadStall.NONE
+            || sharingNeedsLocation(context)
 }
+
+private fun isSharing(context: Context): Boolean =
+    SettingsRepository.getInstance(context).get(Settings.SET_FAMILY_SHARING) as Boolean
+
+/**
+ * Sharing is on but this phone may not use its location (refused while joining, say): nothing
+ * can be sent, and the family sees no place. Location is listed with the permissions below then.
+ */
+fun sharingNeedsLocation(context: Context): Boolean =
+    isSharing(context) && !LocationPermission().isGranted(context)

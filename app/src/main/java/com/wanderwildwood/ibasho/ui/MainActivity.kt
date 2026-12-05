@@ -382,9 +382,10 @@ private fun People(resumes: Int) {
                     }
                 }
                 item {
-                    if (rows.isNotEmpty()) DottedRule(start = 20.dp)
-                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone)
+                    if (rows.isNotEmpty() || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
+                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate)
                     val text = when (mine) {
+                        HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
                         HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
                         HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
                         HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
@@ -393,7 +394,11 @@ private fun People(resumes: Int) {
                             HomeLogic.joinNames(mine.names, stringResource(R.string.home_and)),
                         )
                     }
-                    Line(text) { context.open(FamilyActivity::class.java) }
+                    Line(text) {
+                        // Without location the fix is the permission, on the warnings screen.
+                        if (mine == HomeLogic.MyPlace.CannotSend) context.open(SetupWarningsActivity::class.java)
+                        else context.open(FamilyActivity::class.java)
+                    }
                     DottedRule(start = 20.dp)
                     Line(stringResource(R.string.invite_title)) { context.open(InviteActivity::class.java) }
                 }

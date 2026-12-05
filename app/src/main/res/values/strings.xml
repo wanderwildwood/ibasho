@@ -437,6 +437,7 @@
     <string name="perm_device_admin_explanation">Whereabouts uses this only to lock the screen when you send it the lock command. It cannot erase the phone.</string>
     <string name="perm_do_not_disturb_access_name">Do Not Disturb access</string>
     <string name="perm_location_name">Location</string>
+    <string name="perm_location_description">Where this phone is, also while the app is closed, so it can send its place. Choose \"Allow all the time\".</string>
     <string name="perm_notification_access_name">Notification access</string>
     <string name="perm_overlay_name">Display over other apps</string>
     <string name="perm_post_notification_name">Post notifications</string>
