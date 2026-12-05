@@ -702,7 +702,8 @@
     <string name="home_get_started">Set up without an invite</string>
     <string name="home_no_server_text">This phone answers texts from the numbers you trust. To see your family here, join your family\'s server.</string>
     <string name="home_join_server">Join a family server</string>
-    <string name="home_needs_current_text">Seeing your family needs this phone\'s server account on the current protocol.</string>
+    <string name="home_needs_current_text">To see your family, this phone\'s server account needs a one-time upgrade to the server\'s newer encryption.</string>
+    <string name="home_upgrade_account">Upgrade account</string>
 
     <!-- One person's own screen. -->
     <string name="person_accuracy">Accurate to %1$d m</string>

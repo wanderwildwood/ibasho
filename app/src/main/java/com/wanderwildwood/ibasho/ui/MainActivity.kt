@@ -79,6 +79,7 @@ import com.wanderwildwood.ibasho.ui.settings.SettingsActivity
 import com.wanderwildwood.ibasho.ui.setup.SetupGuideActivity
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import com.wanderwildwood.ibasho.warnings.showDialogMissingUnifiedPush
+import com.wanderwildwood.ibasho.ui.protov2wizard.ProtoV2WizardActivity
 import java.util.Locale
 
 /**
@@ -192,8 +193,12 @@ private fun HomeScreen(resumes: Int) {
             R.string.home_join_server to { context.open(AddAccountActivity::class.java) },
             R.string.Settings_This_Phone to { context.open(ThisPhoneActivity::class.java) },
         )
+        // An account from before family sharing (protocol v1). The upgrade itself, then the
+        // Server screen for anything else (hunt 7: "on the current protocol" said nothing of
+        // what to do).
         !available -> Notice(
             R.string.home_needs_current_text,
+            R.string.home_upgrade_account to { context.open(ProtoV2WizardActivity::class.java) },
             R.string.family_server_settings to { context.open(FMDServerActivity::class.java) },
         )
         else -> People(resumes)
