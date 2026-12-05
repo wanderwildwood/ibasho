@@ -85,9 +85,13 @@ public class Settings extends HashMap<Integer, Object> {
     // a move last caused one.
     public static final int SET_STEADY_MOTION = 136;
     public static final int SET_STEADY_MOTION_LAST = 137;
-    // Share with everyone on the server, people who join later included (the join slice,
-    // 2026-12-05): the per-person list above is then not consulted.
+    // Was "share with everyone, people who join later included" (join slice, 2026-12-05). Retired
+    // the same night: nothing is sealed to an account nobody on this phone chose. Only read once,
+    // to turn an old "on" into ticks for the people then present.
     public static final int SET_FAMILY_SHARE_ALL = 138;
+    // The people this phone has already been asked about (or seen before asking began): anyone
+    // else on the server is new here, and the main screen asks before sharing with them.
+    public static final int SET_FAMILY_KNOWN = 139;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -176,6 +180,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_FAMILY_AUDIENCE:
                 case SET_FAMILY_PINS:
                 case SET_FAMILY_KEY_CHANGED:
+                case SET_FAMILY_KNOWN:
                 case SET_PLACES:
                 case SET_PLACE_PRESENCE:
                 case SET_NOTES_MUTED:

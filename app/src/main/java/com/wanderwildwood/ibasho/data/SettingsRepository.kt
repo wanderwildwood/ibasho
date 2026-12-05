@@ -363,6 +363,7 @@ class SettingsRepository private constructor(private val context: Context) {
         set(Settings.SET_FAMILY_AUDIENCE, "")
         set(Settings.SET_FAMILY_PINS, "")
         set(Settings.SET_FAMILY_KEY_CHANGED, "")
+        set(Settings.SET_FAMILY_KNOWN, "")
         // Where people were is about this account's family; the named places stay on the phone.
         set(Settings.SET_PLACE_PRESENCE, "")
         set(Settings.SET_NOTES_MUTED, "")

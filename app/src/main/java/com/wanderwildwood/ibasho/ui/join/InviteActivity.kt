@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -34,14 +33,11 @@ import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.RegistrationTokenRepository
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
-import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.InviteLink
 import com.wanderwildwood.ibasho.ui.FmdActivity
 import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.common.FmdTopAppBar
-import com.wanderwildwood.ibasho.ui.family.CheckRow
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
-import kotlinx.coroutines.launch
 
 /**
  * Invite someone: one message with one link, sent through whatever the phone sends messages
@@ -73,8 +69,6 @@ private fun InviteScreen() {
     val context = LocalContext.current
     val settings = remember { SettingsRepository.getInstance(context) }
     val tokens = remember { RegistrationTokenRepository.getInstance(context) }
-    val repo = remember { FamilyRepository.getInstance(context) }
-    val scope = rememberCoroutineScope()
 
     val server = (settings.get(Settings.SET_FMDSERVER_URL) as String).trimEnd('/')
     val me = settings.get(Settings.SET_FMDSERVER_ID) as String
@@ -86,27 +80,11 @@ private fun InviteScreen() {
     }
 
     // The token is known when this phone registered itself; a phone that only logged in is
-    // asked for it once and keeps it.
-    val known = remember { tokens.get(server) }
-    var token by rememberSaveable { mutableStateOf(known) }
-    var everyone by remember { mutableStateOf(repo.isSharing && repo.sharesWithAll) }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-
-    fun setEveryone(on: Boolean) {
-        busy = true
-        failed = false
-        scope.launch {
-            try {
-                repo.setSharesWithAll(on)
-                if (on && !repo.isSharing) repo.setSharing(true)
-            } catch (e: Exception) {
-                failed = true
-            }
-            everyone = repo.isSharing && repo.sharesWithAll
-            busy = false
-        }
-    }
+    // asked for it once and keeps it. A typed token cannot be tested without making an account,
+    // so it stays on show, to be corrected if an invite comes back refused.
+    val known = remember { tokens.get(server).takeUnless { tokens.isUnchecked(server) }.orEmpty() }
+    val typedBefore = remember { tokens.get(server) }
+    var token by rememberSaveable { mutableStateOf(typedBefore) }
 
     Column(Modifier.fillMaxSize()) {
         PagedColumn(
@@ -127,25 +105,9 @@ private fun InviteScreen() {
                 }
                 item { Body(stringResource(R.string.invite_token_note)) }
             }
-            item {
-                CheckRow(
-                    text = stringResource(R.string.invite_share_everyone),
-                    checked = everyone,
-                    enabled = !busy,
-                    onChange = { setEveryone(it) },
-                )
-            }
-            item {
-                Body(
-                    stringResource(
-                        when {
-                            failed -> R.string.family_change_failed
-                            everyone -> R.string.invite_share_on
-                            else -> R.string.invite_share_off
-                        }
-                    )
-                )
-            }
+            // Nobody shares with the new person until they say yes on their main screen: the
+            // token in this message only makes an account, it opens nobody's place.
+            item { Body(stringResource(R.string.invite_share_note)) }
             // One item, so the heading turns the page with its text rather than sit alone at the foot.
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -166,7 +128,7 @@ private fun InviteScreen() {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 enabled = token.isNotBlank(),
                 onClick = {
-                    tokens.set(server, token)
+                    if (known.isEmpty()) tokens.set(server, token, checked = false)
                     val text = InviteActivity.message(context, InviteLink.Invite(server, token, me))
                     val send = Intent(Intent.ACTION_SEND)
                         .setType("text/plain")

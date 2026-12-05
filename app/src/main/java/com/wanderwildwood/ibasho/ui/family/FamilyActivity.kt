@@ -91,7 +91,6 @@ private fun FamilyScreen() {
 
     var load by remember { mutableStateOf<Load>(Load.Looking) }
     var sharing by remember { mutableStateOf(repo.isSharing) }
-    var everyone by remember { mutableStateOf(repo.sharesWithAll) }
     var busy by remember { mutableStateOf(false) }
     var failedChange by remember { mutableStateOf(false) }
     var reloads by remember { mutableStateOf(0) }
@@ -118,7 +117,6 @@ private fun FamilyScreen() {
                 failedChange = true
             }
             sharing = repo.isSharing
-            everyone = repo.sharesWithAll
             busy = false
             reloads++
         }
@@ -147,12 +145,16 @@ private fun FamilyScreen() {
                 )
             )
         }
-        if (sharing) item {
+        // "Everyone here" ticks the people here now; it is shown once they are known, and someone
+        // who joins later is asked about on the main screen instead of being added.
+        val looked = load as? Load.Done
+        val present = looked?.look?.rows.orEmpty().map { it.person.name }
+        if (sharing && looked != null && present.any { it != looked.look.me }) item {
             CheckRow(
                 text = stringResource(R.string.family_share_everyone),
-                checked = everyone,
+                checked = FamilyLogic.everyoneChosen(looked.look.me, present, repo.chosen),
                 enabled = !busy,
-                onChange = { on -> change { repo.setSharesWithAll(on) } },
+                onChange = { on -> change { repo.setEveryone(on) } },
             )
         }
         if (sharing) steadyItems(steady, onSteady = { steady = it })

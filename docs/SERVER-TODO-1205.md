@@ -132,3 +132,17 @@ key, and the bridge (like the phones) then says "key changed; not shown" and sto
 it, as designed. Phones have the armed "Trust their new key" button; the bridge has only
 "remove their pin" by hand (stop the bridge, edit `<config>.family.json`, start it). A
 `fmd-overland trust -config <path> -device <who> -person <name>` command would do it safely.
+
+## The bridge's `["*"]` and accounts made later (join review, 2026-12-05)
+
+The phones no longer seal to an account nobody on them chose: "Everyone here now" ticks the
+people present, and a newcomer is asked about first ("Nina is new here. Share your place with
+Nina?"). The bridge's `share_with: ["*"]` still means "everyone on the server, accounts made
+later included", so an account made by the server operator, a compromised server, or anyone
+with the registration token gets the iPhone people's places with no one asked. Suggested:
+- `fmd-overland register` writes the names present at that moment instead of `["*"]`, and a new
+  `fmd-overland share -config <path> -device <who> -add <name>` adds one later;
+- or keep `["*"]` but have the bridge pin-and-wait: a new account is listed in `family` as
+  "new: not shared until trusted" until `fmd-overland trust` (already proposed above) is run.
+- A `GET /api/v1/registration-token/check` (no account made, rate-limited) would let the Invite
+  screen check a typed token before it goes into a message.

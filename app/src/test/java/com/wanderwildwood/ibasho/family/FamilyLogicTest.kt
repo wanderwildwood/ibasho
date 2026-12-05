@@ -3,6 +3,7 @@ package com.wanderwildwood.ibasho.family
 import com.wanderwildwood.ibasho.family.FamilyLogic.Age
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,15 +77,37 @@ class FamilyLogicTest {
     }
 
     @Test
-    fun everyoneMeansAllButMeAndLaterArrivals() {
+    fun everyoneHereTicksThosePresentAndNoOneWhoJoinsLater() {
         val names = everyone.map { it.name }
-        assertEquals(setOf("tomas-reyes", "ada-whitlock", "newcomer"), FamilyLogic.audienceOf("me", names, emptySet(), all = true))
-        // Off: only the ticks count, whoever is on the server.
-        assertEquals(setOf("ada-whitlock"), FamilyLogic.audienceOf("me", names, setOf("ada-whitlock"), all = false))
-        // Someone who joins later is in at the next share, with no tick.
+        val ticked = FamilyLogic.withEveryone("me", names, emptySet(), on = true)
+        assertEquals(setOf("tomas-reyes", "ada-whitlock", "newcomer"), ticked)
+        assertTrue(FamilyLogic.everyoneChosen("me", names, ticked))
+        // Nina makes an account later: she is not shared with, and she is new here.
         val later = names + "nina"
-        assertTrue("nina" in FamilyLogic.audienceOf("me", later, emptySet(), all = true))
-        val p = FamilyLogic.plan("me", everyone, FamilyLogic.audienceOf("me", names, emptySet(), true), emptyMap())
+        assertFalse(FamilyLogic.everyoneChosen("me", later, ticked))
+        val nina = FamilyPerson("nina", "KEY-N", false)
+        val p = FamilyLogic.plan("me", everyone + nina, ticked, emptyMap())
         assertEquals(listOf("ada-whitlock", "tomas-reyes"), p.sealTo.map { it.name })
+        assertFalse("nina" in p.audience)
+        assertEquals(listOf("nina"), FamilyLogic.newcomers("me", later, ticked, ticked))
+        // Unticking everyone here unticks those present and keeps nothing else of the old mode.
+        assertEquals(emptySet<String>(), FamilyLogic.withEveryone("me", later, ticked + "nina", on = false))
+        assertFalse(FamilyLogic.everyoneChosen("me", listOf("me"), emptySet()))
+    }
+
+    @Test
+    fun newcomersAreThoseNotYetAskedAbout() {
+        val present = listOf("me", "ada-whitlock", "tomas-reyes", "nina")
+        // Asking has not begun on this phone: nobody is new.
+        assertEquals(emptyList<String>(), FamilyLogic.newcomers("me", present, null, emptySet()))
+        // Answered "not now" (known) or already ticked: not asked again.
+        assertEquals(
+            listOf("nina"),
+            FamilyLogic.newcomers("me", present, setOf("ada-whitlock"), setOf("tomas-reyes")),
+        )
+        assertEquals(
+            listOf("ada-whitlock", "nina", "tomas-reyes"),
+            FamilyLogic.newcomers("me", present, emptySet(), emptySet()),
+        )
     }
 }

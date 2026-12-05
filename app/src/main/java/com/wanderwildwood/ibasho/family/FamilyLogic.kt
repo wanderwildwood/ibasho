@@ -28,11 +28,30 @@ data class SharePlan(
 object FamilyLogic {
 
     /**
-     * Whom this phone shares with: everyone on the server but itself when [all] is on (people
-     * who join later included, the way the Overland bridge's `["*"]` works), else the ticked ones.
+     * "Everyone here" is a tick for each person present when it is set, never a standing rule:
+     * an account that appears on the server later gets nothing until someone on this phone
+     * chooses it (PLAN-family.md: the server cannot add a viewer).
      */
-    fun audienceOf(me: String, people: List<String>, chosen: Set<String>, all: Boolean): Set<String> =
-        if (all) people.filter { it != me }.toSet() else chosen
+    fun withEveryone(me: String, present: List<String>, chosen: Set<String>, on: Boolean): Set<String> {
+        val others = present.filter { it != me }.toSet()
+        return if (on) chosen + others else chosen - others
+    }
+
+    /** True when everyone else here is ticked (and there is someone). */
+    fun everyoneChosen(me: String, present: List<String>, chosen: Set<String>): Boolean {
+        val others = present.filter { it != me }
+        return others.isNotEmpty() && others.all { it in chosen }
+    }
+
+    /**
+     * People on the server this phone has not been asked about yet, in name order. [known] null
+     * means asking has not begun on this phone: nobody is new then (the caller notes everyone).
+     * Someone already ticked is not asked about.
+     */
+    fun newcomers(me: String, present: List<String>, known: Set<String>?, chosen: Set<String>): List<String> {
+        if (known == null) return emptyList()
+        return present.filter { it != me && it !in known && it !in chosen }.sorted()
+    }
 
     /**
      * Who gets a copy. Only people the owner ticked ([chosen]), who are on the server and have a

@@ -610,7 +610,7 @@
     <string name="family_title">Sharing my place</string>
     <string name="family_share_my_place">Share where this phone was last</string>
     <string name="family_share_off_text">Off. No one in the family sees where this phone is. Tick it to choose who may.</string>
-    <string name="family_share_on_text">On. Each time this phone uploads its place, the people ticked below get a copy only they can open. Only the last place is kept, never a trail.</string>
+    <string name="family_share_on_text">On. Each time this phone uploads its place, the people ticked below get a copy only they can open. Only the last place is kept, never a trail. Someone new is never added on their own: the main screen asks first.</string>
     <string name="family_share_with_them">Share my place with them</string>
     <string name="family_saving">Saving…</string>
     <string name="family_change_failed">That did not reach the server. Try again when the phone is online.</string>
@@ -776,14 +776,15 @@
     <string name="home_join_invite">Join with an invite</string>
     <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
     <string name="home_my_place_everyone">Your place: shared with everyone here</string>
-    <string name="family_share_everyone">Everyone here, also people who join later</string>
+    <string name="family_share_everyone">Everyone here now</string>
     <string name="invite_title">Invite someone</string>
     <string name="invite_text">Send an invite to someone you want here. On an Android phone with Whereabouts, its link opens the app with this server filled in, and they only choose a name.</string>
     <string name="invite_token_field">Registration token</string>
-    <string name="invite_token_note">The server\'s registration token, from whoever set the server up. This phone keeps it for the next invite.</string>
-    <string name="invite_share_everyone">Share my place with everyone here, also people who join later</string>
-    <string name="invite_share_on">They will see your place as soon as they join.</string>
-    <string name="invite_share_off">They will not see your place until you choose them under Sharing my place.</string>
+    <string name="invite_token_note">The server\'s registration token, from whoever set the server up. It cannot be checked from here, so it stays on show: if an invite comes back refused, correct it here and send a new one.</string>
+    <string name="invite_share_note">Your place is not shared with them on its own. When they join, your main screen asks whether to share with them. Anyone who has the message can make an account here, so send it only to the person you mean.</string>
+    <string name="home_newcomer">%1$s is new here. Share your place with %1$s?</string>
+    <string name="home_newcomer_share">Share</string>
+    <string name="home_newcomer_not_now">Not now</string>
     <string name="invite_iphone_title">For an iPhone</string>
     <string name="invite_iphone_text">An iPhone sends its place with the Overland app, through this server\'s Overland bridge. Whoever looks after the server makes the person\'s account on the bridge, which gives a link that sets Overland up in one tap; send them that link too.</string>
     <string name="invite_share">Share the invite</string>
@@ -808,7 +809,7 @@
     <string name="join_joining">Joining…</string>
     <string name="join_privacy_text">Joining means agreeing to this server\'s privacy note.</string>
     <string name="join_privacy_button">Read the privacy note</string>
-    <string name="join_error_token">The invite no longer works: the server has a new registration token. Ask for a new invite.</string>
+    <string name="join_error_token">The server did not take the invite\'s registration token. It may have been typed wrong, or the server has a new one. Ask for a new invite.</string>
     <string name="join_error_name">The server would not take the name %1$s. Someone may have it already: try adding an initial, like Ada-W.</string>
     <string name="join_error_reach">Could not reach %1$s. Check that this phone is online, then try again.</string>
     <string name="join_error_other">The server said no (%1$d). Try again later, or ask for a new invite.</string>
@@ -841,7 +842,7 @@
     <string name="join_duraspeed_note">Other apps cannot see that switch, so this page is shown once and not again.</string>
     <string name="join_share_title">Your place</string>
     <string name="join_share_everyone">Share my place with everyone here</string>
-    <string name="join_share_on_text">Everyone here, and anyone who joins later, sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. You can change this under Sharing my place.</string>
+    <string name="join_share_on_text">Everyone here now sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. When someone new joins, you are asked first. You can change this under Sharing my place.</string>
     <string name="join_share_off_text">Nobody sees your place. You can choose people under Sharing my place.</string>
     <string name="join_share_failed">Sharing could not be turned on just now. You can turn it on under Sharing my place.</string>
     <string name="server_show_password">Show my password</string>

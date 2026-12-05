@@ -98,21 +98,28 @@ class FamilyRepository private constructor(private val context: Context) {
     val chosen: Set<String>
         get() = readJson(Settings.SET_FAMILY_AUDIENCE, object : TypeToken<Set<String>>() {}) ?: emptySet()
 
-    /** Sharing with everyone here, people who join later included, instead of the ticks. */
-    var sharesWithAll: Boolean
-        get() = settings.get(Settings.SET_FAMILY_SHARE_ALL) as Boolean
-        private set(v) = settings.set(Settings.SET_FAMILY_SHARE_ALL, v)
+    /**
+     * The people this phone has been asked about; null until asking begins (the first look
+     * notes everyone then present). Anyone else on the server is new here: nothing is sealed to
+     * them until someone on this phone says yes.
+     */
+    private var known: Set<String>?
+        get() = readJson(Settings.SET_FAMILY_KNOWN, object : TypeToken<Set<String>>() {})
+        set(v) = settings.set(Settings.SET_FAMILY_KNOWN, gson.toJson(v.orEmpty()))
 
-    /** Whom this phone shares with, as far as the last look knows who is here. */
-    val chosenNow: Set<String>
+    /** People new on the server since this phone last looked, to ask about, from the last look. */
+    val newcomers: List<String>
         get() {
-            val me = lastLook?.me ?: return chosen
-            return FamilyLogic.audienceOf(me, lastLook?.rows.orEmpty().map { it.person.name }, chosen, sharesWithAll)
+            val l = lastLook ?: return emptyList()
+            return FamilyLogic.newcomers(l.me, l.rows.map { it.person.name }, known, chosen)
         }
 
-    /** Whom this phone shares with now, given who is on the server. */
-    private fun audience(me: String, people: List<FamilyPerson>): Set<String> =
-        FamilyLogic.audienceOf(me, people.map { it.name }, chosen, sharesWithAll)
+    /** True when everyone else in the last look is ticked. */
+    val everyoneChosen: Boolean
+        get() {
+            val l = lastLook ?: return false
+            return FamilyLogic.everyoneChosen(l.me, l.rows.map { it.person.name }, chosen)
+        }
 
     private var pins: Map<String, String>
         get() = readJson(Settings.SET_FAMILY_PINS, object : TypeToken<Map<String, String>>() {}) ?: emptyMap()
@@ -197,7 +204,8 @@ class FamilyRepository private constructor(private val context: Context) {
             isSharing = false
             return
         }
-        val plan = FamilyLogic.plan(me, people, audience(me, people), pins)
+        settle(me, people)
+        val plan = FamilyLogic.plan(me, people, chosen, pins)
         val plain = location.encodeToJson().toByteArray()
         val items = plan.sealTo.map { p ->
             SealedPut(
@@ -224,7 +232,7 @@ class FamilyRepository private constructor(private val context: Context) {
             myIdentity()
             val me = identity!!.first
             val people = family().second
-            val plan = FamilyLogic.plan(me, people, audience(me, people), pins)
+            val plan = FamilyLogic.plan(me, people, chosen, pins)
             call { it.postFamilyLocations(SealedPutRequest(emptyList(), plan.audience)) }
         }
     }
@@ -237,33 +245,34 @@ class FamilyRepository private constructor(private val context: Context) {
     }
 
     /**
-     * Shares with everyone here (and anyone who joins later), or goes back to the ticks. Going
-     * back keeps everyone ticked who was, so nobody loses the place by surprise.
+     * Ticks (or unticks) everyone on the server right now, read fresh from the server so a
+     * screen that has not looked yet cannot tick or untick the wrong people. Throws when the
+     * server cannot be asked; then nothing changes. People who join later are not included.
      */
-    suspend fun setSharesWithAll(on: Boolean) = mutex.withLock {
-        if (!on && sharesWithAll) {
-            val me = lastLook?.me
-            val everyone = lastLook?.rows.orEmpty().map { it.person.name }.filter { it != me }
-            settings.set(Settings.SET_FAMILY_AUDIENCE, gson.toJson(chosen + everyone))
-        }
-        sharesWithAll = on
+    suspend fun setEveryone(on: Boolean) = mutex.withLock {
+        val (me, _) = myIdentity()
+        val present = family().second.map { it.name }
+        setAudience(FamilyLogic.withEveryone(me, present, chosen, on))
+        known = known.orEmpty() + present.filter { it != me }
         if (isSharing) shareNow()
     }
 
-    /**
-     * Ticks or unticks a person. Unticking takes their copy off the server now. Unticking one
-     * person while sharing with everyone goes back to the ticks, with everyone else ticked.
-     */
+    /** Ticks or unticks a person. Unticking takes their copy off the server now. */
     suspend fun setChosen(name: String, on: Boolean) = mutex.withLock {
-        val base = if (sharesWithAll) {
-            val me = lastLook?.me
-            lastLook?.rows.orEmpty().map { it.person.name }.filter { it != me }.toSet() + chosen
-        } else chosen
-        if (sharesWithAll && on) return@withLock
-        sharesWithAll = false
-        val next = if (on) base + name else base - name
-        settings.set(Settings.SET_FAMILY_AUDIENCE, gson.toJson(next))
+        setAudience(if (on) chosen + name else chosen - name)
+        known = known.orEmpty() + name
         if (isSharing) shareNow()
+    }
+
+    /** "Not now" to someone new: they stay unticked and are not asked about again. */
+    fun notNow(name: String) {
+        known = known.orEmpty() + name
+    }
+
+    /** Saves the ticks and keeps the last look's rows in step, so screens show them at once. */
+    private fun setAudience(next: Set<String>) {
+        settings.set(Settings.SET_FAMILY_AUDIENCE, gson.toJson(next))
+        lastLook = lastLook?.let { l -> l.copy(rows = l.rows.map { it.copy(chosen = it.person.name in next) }) }
     }
 
     /** Trusts a person's new key (after a reinstall, say): the next look pins it again. */
@@ -293,7 +302,8 @@ class FamilyRepository private constructor(private val context: Context) {
         val copies = call { it.getFamilyLocations() }.items.orEmpty().associateBy { it.owner }
         val pinned = FamilyLogic.pinOnSight(people, pins)
         pins = pinned
-        val chosenNow = audience(me, people)
+        settle(me, people)
+        val chosenNow = chosen
         val changed = keyChanged
         val rows = people.sortedBy { it.name }.map { p ->
             val copy = copies[p.name]
@@ -316,6 +326,19 @@ class FamilyRepository private constructor(private val context: Context) {
             lastLook = it
             lastLookAt = System.currentTimeMillis()
         }
+    }
+
+    /**
+     * Before sharing or looking: the retired "everyone, later arrivals too" mode becomes ticks
+     * for those here now, and asking about newcomers begins (whoever is here already is not new).
+     */
+    private fun settle(me: String, people: List<FamilyPerson>) {
+        val others = people.map { it.name }.filter { it != me }
+        if (settings.get(Settings.SET_FAMILY_SHARE_ALL) as Boolean) {
+            setAudience(FamilyLogic.withEveryone(me, others, chosen, true))
+            settings.set(Settings.SET_FAMILY_SHARE_ALL, false)
+        }
+        if (known == null) known = others.toSet()
     }
 
     /** The fingerprint of a person's pinned key, to compare in person. */

@@ -87,9 +87,34 @@
 - Join (slice join): a new phone joining from an invite ends on "Share my place with everyone
   here", ticked. This reverses the old rule (sharing off, nobody ticked). Alternative: keep it
   unticked, or tick only the person who sent the invite.
-- "Everyone here" is a new sharing mode (setting 138): everyone on the server, people who join
-  later included, the way the bridge's `["*"]` works. Unticking one person turns it off and
-  keeps everyone else ticked. Alternative: tick each person by hand (no automatic newcomers).
+- ~~"Everyone here" is a new sharing mode (setting 138): everyone on the server, people who join
+  later included.~~ Withdrawn after review (join fixes): **a change to the encryption trust
+  model, not only a sharing default.** That mode sealed each phone's place to any account that
+  appeared on the server, pinned on first sight, with nobody told: the server operator, a
+  compromised server, or anyone holding the registration token (which never expires and now
+  travels in every invite and sits on every phone) could add a viewer. That broke
+  PLAN-family.md's "the server cannot add a viewer". Now: "Everyone here now" ticks the people
+  on the server at that moment (read fresh from the server, refused if it cannot be read), and
+  someone who joins later is asked about on the main screen: "Nina is new here. Share your place
+  with Nina?" with Share / Not now. Nothing is sealed to them before Share. Old setting 138 is
+  read once and turned into ticks for the people then present. Alternatives: the old automatic
+  mode (easier, weaker), or keep it but seal only after this phone has seen the account once and
+  someone confirmed (same tap, more moving parts).
+- The Invite screen no longer has a "share with everyone" tick (it could only ever apply to
+  people already here); it says "Your place is not shared with them on its own. When they join,
+  your main screen asks whether to share with them. Anyone who has the message can make an
+  account here, so send it only to the person you mean." Alternative: keep a tick there for
+  "everyone here now".
+- Unticking "Everyone here now" on Sharing my place unticks everyone present (it is a select-all
+  box now). Alternative: a one-way "Tick everyone here" button with no untick.
+- A registration token typed on the Invite screen cannot be checked without making an account,
+  so it is kept marked unchecked and stays on show there to be corrected; the joining phone's
+  error says "It may have been typed wrong, or the server has a new one". A token is only kept
+  as checked once it has made an account. Alternative: a server endpoint to test a token
+  (SERVER-TODO).
+- The bridge's `share_with: ["*"]` for the iPhone people still includes accounts made later
+  (David's decision in PLAN-family.md, server side, not changed tonight). The same weakness
+  applies there; a fix is written up in SERVER-TODO-1205.md. Alternative: leave the bridge as is.
 - The joining phone makes its own password (five groups of four letters and digits, without
   0/o/1/l/i/s/5/z/2, about 95 bits), keeps it in the encrypted settings, and shows it once, with
   a note that it matters only for the web page or another phone. "Show my password" on
@@ -414,3 +439,55 @@ Left:
   account still exists on the rig and shares with Tomas. Tomas is at 37.3955,-122.0904
   (battery 61 %), Nina at 37.3877,-122.0848 (45 %). The bridge pins file has a backup at
   koeda:/tmp/fampins.bak.
+
+## Slice: join, review fixes
+
+What changed:
+- **Must-fix, the trust model**: the "everyone, also people who join later" mode is gone (see
+  Choices). `FamilyLogic.withEveryone` / `everyoneChosen` / `newcomers` replace `audienceOf`;
+  `FamilyRepository.setEveryone` reads who is on the server now (throws, and changes nothing,
+  if it cannot), and remembers who this phone has been asked about (setting 139,
+  `SET_FAMILY_KNOWN`, cleared on log-out like the other family settings). The first look or
+  share on a phone notes everyone already there, so nobody old is asked about. The main screen
+  shows "Nina is new here. Share your place with Nina?" with Share and Not now, only while
+  sharing is on. The join wizard's last step ticks everyone here now; its text says "When
+  someone new joins, you are asked first."
+- **Should-fix, lastLook**: `setSharesWithAll`, `setChosen`'s everyone branch and `chosenNow`
+  are gone; nothing builds ticks from the in-memory look any more. Ticking keeps the last look's
+  rows in step at once. PersonActivity reads the saved ticks.
+- **Should-fix, typed token**: see Choices. `RegistrationTokenRepository.set(…, checked)` and
+  `isUnchecked`; the joining phone saves the token only after it made an account.
+- Nits: the wizard's start step is remembered once (Back on the name page after a paste goes
+  back to the paste page); `busy` is plain `remember` on the name and share pages; a failed join
+  puts the server address back as it was; the sharing text no longer contradicts the tick
+  ("Everyone here now"; "Someone new is never added on their own: the main screen asks first").
+
+How it was checked:
+- testDebugUnitTest on koeda: 283 tests, 0 failures (FamilyLogicTest: the old everyone test
+  replaced by everyoneHereTicksThosePresentAndNoOneWhoJoinsLater and
+  newcomersAreThoseNotYetAskedAbout). assembleDebug, signed on koeda, installed on emulator-5644.
+- Against the rig: the emulator (Ada-Whitlock, old setting 138 on) migrated on its first look
+  to ticks for Ada, Nina and Tomas ("Your place: shared with everyone here"). Then a new
+  Overland account Nina-iPad (`rig.sh add Nina-iPad`, one point): the main screen asked
+  "Nina-iPad is new here…", Sharing my place showed "Everyone here now" unticked, and after a
+  forced upload the bridge showed Tomas and Nina receiving Ada-Whitlock's place and Nina-iPad
+  "not sharing with this account". Share on the question then gave Nina-iPad the place.
+- Android joiner, in a throwaway emulator user (removed afterwards): welcome screen re-shot; an
+  `ibasho://join` link with a wrong token gave "The server did not take the invite's
+  registration token. It may have been typed wrong…"; the right link joined as Tomas-Phone,
+  through the unused-app page and "Your place" (new wording) to the family. Back on Ada-Whitlock:
+  "Tomas-Phone is new here…"; Not now removed the line and it stayed gone after a fresh look.
+- Shots (same names where the screen existed): join-0-welcome, join-5d-unused, join-6-share,
+  join-7-family, join-10-sharing-everyone, join-invite-ready, and new join-2d-token-refused,
+  join-12-newcomer, join-12b-newcomer-android, join-12c-not-now, join-13-newcomer-shared.
+  Removed as out of date: join-invite-everyone, join-10c-after-untick.
+- Not checked by hand: Back on the name page after a paste (the code path is now reachable; the
+  emulator run started from a link), and an activity recreated mid-join.
+- Rig state now: new accounts Nina-iPad (Overland, `["*"]`) and Tomas-Phone (Android, its
+  emulator user removed, so it never uploads). Ada-Whitlock shares with Ada, Nina, Nina-iPad and
+  Tomas, every 30 min; Tomas-Phone was answered "Not now". `rig.sh add NAME` is new in rig.sh.
+
+Left:
+- The bridge still shares the iPhone people with accounts made later (SERVER-TODO).
+- A stranger with the token can still make an account and appear as "new here"; a short-lived
+  invite code (SERVER-TODO) would close that. The question shows only the name they chose.

@@ -6,6 +6,9 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -269,7 +272,12 @@ private fun People(resumes: Int) {
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
     val sharing = remember(resumes, look) { repo.isSharing }
     val chosen = remember(resumes, look) { repo.chosen }
-    val everyone = remember(resumes, look) { repo.sharesWithAll }
+    val everyone = remember(resumes, look) { repo.everyoneChosen }
+    // Someone new on the server is asked about here, never shared with on their own (a
+    // registration token in a forwarded invite must not be enough to see anyone's place).
+    var answered by remember { mutableIntStateOf(0) }
+    val newcomers = remember(resumes, look, answered) { if (sharing) repo.newcomers else emptyList() }
+    val scope = rememberCoroutineScope()
     val attention = remember(resumes) { shouldShowSetupWarnings(context) }
     val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
@@ -296,6 +304,24 @@ private fun People(resumes: Int) {
                             context.startActivity(PersonActivity.intent(context, row.person.name))
                         }
                     }
+                }
+                for (name in newcomers) item {
+                    if (rows.isNotEmpty()) DottedRule(start = 20.dp)
+                    Newcomer(
+                        name,
+                        onShare = {
+                            scope.launch {
+                                try {
+                                    repo.setChosen(name, true)
+                                } catch (e: Exception) {
+                                    failed = true
+                                }
+                                look = repo.lastLook
+                                answered++
+                            }
+                        },
+                        onNotNow = { repo.notNow(name); answered++ },
+                    )
                 }
                 item {
                     if (rows.isNotEmpty()) DottedRule(start = 20.dp)
@@ -327,6 +353,25 @@ private fun People(resumes: Int) {
                 TextMMD(stringResource(if (looking) R.string.home_looking else R.string.home_where_now))
             }
             TextMMD(stringResource(R.string.home_where_now_note), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** Someone new here: a plain question and two answers, nothing shared until "Share". */
+@Composable
+private fun Newcomer(name: String, onShare: () -> Unit, onNotNow: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        TextMMD(stringResource(R.string.home_newcomer, name), style = MaterialTheme.typography.bodyLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButtonMMD(modifier = Modifier.weight(1f), onClick = onShare) {
+                TextMMD(stringResource(R.string.home_newcomer_share))
+            }
+            OutlinedButtonMMD(modifier = Modifier.weight(1f), onClick = onNotNow) {
+                TextMMD(stringResource(R.string.home_newcomer_not_now))
+            }
         }
     }
 }

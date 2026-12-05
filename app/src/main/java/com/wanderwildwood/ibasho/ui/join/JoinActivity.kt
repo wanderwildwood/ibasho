@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -159,7 +160,9 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
     var server by rememberSaveable { mutableStateOf(linked?.server.orEmpty()) }
     var token by rememberSaveable { mutableStateOf(linked?.token.orEmpty()) }
     var from by rememberSaveable { mutableStateOf(linked?.from.orEmpty()) }
-    val start = if (server.isEmpty()) Step.PASTE else Step.NAME
+    // Where the wizard began, decided once: after a paste the server is filled in, and Back on
+    // the name page should still go back to the paste page.
+    val start by rememberSaveable { mutableStateOf(if (server.isEmpty()) Step.PASTE else Step.NAME) }
     var step by rememberSaveable { mutableStateOf(start) }
     // A second link before the account is made replaces the first.
     LaunchedEffect(linked) {
@@ -301,7 +304,8 @@ private fun NameStep(server: String, token: String, from: String, onJoined: () -
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
-    var busy by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: a recreated screen has lost the call that was running, so it starts idle.
+    var busy by remember { mutableStateOf(false) }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     val host = InviteLink.hostOf(server)
 
@@ -364,9 +368,10 @@ private fun NameStep(server: String, token: String, from: String, onJoined: () -
 private suspend fun register(context: Context, server: String, token: String, name: String): String? {
     val settings = SettingsRepository.getInstance(context)
     val password = InviteLink.makePassword()
-    // The API reads the address from settings, as the server screen sets it.
+    // The API reads the address from settings, as the server screen sets it. Put back if
+    // joining fails, so a later setup without an invite starts from what was there.
+    val before = settings.get(Settings.SET_FMDSERVER_URL) as String
     settings.set(Settings.SET_FMDSERVER_URL, server)
-    RegistrationTokenRepository.getInstance(context).set(server, token)
     val error: ServerError? = withContext(Dispatchers.IO) {
         suspendCancellableCoroutine { cont ->
             FmdServerApiV2Repository.getInstance(FmdServerApiV2RepoSpec(context)).register(
@@ -378,6 +383,7 @@ private suspend fun register(context: Context, server: String, token: String, na
     }
     if (error != null) {
         context.log().w("Join", "Joining failed: ${error.statusCode} ${error.message}")
+        settings.set(Settings.SET_FMDSERVER_URL, before)
         return when {
             error.statusCode == 401 -> context.getString(R.string.join_error_token)
             // The server answers a name it already has (or cannot take) with 400; the app's own
@@ -388,7 +394,12 @@ private suspend fun register(context: Context, server: String, token: String, na
             else -> context.getString(R.string.join_error_other, error.statusCode)
         }
     }
-    if (!settings.serverAccountExists()) return context.getString(R.string.server_login_no_user_id)
+    if (!settings.serverAccountExists()) {
+        settings.set(Settings.SET_FMDSERVER_URL, before)
+        return context.getString(R.string.server_login_no_user_id)
+    }
+    // The token made an account, so it is good: kept for this phone's own invites.
+    RegistrationTokenRepository.getInstance(context).set(server, token)
 
     EncryptedSettingsRepository.getInstance(context).setAccountPassword(password)
     // What a registration through the server screen sets up, without its nudges.
@@ -547,13 +558,14 @@ private fun DuraSpeedStep(onNext: () -> Unit) {
     }
 }
 
-/** The last step: sharing with everyone here, ticked (decided 2026-12-05). */
+/** The last step: sharing with everyone here now, ticked (decided 2026-12-05). */
 @Composable
 private fun ShareStep(onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var share by rememberSaveable { mutableStateOf(true) }
-    var busy by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: a recreated screen has lost the call that was running, so it starts idle.
+    var busy by remember { mutableStateOf(false) }
     var failed by rememberSaveable { mutableStateOf(false) }
 
     fun finish() {
@@ -565,7 +577,8 @@ private fun ShareStep(onDone: () -> Unit) {
         scope.launch {
             try {
                 val repo = FamilyRepository.getInstance(context)
-                repo.setSharesWithAll(true)
+                // Everyone here now; anyone who joins later is asked about first.
+                repo.setEveryone(true)
                 repo.setSharing(true)
                 // Steady sharing at a family pace; an upload goes out at once.
                 SteadySharing.setEvery(context, SHARE_EVERY_MINUTES)
