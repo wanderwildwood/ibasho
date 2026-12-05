@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -175,24 +178,35 @@ private fun EditScreen(start: Start, done: () -> Unit) {
             .sortedBy { it.person.name.lowercase(Locale.ROOT) }
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
+    val list = rememberLazyListState()
+    val nameFocus = remember { FocusRequester() }
+    // A problem shows next to what it is about, never in the Save button's place: one about the
+    // name under the name field, one about the center under "Where" (hunt 12-05: a message above
+    // Save pushed Save to the next page, with the field two pages back).
+    val nameProblem = problem?.takeIf { it == R.string.place_needs_name || it == R.string.place_name_taken }
+    val whereProblem = problem?.takeIf { nameProblem == null }
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            TextFieldMMD(
-                modifier = Modifier.fillMaxWidth(),
-                value = name,
-                onValueChange = { name = it.take(PlacesLogic.MAX_NAME_LENGTH); problem = null },
-                label = { TextMMD(stringResource(R.string.place_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Done,
-                ),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextFieldMMD(
+                    modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                    value = name,
+                    onValueChange = { name = it.take(PlacesLogic.MAX_NAME_LENGTH); problem = null },
+                    label = { TextMMD(stringResource(R.string.place_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done,
+                    ),
+                )
+                nameProblem?.let { TextMMD(stringResource(it), fontWeight = FontWeight.Bold) }
+            }
         }
 
         item { Heading(R.string.place_where) }
@@ -218,6 +232,7 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                     )
                     TextMMD(HomeLogic.rounded(lat, lon))
                 }
+                whereProblem?.let { TextMMD(stringResource(it), fontWeight = FontWeight.Bold) }
             }
         }
         item {
@@ -295,7 +310,6 @@ private fun EditScreen(start: Start, done: () -> Unit) {
         }
         item { TextMMD(stringResource(R.string.place_size_note), style = MaterialTheme.typography.bodyMedium) }
 
-        problem?.let { p -> item { TextMMD(stringResource(p), fontWeight = FontWeight.Bold) } }
         item {
             WideButton(R.string.place_save, enabled = !finding) {
                 val clean = PlacesLogic.cleanName(name)
@@ -306,6 +320,16 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                     lat == null || lon == null -> R.string.place_needs_center
                     PlacesLogic.nameTaken(repo.places, clean, start.place?.id) -> R.string.place_name_taken
                     else -> null
+                }
+                // Back to the page with the problem on it: the name field (focused, to type) or
+                // "Where".
+                when (problem) {
+                    null -> Unit
+                    R.string.place_needs_name, R.string.place_name_taken -> scope.launch {
+                        list.scrollToItem(0)
+                        runCatching { nameFocus.requestFocus() }
+                    }
+                    else -> scope.launch { list.scrollToItem(1) }
                 }
                 if (problem == null && lat != null && lon != null) {
                     repo.save(
