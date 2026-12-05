@@ -346,9 +346,32 @@ private fun People(resumes: Int) {
             } else {
                 val rows = HomeLogic.order(l.rows, l.me)
                 if (rows.isEmpty()) item { Line(stringResource(R.string.home_empty)) }
+                // Someone new is asked about first, on the first page: nothing is sealed to them
+                // until someone here says yes, so a question at the end of the list could go
+                // unseen for good (hunt 12-05).
+                newcomers.forEachIndexed { k, name ->
+                    item {
+                        if (k > 0) DottedRule(start = 20.dp)
+                        Newcomer(
+                            name,
+                            onShare = {
+                                scope.launch {
+                                    try {
+                                        repo.setChosen(name, true)
+                                    } catch (e: Exception) {
+                                        failed = true
+                                    }
+                                    look = repo.lastLook
+                                    answered++
+                                }
+                            },
+                            onNotNow = { repo.notNow(name); answered++ },
+                        )
+                    }
+                }
                 rows.forEachIndexed { i, row ->
                     item {
-                        if (i > 0) DottedRule(start = 20.dp)
+                        if (i > 0 || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
                         PersonEntry(
                             row, atPlaces[row.person.name], self, miles,
                             askLine = askLineText(repo, row, now),
@@ -357,24 +380,6 @@ private fun People(resumes: Int) {
                             context.startActivity(PersonActivity.intent(context, row.person.name))
                         }
                     }
-                }
-                for (name in newcomers) item {
-                    if (rows.isNotEmpty()) DottedRule(start = 20.dp)
-                    Newcomer(
-                        name,
-                        onShare = {
-                            scope.launch {
-                                try {
-                                    repo.setChosen(name, true)
-                                } catch (e: Exception) {
-                                    failed = true
-                                }
-                                look = repo.lastLook
-                                answered++
-                            }
-                        },
-                        onNotNow = { repo.notNow(name); answered++ },
-                    )
                 }
                 item {
                     if (rows.isNotEmpty()) DottedRule(start = 20.dp)
