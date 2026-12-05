@@ -82,8 +82,19 @@ class FamilyRepository private constructor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
 
+    /** This account's identity, with the account it was opened for (name and master key). */
     @Volatile
     private var identity: Pair<String, FamilyCrypto.Identity>? = null
+
+    @Volatile
+    private var identityFor: Pair<String, String>? = null
+
+    /**
+     * Bumped by [forget] (log-out). A look that began before it does not write its result back
+     * over the next account's empty state.
+     */
+    @Volatile
+    private var generation = 0
 
     /**
      * The last look, kept in memory only, so a person's own screen and the main screen show the
@@ -177,7 +188,10 @@ class FamilyRepository private constructor(private val context: Context) {
     private suspend fun myIdentity(): Pair<String, FamilyCrypto.Identity> {
         val keys = api.longTermKeysOrNull() ?: throw IllegalStateException("not logged in")
         val me = keys.username
-        identity?.takeIf { it.first == me }?.let { return it }
+        // The master key too: an account deleted and made again under the same name has a new
+        // identity, and the old private key must not be used for it.
+        val account = me to FamilyCrypto.fingerprint(keys.masterKey)
+        if (identityFor == account) identity?.let { return it }
         val kek = FamilyCrypto.deriveIdentityKek(me, keys.masterKey)
 
         fun adopt(body: IdentityBody): FamilyCrypto.Identity =
@@ -199,7 +213,10 @@ class FamilyRepository private constructor(private val context: Context) {
                 adopt(gson.fromJson(e2.error.body, IdentityBody::class.java))
             }
         }
-        return (me to id).also { identity = it }
+        return (me to id).also {
+            identity = it
+            identityFor = account
+        }
     }
 
     private suspend fun family(): Family {
@@ -327,6 +344,7 @@ class FamilyRepository private constructor(private val context: Context) {
         mutex.withLock { lookLocked() to lastChanges }
 
     private suspend fun lookLocked(): Look {
+        val gen = generation
         val (me, id) = myIdentity()
         val fam = family()
         val (paused, people) = fam
@@ -355,6 +373,8 @@ class FamilyRepository private constructor(private val context: Context) {
             Row(p, seen, p.name in chosenNow, p.name in changed)
         }
         return Look(me, rows, fam.askingAllowed, fam.hasPush).also {
+            // Logged out while looking: this look belongs to the account that is gone.
+            if (gen != generation) return it
             // Named places judge each new place here, so "since" is kept whichever screen looked.
             lastChanges = PlacesRepository.getInstance(context).observe(it)
             lastLook = it
@@ -477,10 +497,15 @@ class FamilyRepository private constructor(private val context: Context) {
         lastLook = lastLook?.copy(askingAllowed = r.allowed)
     }
 
-    /** Called on log-out: forget the cached identity. */
+    /**
+     * Called when the account goes (log-out, a deleted or expired account; see
+     * SettingsRepository.removeServerAccount): forget the identity and everything looked at.
+     */
     fun forget() {
+        generation++
         asked = emptyMap()
         identity = null
+        identityFor = null
         lastLook = null
         lastLookAt = 0L
         lastChanges = emptyList()

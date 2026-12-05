@@ -375,6 +375,10 @@ class SettingsRepository private constructor(private val context: Context) {
 
         // The next account's uploads are judged from its own first run.
         set(Settings.SET_FMDSERVER_FIRST_UPLOAD_JOB_MILLIS, 0L)
+
+        // What the family screens hold in memory belongs to this account too: the next account
+        // (joined in the same run of the app) must not start from this one's family.
+        com.wanderwildwood.ibasho.family.FamilyRepository.getInstance(context).forget()
     }
 
     /**
