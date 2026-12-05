@@ -557,3 +557,5 @@ Left (larger rethinks, not done tonight):
   before; untouched.
 - The setup guide behind "Set up without an invite" still leads with finding the phone.
 - README/PRIVACY.md were not updated to the new About wording.
+- rounds-check warns "has StoneTabs.kt but no 'stonetabs' flag in apps.tsv": apps.tsv is
+  outside this worktree, so the flag for ibasho is left for whoever merges this branch.
