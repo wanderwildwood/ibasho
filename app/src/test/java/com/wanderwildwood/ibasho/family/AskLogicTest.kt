@@ -225,6 +225,17 @@ class AskLogicTest {
         assertEquals(Line.NoAnswer, AskLogic.line(asked, null, now + 3 * 60_000))
     }
 
+    @Test fun anAskSaysNothingOnceTheirKeyChanged() {
+        val now = 1_000_000_000L
+        val asked = Asked(Outcome.ASKED, now)
+        // The row reads "Their key changed. Tap to check it." and shows no place: no "Asked, but
+        // no fresh place came yet" under it, early or late, answered or not.
+        assertNull(AskLogic.line(asked, Seen.KeyChanged, now + 3 * 60_000))
+        assertNull(AskLogic.line(asked, Seen.KeyChanged, now + 10_000))
+        // Once the key is checked and the place shows again, the ask's own line comes back.
+        assertEquals(Line.NoAnswer, AskLogic.line(asked, null, now + 3 * 60_000))
+    }
+
     // The follow-up looks stop with the screen and, back within two minutes, go on (hunt 12-05).
     @Test fun followUpsLeftAfterComingBack() {
         val t = 1_800_000_000_000L

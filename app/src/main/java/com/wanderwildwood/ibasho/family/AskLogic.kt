@@ -155,7 +155,10 @@ object AskLogic {
         val noPlace = seen == Seen.Paused || seen == Seen.NotSharing
         return when (asked.outcome) {
             Outcome.ASKED -> when {
-                seen == Seen.Paused -> null
+                // No place is shown for them now, and their status line says why (paused, or a
+                // changed key to check): "no fresh place came yet" would contradict it, even when
+                // they did answer (hunt 12-05 round 5).
+                seen == Seen.Paused || seen == Seen.KeyChanged -> null
                 isAnswered(asked, seen) ->
                     if (nowMillis - asked.atMillis < ANSWERED_SHOWN_MILLIS) Line.Answered else null
                 nowMillis - asked.atMillis >= FOLLOW_UP_MILLIS.last() -> Line.NoAnswer
