@@ -31,7 +31,9 @@ class AskLogicTest {
         assertEquals(Outcome.ON_ITS_OWN, AskLogic.standing(FamilyPerson("nina", "K", false, false, "no_push")))
         assertEquals(Outcome.ASKING_OFF, AskLogic.standing(FamilyPerson("nina", "K", false, false, "asking_off")))
         assertNull(AskLogic.standing(FamilyPerson("nina", "K", false, true, "can")))
-        assertNull(AskLogic.standing(FamilyPerson("nina", "K", false, false, "not_shared")))
+        // A press replaces an older ask's line for someone who paused or does not share.
+        assertEquals(Outcome.NOT_SHARING, AskLogic.standing(FamilyPerson("nina", "K", false, false, "not_shared")))
+        assertEquals(Outcome.PAUSED, AskLogic.standing(FamilyPerson("nina", "K", true, false, "paused")))
         assertNull(AskLogic.standing(FamilyPerson("nina", "K", false)))
     }
 
@@ -201,5 +203,18 @@ class AskLogicTest {
         assertFalse(HomeLogic.newHere(now, now - HomeLogic.NEW_HERE_MILLIS))
         // Unknown (joined before this was kept): the plain words.
         assertFalse(HomeLogic.newHere(now, 0))
+    }
+
+    @Test fun anOldAskSaysNothingOnceTheyPause() {
+        val now = 1_000_000_000L
+        val asked = Asked(Outcome.ASKED, now)
+        // Three minutes on, past the follow-ups: no place because they paused, not "no answer".
+        assertNull(AskLogic.line(asked, Seen.Paused, now + 3 * 60_000))
+        assertNull(AskLogic.line(asked, Seen.Paused, now + 10_000))
+        // Their status line already says it: no second line repeating it.
+        assertNull(AskLogic.line(Asked(Outcome.PAUSED, now), Seen.Paused, now))
+        assertNull(AskLogic.line(Asked(Outcome.NOT_SHARING, now), Seen.NotSharing, now))
+        // Without a place the ask is still waited for.
+        assertEquals(Line.NoAnswer, AskLogic.line(asked, null, now + 3 * 60_000))
     }
 }

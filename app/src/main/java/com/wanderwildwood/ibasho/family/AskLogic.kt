@@ -70,10 +70,15 @@ object AskLogic {
     /** Whether to offer asking this person: only when the server says it would wake their phone. */
     fun askable(person: FamilyPerson): Boolean = person.canAsk && person.askState == "can"
 
-    /** What to show for someone who cannot be asked, before anyone presses anything; null if askable or unknown. */
+    /**
+     * What pressing "Where are you now?" says for someone who cannot be asked, without asking;
+     * null if askable or unknown. A press notes it, so it replaces what an earlier ask said.
+     */
     fun standing(person: FamilyPerson): Outcome? = when (person.askState) {
         "no_push" -> Outcome.ON_ITS_OWN
         "asking_off" -> Outcome.ASKING_OFF
+        "paused" -> Outcome.PAUSED
+        "not_shared" -> Outcome.NOT_SHARING
         else -> null
     }
 
@@ -123,8 +128,14 @@ object AskLogic {
      */
     fun line(asked: Asked?, seen: Seen?, nowMillis: Long): Line? {
         if (asked == null || nowMillis - asked.atMillis > ASK_LIFE_MILLIS) return null
+        // Someone who has turned sharing off, or does not share with this phone, already reads
+        // so in their status line: a line saying it again adds nothing. An ask from before they
+        // paused says nothing more either ("no fresh place came yet" would contradict it). An
+        // ask to someone with no copy here yet is still waited for: their first place may come.
+        val noPlace = seen == Seen.Paused || seen == Seen.NotSharing
         return when (asked.outcome) {
             Outcome.ASKED -> when {
+                seen == Seen.Paused -> null
                 isAnswered(asked, seen) ->
                     if (nowMillis - asked.atMillis < ANSWERED_SHOWN_MILLIS) Line.Answered else null
                 nowMillis - asked.atMillis >= FOLLOW_UP_MILLIS.last() -> Line.NoAnswer
@@ -132,8 +143,8 @@ object AskLogic {
             }
             Outcome.ON_ITS_OWN -> Line.OnItsOwn
             Outcome.ASKING_OFF -> Line.AskingOff
-            Outcome.NOT_SHARING, Outcome.GONE -> Line.NotSharing
-            Outcome.PAUSED -> Line.Paused
+            Outcome.NOT_SHARING, Outcome.GONE -> if (noPlace) null else Line.NotSharing
+            Outcome.PAUSED -> if (noPlace) null else Line.Paused
             Outcome.TOO_SOON -> {
                 val left = ((asked.retryAtMillis - nowMillis + 999) / 1000).toInt()
                 // Once the wait is over, the line goes: pressing again will ask.

@@ -670,8 +670,8 @@
     <string name="person_not_sent_yet">No place sent to you yet. It comes with their phone\'s next update.</string>
     <!-- "Where are you now?": what asking one person found -->
     <string name="ask_line_waiting">Asked. Waiting for a fresh place.</string>
-    <string name="ask_line_answered">Sent a fresh place.</string>
-    <string name="ask_line_no_answer">Asked, but no fresh place came yet.</string>
+    <string name="ask_line_answered">Sent a fresh place</string>
+    <string name="ask_line_no_answer">Asked, but no fresh place came yet</string>
     <string name="ask_line_on_its_own">Updates on its own</string>
     <string name="ask_line_asking_off">Asking is off</string>
     <string name="ask_line_not_sharing">Not sharing with you</string>
