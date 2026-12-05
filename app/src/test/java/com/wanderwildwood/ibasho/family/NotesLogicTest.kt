@@ -125,6 +125,27 @@ class NotesLogicTest {
         assertNull(SteadyLogic.chosen(true, 45))
     }
 
+    // Hunt 7: the share switch (or a person's tick) turned sharing on with the regular upload off,
+    // and nothing was ever sent.
+    @Test fun sharingOnStartsTheRegularUpload() {
+        assertTrue(SteadyLogic.startUploads(turningOn = true, uploadsOn = false))
+        // A pace already in force is kept.
+        assertFalse(SteadyLogic.startUploads(turningOn = true, uploadsOn = true))
+        // Turning sharing off leaves the upload under Finding this phone alone.
+        assertFalse(SteadyLogic.startUploads(turningOn = false, uploadsOn = false))
+        assertFalse(SteadyLogic.startUploads(turningOn = false, uploadsOn = true))
+        assertEquals(30L, SteadyLogic.FAMILY_PACE_MINUTES)
+        assertTrue(SteadyLogic.FAMILY_PACE_MINUTES in SteadyLogic.EVERY_MINUTES)
+    }
+
+    // "Only when asked" only once the server holds a copy: before that every asker reads "not shared".
+    @Test fun onlyWhenAskedNeedsAPlaceSent() {
+        assertEquals(SteadyLogic.OffLine.NOT_SENT, SteadyLogic.offLine(askable = true, sentOnce = false))
+        assertEquals(SteadyLogic.OffLine.ONLY_WHEN_ASKED, SteadyLogic.offLine(askable = true, sentOnce = true))
+        assertEquals(SteadyLogic.OffLine.NOT_SENT, SteadyLogic.offLine(askable = false, sentOnce = true))
+        assertEquals(SteadyLogic.OffLine.NOT_SENT, SteadyLogic.offLine(askable = false, sentOnce = false))
+    }
+
     @Test fun motionIsRateLimited() {
         val gap = SteadyLogic.MOTION_GAP_MILLIS
         // Never uploaded: go.

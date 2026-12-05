@@ -114,6 +114,22 @@ class HomeLogicTest {
         assertEquals(MyPlace.Everyone, HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = true))
     }
 
+    // Hunt 7: sharing turned on after declining it at join, the regular upload off, nothing sent.
+    // "It goes as soon as this phone finds where it is" was untrue: nothing was set to find it.
+    @Test fun myPlaceWithNothingSetToSend() {
+        val present = listOf("Nina", "Tomas")
+        val mine = HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = false, uploadsOn = false)
+        assertEquals(MyPlace.NothingSet, mine)
+        assertTrue(HomeLogic.myPlaceFirst(mine))
+        // With the regular upload on it is only a matter of time.
+        assertEquals(MyPlace.NotSentYet, HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = false, uploadsOn = true))
+        // Once a place has gone, the upload being off is a choice ("only when asked").
+        assertEquals(MyPlace.Everyone, HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = true, uploadsOn = false))
+        // Location and the connection still come first.
+        assertEquals(MyPlace.CannotSend, HomeLogic.myPlace(true, emptySet(), present, everyone = true, canLocate = false, sentOnce = false, uploadsOn = false))
+        assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, emptySet(), present, sentOnce = false, uploadsOn = false))
+    }
+
     @Test fun attentionRowNotTwiceForLocation() {
         // Location refused while sharing, "Your place" line on screen: that line is enough.
         assertEquals(false, HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = true, placeLineShown = true))

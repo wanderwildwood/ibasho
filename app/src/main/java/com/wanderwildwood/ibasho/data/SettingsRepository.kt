@@ -284,6 +284,10 @@ class SettingsRepository private constructor(private val context: Context) {
         return@withContext hash
     }
 
+    /** The server has taken a place from this phone (the regular upload, or an answer to an ask). */
+    fun firstPlaceSent(): Boolean =
+        (get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong() > 0L
+
     fun serverAccountExists(): Boolean {
         // The SET_FMDSERVER_ID is remembered during logout.
         // Therefore, check both (to be sure).

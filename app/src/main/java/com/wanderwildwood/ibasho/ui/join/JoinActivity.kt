@@ -56,6 +56,7 @@ import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.InviteLink
 import com.wanderwildwood.ibasho.family.SteadySharing
+import com.wanderwildwood.ibasho.family.SteadyLogic
 import com.wanderwildwood.ibasho.permissions.BatteryOptimizationsPermission
 import com.wanderwildwood.ibasho.permissions.DoNotDisturbAccessPermission
 import com.wanderwildwood.ibasho.permissions.LocationPermission
@@ -634,9 +635,14 @@ private fun ShareStep(resumed: Int, onAllowLocation: () -> Unit, onDone: () -> U
                 val repo = FamilyRepository.getInstance(context)
                 // Everyone here now; anyone who joins later is asked about first.
                 repo.setEveryone(true)
+                // Turns the regular upload on at the family pace when it was off; an upload goes
+                // out at once.
                 repo.setSharing(true)
-                // Steady sharing at a family pace; an upload goes out at once.
-                SteadySharing.setEvery(context, SHARE_EVERY_MINUTES)
+                // Already on at another pace: the family pace, as before. (Setting the same pace
+                // again would put off the upload just started.)
+                if (SteadySharing.intervalMinutes(context) != SteadyLogic.FAMILY_PACE_MINUTES) {
+                    SteadySharing.setEvery(context, SteadyLogic.FAMILY_PACE_MINUTES)
+                }
                 onDone()
             } catch (e: Exception) {
                 context.log().w("Join", "Turning sharing on failed: ${e.message}")
@@ -674,6 +680,3 @@ private fun ShareStep(resumed: Int, onAllowLocation: () -> Unit, onDone: () -> U
         if (share && !canLocate) item { Other(R.string.join_share_allow_location, enabled = !busy, onClick = onAllowLocation) }
     }
 }
-
-/** How often a phone that joins from an invite sends its place: Life360-like, kind to the battery. */
-private const val SHARE_EVERY_MINUTES = 30L

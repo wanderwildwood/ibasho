@@ -118,6 +118,12 @@ object HomeLogic {
 
         /** Sharing is on and can send, but the server has not taken a place from this phone yet. */
         data object NotSentYet : MyPlace
+
+        /**
+         * Sharing is on, nothing has been sent yet, and the regular upload is off, so nothing will
+         * be until a pace is chosen (hunt 7: the line said it goes "as soon as it finds where it is").
+         */
+        data object NothingSet : MyPlace
     }
 
     /**
@@ -136,7 +142,8 @@ object HomeLogic {
      * the one sign that the family sees nothing of this phone (hunt 12-05), the same reason
      * newcomer questions come first. "No one chosen" is a choice and stays at the end.
      */
-    fun myPlaceFirst(mine: MyPlace): Boolean = mine == MyPlace.CannotSend || mine == MyPlace.ConnectionOff
+    fun myPlaceFirst(mine: MyPlace): Boolean =
+        mine == MyPlace.CannotSend || mine == MyPlace.ConnectionOff || mine == MyPlace.NothingSet
 
     /** Only people still on the server count; a name chosen once and gone since is left out. */
     fun myPlace(
@@ -147,6 +154,7 @@ object HomeLogic {
         canLocate: Boolean = true,
         sentOnce: Boolean = true,
         connectionOff: Boolean = false,
+        uploadsOn: Boolean = true,
     ): MyPlace {
         if (!sharing) return MyPlace.NotShared
         // Before location: turning the connection on is what lets anything go at all.
@@ -155,7 +163,7 @@ object HomeLogic {
         val names = present.filter { it in chosen }
         if (!everyone && names.isEmpty()) return MyPlace.NoOneChosen
         // "Shared with" only once a place has gone; until then the line says so (hunt 12-05).
-        if (!sentOnce) return MyPlace.NotSentYet
+        if (!sentOnce) return if (uploadsOn) MyPlace.NotSentYet else MyPlace.NothingSet
         return if (everyone) MyPlace.Everyone else MyPlace.SharedWith(names)
     }
 }

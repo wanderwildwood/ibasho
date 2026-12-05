@@ -203,8 +203,7 @@ private fun HomeScreen(resumes: Int) {
 private fun Context.open(cls: Class<*>) = startActivity(Intent(this, cls))
 
 /** Whether the server has taken a place from this phone at all. */
-private fun firstPlaceSent(settings: SettingsRepository): Boolean =
-    (settings.get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong() > 0L
+private fun firstPlaceSent(settings: SettingsRepository): Boolean = settings.firstPlaceSent()
 
 /**
  * A new install, before the setup guide has run: what this is, and the ways in. Joining from an
@@ -345,6 +344,7 @@ private fun People(resumes: Int) {
     val needsLocation = remember(resumes) { sharingNeedsLocation(context) }
     val canLocate = remember(resumes) { LocationPermission().isGranted(context) }
     val connectionOff = remember(resumes, clock) { ConnectionPause.isPaused(context) }
+    val uploadsOn = remember(resumes, look) { SteadySharing.uploadsOn(context) }
     var sentSeen by remember { mutableIntStateOf(0) }
     val sentOnce = remember(resumes, look, sentSeen) { firstPlaceSent(settings) }
     // "Not sent yet" turns into "shared with ..." when the first upload lands: a minute or so
@@ -392,7 +392,7 @@ private fun People(resumes: Int) {
             } else {
                 val rows = HomeLogic.order(l.rows, l.me)
                 val mine = HomeLogic.myPlace(
-                    sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce, connectionOff,
+                    sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce, connectionOff, uploadsOn,
                 )
                 val mineFirst = HomeLogic.myPlaceFirst(mine)
                 if (mineFirst) item {
@@ -482,6 +482,7 @@ private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
         HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
         HomeLogic.MyPlace.ConnectionOff -> stringResource(R.string.home_my_place_connection_off)
         HomeLogic.MyPlace.NotSentYet -> stringResource(R.string.home_my_place_not_sent)
+        HomeLogic.MyPlace.NothingSet -> stringResource(R.string.home_my_place_nothing_set)
         HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
         HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
         HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)

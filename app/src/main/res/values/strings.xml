@@ -823,6 +823,7 @@
     <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off, so the family sees your sharing as paused and can\'t ask where you are. Tap to open This phone, then turn on the Connection switch at the top.</string>
     <string name="family_share_connection_off_text">On, but the connection is turned off: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to open This phone, then turn on the Connection switch at the top.</string>
     <string name="home_my_place_not_sent">Your place: not sent yet. It goes to the family as soon as this phone finds where it is.</string>
+    <string name="home_my_place_nothing_set">Your place: not sent. This phone is set not to send it on its own. Tap to choose how often.</string>
     <string name="family_share_everyone">Everyone here now</string>
     <string name="invite_title">Invite someone</string>
     <string name="invite_text">Send an invite to someone you want here. On an Android phone with Whereabouts, its link opens the app with this server filled in, and they only choose a name.</string>

@@ -301,6 +301,12 @@ class FamilyRepository private constructor(private val context: Context) {
             isSharing = on
             // Whatever the connection switch owed the server is said by this pause.
             ConnectionPause.settled(context, null)
+            // With the regular upload off nothing would ever locate, so a phone with no last
+            // place would send nothing and could not be asked either (hunt 7). It starts at the
+            // family pace, as a join does, and sends a place at once.
+            if (SteadyLogic.startUploads(on, SteadySharing.uploadsOn(context))) {
+                SteadySharing.setEvery(context, SteadyLogic.FAMILY_PACE_MINUTES)
+            }
             if (on) shareNow()
         }
     }

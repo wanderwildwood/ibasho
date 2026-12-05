@@ -135,6 +135,30 @@ object SteadyLogic {
     val EVERY_MINUTES = listOf(15L, 30L, 60L)
 
     /**
+     * The pace sharing starts at when it turns on with the regular upload off, a join included:
+     * Life360-like, kind to the battery.
+     */
+    const val FAMILY_PACE_MINUTES = 30L
+
+    /**
+     * Whether turning sharing on also turns the regular upload on (at [FAMILY_PACE_MINUTES]).
+     * With it off, nothing would locate: a phone with no last place sent nothing, the server
+     * held no copy, so nobody could ask either (hunt 7). A pace already in force is kept.
+     */
+    fun startUploads(turningOn: Boolean, uploadsOn: Boolean): Boolean = turningOn && !uploadsOn
+
+    /** What the line under the paces says while the regular upload is off. */
+    enum class OffLine { ONLY_WHEN_ASKED, NOT_SENT }
+
+    /**
+     * "Only when asked" is true only while someone can ask ([askable]) and the server holds a
+     * copy from this phone ([sentOnce]): until one is sent the server answers "not shared" to
+     * every asker (hunt 7).
+     */
+    fun offLine(askable: Boolean, sentOnce: Boolean): OffLine =
+        if (askable && sentOnce) OffLine.ONLY_WHEN_ASKED else OffLine.NOT_SENT
+
+    /**
      * Which choice is in force, or null when uploads are off or the interval was set to something
      * else under Finding this phone (it is then shown as it is, and left alone).
      */

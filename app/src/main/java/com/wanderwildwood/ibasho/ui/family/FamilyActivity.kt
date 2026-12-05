@@ -124,6 +124,8 @@ private fun FamilyScreen() {
                 failedChange = true
             }
             sharing = repo.isSharing
+            // Turning sharing on can turn the regular upload on too (hunt 7).
+            steady = Steady.read(context)
             busy = false
             reloads++
         }
@@ -244,6 +246,8 @@ private data class Steady(
     val interval: Long,
     val motion: Boolean,
     val motionSensor: Boolean,
+    /** The server has taken a place from this phone; until then nobody can ask it. */
+    val sentOnce: Boolean,
 ) {
     companion object {
         fun read(context: android.content.Context) = Steady(
@@ -251,6 +255,7 @@ private data class Steady(
             SteadySharing.intervalMinutes(context),
             SteadySharing.motionOn(context),
             SteadySharing.hasMotionSensor(context),
+            SettingsRepository.getInstance(context).firstPlaceSent(),
         )
     }
 }
@@ -306,9 +311,10 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
         item {
             TextMMD(
                 when {
-                    !steady.uploadsOn && askable -> stringResource(R.string.steady_now_off)
-                    !steady.uploadsOn -> stringResource(R.string.steady_now_off_no_ask)
-                    else -> stringResource(R.string.steady_now_other, steady.interval.toInt())
+                    steady.uploadsOn -> stringResource(R.string.steady_now_other, steady.interval.toInt())
+                    SteadyLogic.offLine(askable, steady.sentOnce) == SteadyLogic.OffLine.ONLY_WHEN_ASKED ->
+                        stringResource(R.string.steady_now_off)
+                    else -> stringResource(R.string.steady_now_off_no_ask)
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
