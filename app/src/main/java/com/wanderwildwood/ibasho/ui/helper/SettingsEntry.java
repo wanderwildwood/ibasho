@@ -22,7 +22,7 @@ public class SettingsEntry {
 
     /** What a row opens. The list is matched on this, never on a row's position. */
     public enum Action {
-        SERVER, INVITE, FAMILY, PLACES, NOTES,
+        SERVER, INVITE, FAMILY, LET_ASK, PLACES, NOTES,
         THIS_PHONE, COMMANDS, ACCESS_CONTROL,
         LOCATION_SOURCES,
         EXPORT, IMPORT,
@@ -35,6 +35,8 @@ public class SettingsEntry {
             new Row(Action.SERVER, R.string.Settings_FMDServer, true),
             new Row(Action.INVITE, R.string.invite_title, false),
             new Row(Action.FAMILY, R.string.Settings_Family, false),
+            // A switch, not a way to a page (12-05: moved here from Sharing my place).
+            new Row(Action.LET_ASK, R.string.family_let_ask, false),
             new Row(Action.PLACES, R.string.places_title, false),
             new Row(Action.NOTES, R.string.notes_title, false),
             new Row(Action.THIS_PHONE, R.string.Settings_This_Phone, true),
@@ -84,19 +86,40 @@ public class SettingsEntry {
 
     public String label() { return string; }
 
+    /** True for the row that is an on/off switch rather than a way to another page. */
+    public boolean isSwitch() { return action == Action.LET_ASK; }
+
     /** True where this row begins a group (never the first row): it gets space above it. */
     public boolean startsGroup() { return startsGroup; }
 
-    /** The rows to draw. */
     public static List<SettingsEntry> getSettingsEntries(Context context) {
+        return getSettingsEntries(context, true);
+    }
+
+    /**
+     * The rows to draw. Inside This phone (its Settings tab) its own row is left out: it would
+     * open the screen it is on. The row after it then begins the group in its place.
+     */
+    public static List<SettingsEntry> getSettingsEntries(Context context, boolean withThisPhone) {
         List<SettingsEntry> entries = new ArrayList<>();
+        boolean carry = false;
         for (Row r : rows(BuildConfig.DEBUG)) {
             // Inviting needs a server account; without one the row is not shown.
             if (r.action == Action.INVITE
                     && !com.wanderwildwood.ibasho.data.SettingsRepository.Companion.getInstance(context).serverAccountExists()) {
                 continue;
             }
-            boolean starts = r.startsGroup && !entries.isEmpty();
+            // Asking needs family sharing: a server account on the current protocol.
+            if (r.action == Action.LET_ASK
+                    && !com.wanderwildwood.ibasho.family.FamilyRepository.Companion.getInstance(context).isAvailable()) {
+                continue;
+            }
+            if (r.action == Action.THIS_PHONE && !withThisPhone) {
+                carry = r.startsGroup;
+                continue;
+            }
+            boolean starts = (r.startsGroup || carry) && !entries.isEmpty();
+            carry = false;
             entries.add(new SettingsEntry(context, r, starts));
         }
         return entries;

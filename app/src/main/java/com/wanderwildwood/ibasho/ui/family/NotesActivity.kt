@@ -91,8 +91,7 @@ private fun NotesScreen(resumes: Int) {
     }
     val people = look?.rows.orEmpty()
         .filter { it.seen is Seen.Place }
-        .map { it.person.name }
-        .sortedBy { it.lowercase(Locale.ROOT) }
+        .sortedBy { it.shown.lowercase(Locale.ROOT) }
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
@@ -138,9 +137,10 @@ private fun NotesScreen(resumes: Int) {
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-            for (name in people) {
+            for (row in people) {
+                val name = row.person.name
                 item(key = name) {
-                    CheckRow(name, name !in muted, enabled = true) { tell ->
+                    CheckRow(row.shown, name !in muted, enabled = true) { tell ->
                         FamilyNotes.setMuted(context, name, !tell)
                         muted = FamilyNotes.muted(context)
                     }

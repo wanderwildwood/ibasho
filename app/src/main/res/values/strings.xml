@@ -37,6 +37,7 @@
     <!-- MainActivity -->
     <string name="bottom_nav_commands">Commands</string>
     <string name="bottom_nav_transports">Channels</string>
+    <string name="bottom_nav_settings">Settings</string>
 
     <!-- Settings (main screen, with the list) -->
     <string name="Settings_Settings">Settings</string>
@@ -121,7 +122,7 @@
     <string name="Settings_FMD_Server_General">General</string>
     <string name="Settings_FMD_Server_Server_URL">Server address:</string>
     <string name="Settings_FMD_Server_User_ID">Username:</string>
-    <string name="Settings_FMD_Server_Fingerprint">Account key:</string>
+    <string name="Settings_FMD_Server_Fingerprint">Key:</string>
     <string name="Settings_FMD_Server_Connection_Status">Connection:</string>
     <string name="Settings_FMD_Server_Connection_Status_Success">Working</string>
     <string name="Settings_FMDServer_Change_Password_Button">Change password</string>
@@ -618,7 +619,7 @@
     <string name="family_title">Sharing my place</string>
     <string name="family_share_my_place">Share where this phone was last</string>
     <string name="family_share_off_text">Off. No one in the family sees where this phone is. Turn it on to choose who may.</string>
-    <string name="family_share_on_text">On. The people ticked below see where this phone was last, sealed so only they can open it. No trail is kept. Someone new is asked about first, on the main screen.</string>
+    <string name="family_share_on_text">On. The people ticked below see where this phone was last, sealed so only they can open it. No trail is kept. Someone new in the family is ticked when this phone next looks, and can be unticked.</string>
     <string name="family_share_with_them">Share my place with them</string>
     <string name="family_saving">Saving…</string>
     <string name="family_change_failed">That did not reach the server. Try again when the phone is online.</string>
@@ -641,7 +642,7 @@
     <string name="family_seen_not_set_up">Has not set up sharing yet.</string>
     <string name="family_seen_key_changed">Their key changed, so their place is not shown.</string>
     <string name="family_seen_unreadable">What they shared could not be opened.</string>
-    <string name="family_key_changed_text">Their key is not the one this phone saw first. That happens when an account is deleted and made again under the same name; it could also mean the server is passing someone else off as them. Before you trust it, ask them to read out the sharing key at the foot of their Sharing my place screen (not the account key on their Server screen), and check it matches the new sharing key below.</string>
+    <string name="family_key_changed_text">Their key is not the one this phone saw first. That happens when an account is deleted and made again under the same name; it could also mean the server is passing someone else off as them. Before you trust it, ask them to read out the key at the foot of their Sharing my place screen, and check it matches the new key below.</string>
     <string name="family_trust">Trust their new key</string>
     <string name="family_trust_armed">Trust their new key — tap again</string>
 
@@ -694,8 +695,7 @@
     <string name="ask_channel">Asked where you are</string>
     <string name="ask_channel_description">A notification when someone you share with asks this phone for a fresh place.</string>
     <string name="family_let_ask">Let family ask where I am</string>
-    <string name="family_let_ask_note">The people you share with can ask this phone for a fresh place. It looks once and sends it to everyone you share with.</string>
-    <string name="family_let_ask_off_note">Off. Nobody can ask this phone for a fresh place; the people you share with see the place it sends on its own.</string>
+    <string name="family_let_ask_off_note">Asking is off: nobody can ask this phone for a fresh place, and the people you share with see the place it sends on its own. It is turned on under Settings, Let family ask where I am.</string>
     <string name="family_let_ask_no_push">This phone has no push connection, so nobody can ask it yet. It is set under Settings, Server.</string>
     <string name="home_welcome_title">Welcome</string>
     <string name="home_welcome_text">Whereabouts shows where your family is, and finds this phone if it goes missing. Nothing is shared until you choose to share it.</string>
@@ -741,8 +741,11 @@
     <string name="place_type_use">Use these</string>
     <string name="place_type_bad">Those are not coordinates. Write them as 37.3875, -122.0840.</string>
     <string name="place_size">Size</string>
-    <string name="place_size_note">Someone counts as there within this distance of the center. Larger catches a rough location; smaller tells near neighbors apart.</string>
     <string name="place_save">Save</string>
+    <string name="place_change_where">Change where</string>
+    <string name="place_where_choose">Where is the place?</string>
+    <string name="place_smaller">Smaller</string>
+    <string name="place_larger">Larger</string>
     <string name="place_needs_name">Give the place a name.</string>
     <string name="place_needs_center">Choose where the place is.</string>
     <string name="place_name_taken">Another place already has that name.</string>
@@ -793,10 +796,10 @@
     <!-- Settings as its own screen, and the old first screen behind it. -->
     <string name="Settings_This_Phone">Finding this phone</string>
     <string name="this_phone_title">This phone</string>
-    <string name="family_fingerprint">Sharing key: %1$s</string>
-    <string name="family_fingerprint_new">New sharing key: %1$s</string>
-    <string name="family_fingerprint_first">Sharing key this phone saw first: %1$s</string>
-    <string name="family_my_key">This phone\'s sharing key: %1$s. Someone checking your key compares it with this.</string>
+    <string name="family_fingerprint">Key: %1$s</string>
+    <string name="family_fingerprint_new">New key: %1$s</string>
+    <string name="family_fingerprint_first">Key this phone saw first: %1$s</string>
+    <string name="family_my_key">This phone\'s key: %1$s. Someone checking your key compares it with this.</string>
     <string name="person_key_changed">Their key changed, so their place is not shown.</string>
     <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
     <string name="about_write_to">Write to %1$s</string>
@@ -822,8 +825,8 @@
     <string name="home_join_invite">Join with an invite</string>
     <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
     <string name="home_my_place_everyone">Your place: shared with everyone here</string>
-    <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off, so the family sees your sharing as paused and can\'t ask where you are. Tap to open This phone, then turn on the Connection switch at the top.</string>
-    <string name="family_share_connection_off_text">On, but the connection is turned off: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to open This phone, then turn on the Connection switch at the top.</string>
+    <string name="home_my_place_connection_off">Your place: not sent. The connection is turned off, so the family sees your sharing as paused and can\'t ask where you are. Tap to turn it on.</string>
+    <string name="family_share_connection_off_text">On, but the connection is turned off: nothing is sent, and the family sees your sharing as paused until it is on again. Tap to turn it on.</string>
     <string name="home_my_place_not_sent">Your place: not sent yet. It goes to the family as soon as this phone finds where it is.</string>
     <string name="home_my_place_nothing_set">Your place: not sent. This phone is set not to send it on its own. Tap to choose how often.</string>
     <string name="family_share_everyone">Everyone here now</string>
@@ -832,9 +835,6 @@
     <string name="invite_token_field">Registration token</string>
     <string name="invite_token_note">The server\'s registration token, from whoever set the server up. It cannot be checked from here, so it stays on show: if an invite comes back refused, correct it here and send a new one.</string>
     <string name="invite_share_note">Your place is not shared with them on its own. When they join, your main screen asks whether to share with them. Anyone who has the message can make an account here, so send it only to the person you mean.</string>
-    <string name="home_newcomer">%1$s is new here. Share your place with %1$s?</string>
-    <string name="home_newcomer_share">Share</string>
-    <string name="home_newcomer_not_now">Not now</string>
     <string name="invite_iphone_title">For an iPhone</string>
     <string name="invite_iphone_text">An iPhone sends its place with the Overland app, through this server\'s Overland bridge. Whoever looks after the server makes the person\'s account on the bridge, which gives a link that sets Overland up in one tap; send them that link too.</string>
     <string name="invite_share">Share the invite</string>
@@ -852,7 +852,7 @@
     <string name="join_paste_field">Invite</string>
     <string name="join_paste_button">Paste what I copied</string>
     <string name="join_paste_wrong">There is no invite link in that. Copy the whole message and try again.</string>
-    <string name="join_name_text">The family\'s server is %1$s. Choose the name the others will see: one word works best, like a first name.</string>
+    <string name="join_name_text">The family\'s server is %1$s. Type your name as the others should see it, like Ada Whitlock, and a password of your own.</string>
     <string name="join_name_field">Your name</string>
     <string name="join_name_wrong">Use letters or numbers, up to %1$d of them.</string>
     <string name="join_button">Join</string>
@@ -862,13 +862,9 @@
     <string name="join_error_token">The server did not take the invite\'s registration token. It may have been typed wrong, or the server has a new one. Ask for a new invite.</string>
     <string name="join_error_name">The server would not take the name %1$s. Someone may have it already: try adding an initial, like Ada-W.</string>
     <string name="join_error_reach">Could not reach %1$s. Check that this phone is online, then try again.</string>
+    <string name="join_error_unsure">The server gave no clear answer, so joining starts over. Try again in a minute. If it then says your name is taken, add an initial, like Ada-W.</string>
     <string name="join_error_other">The server said no (%1$d). Try again later, or ask for a new invite.</string>
     <string name="join_password_title">You are in</string>
-    <string name="join_password_text">This phone made a password for you and keeps it, so you will not need to type it here.</string>
-    <string name="join_password_where">You need it to see the family on a computer, on the web page at %1$s, to sign this account in on another phone, or to log back in on this one after logging out. Write it down if you might need it.</string>
-    <string name="server_logout_password_title">Write down your password first</string>
-    <string name="server_logout_password_text">This phone made the password for this account and keeps the only copy. Logging out removes it from here, and you need it to log back in:\n\n%1$s</string>
-    <string name="join_password_again">It is shown again under Settings, Server.</string>
     <string name="join_not_now">Not now</string>
     <string name="join_open_settings">Open settings</string>
     <string name="join_location_title">Where this phone is</string>
@@ -885,7 +881,15 @@
     <string name="join_battery_text">Android pauses apps it thinks are idle. Let Whereabouts run in the background, or your place stops reaching the family.</string>
     <string name="join_battery_optimized">Android may pause it</string>
     <string name="join_battery_restricted">Restricted in the background</string>
-    <string name="join_name_seen_as">The others will see: %1$s</string>
+    <string name="join_name_seen_as">Your account on the server: %1$s</string>
+    <string name="join_password_field">Your password</string>
+    <string name="join_password_show">Show the password</string>
+    <string name="join_password_note">At least %1$d characters. You need it to see the family on a computer, on the web page, or to sign in on another phone. This phone does not keep it, so write it down if you might need it.</string>
+    <string name="join_password_empty">Type a password of your own, at least %1$d characters.</string>
+    <string name="join_password_short">The password needs at least %1$d characters.</string>
+    <string name="join_password_is_name">Use a password that is not your name.</string>
+    <string name="join_in_text">Your account %1$s is made on %2$s.</string>
+    <string name="join_in_next">Next come a few things this phone needs to share its place, one page each, and then whom to share with.</string>
     <string name="join_ring_title">Ringing when lost</string>
     <string name="join_ring_text">So this phone can be made to ring loudly from the server\'s web page when it is lost, even on silent. Android asks for two things, one page each: showing over other apps, and Do Not Disturb access. Sharing your place does not need them.</string>
     <string name="join_ring_none">Not allowed yet</string>
@@ -900,13 +904,10 @@
     <string name="join_duraspeed_note">Other apps cannot see that switch, so this page is shown once and not again.</string>
     <string name="join_share_title">Your place</string>
     <string name="join_share_everyone">Share my place with everyone here</string>
-    <string name="join_share_on_text">Everyone here now sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. When someone new joins, you are asked first. You can change this under Sharing my place.</string>
-    <string name="join_share_no_location_text">Sharing is on, but this phone may not use its location yet, so nothing is sent. Once it may, everyone here sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. When someone new joins, you are asked first. You can change this under Sharing my place.</string>
+    <string name="join_share_on_text">Everyone here now sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. Someone who joins later sees it too, and you see theirs. You can change this under Sharing my place.</string>
+    <string name="join_share_no_location_text">Sharing is on, but this phone may not use its location yet, so nothing is sent. Once it may, everyone here sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. Someone who joins later sees it too, and you see theirs. You can change this under Sharing my place.</string>
     <string name="join_share_allow_location">Allow location</string>
     <string name="join_share_off_text">Nobody sees your place. You can choose people under Sharing my place.</string>
     <string name="join_share_failed">Sharing could not be turned on just now. You can turn it on under Sharing my place.</string>
-    <string name="server_show_password">Show my password</string>
-    <string name="server_your_password">Your password</string>
-    <string name="server_show_password_text">%1$s\n\nThis phone made this password when it joined. You need it only for the web page on a computer, or to sign in on another phone.</string>
     <string name="join_finish_anyway">Go on without it</string>
 </resources>

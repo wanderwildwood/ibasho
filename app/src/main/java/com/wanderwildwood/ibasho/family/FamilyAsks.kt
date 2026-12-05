@@ -90,7 +90,8 @@ object FamilyAsks {
     /** "Ada asked where you are": one quiet note, replaced by the next. */
     private fun tell(context: Context, askers: List<String>) {
         if (askers.isEmpty()) return
-        val names = HomeLogic.joinNames(askers, context.getString(R.string.home_and))
+        val repo = FamilyRepository.getInstance(context)
+        val names = HomeLogic.joinNames(askers.map { repo.shownName(it) }, context.getString(R.string.home_and))
         val open = PendingIntent.getActivity(
             context, ID_ASKED,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

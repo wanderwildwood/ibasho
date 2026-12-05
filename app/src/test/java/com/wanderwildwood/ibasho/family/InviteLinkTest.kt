@@ -6,7 +6,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.security.SecureRandom
 
 class InviteLinkTest {
 
@@ -72,16 +71,5 @@ class InviteLinkTest {
         for (raw in listOf("Ada Whitlock", "Tomás Reyes", " Nina ", "a/b")) {
             assertTrue(InviteLink.cleanName(raw)!!.matches(Regex("[-_a-zA-Z0-9]{1,64}")))
         }
-    }
-
-    @Test fun passwordsAreLongReadableAndDifferent() {
-        val random = SecureRandom()
-        val a = InviteLink.makePassword(random)
-        val b = InviteLink.makePassword(random)
-        assertTrue(a.matches(Regex("[a-z3-9]{4}(-[a-z3-9]{4}){4}")))
-        assertEquals(24, a.length)
-        assertNotEquals(a, b)
-        // None of the letters easily misread on the panel.
-        assertFalse(a.any { it in "0o1liIs5z2" })
     }
 }

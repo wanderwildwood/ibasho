@@ -109,14 +109,16 @@ object FamilyNotes {
     /** The words of a note: a title, and a second line or null. */
     fun words(context: Context, note: Note, nowMillis: Long = System.currentTimeMillis()): Pair<String, String?> {
         val time = DateFormat.getTimeFormat(context).format(Date(note.fixMillisOf()))
+        // The name the family sees (12-05); the note itself keeps the account name.
+        val who = FamilyRepository.getInstance(context).shownName(note.person)
         return when (note) {
-            is Note.Arrived -> context.getString(R.string.notes_note_arrived, note.person, note.place) to
+            is Note.Arrived -> context.getString(R.string.notes_note_arrived, who, note.place) to
                 context.getString(R.string.notes_note_seen_at, time)
-            is Note.Left -> context.getString(R.string.notes_note_left, note.person, note.place) to
+            is Note.Left -> context.getString(R.string.notes_note_left, who, note.place) to
                 context.getString(R.string.notes_note_seen_at, time)
             is Note.BatteryLow -> {
                 val age = ageWords(context, nowMillis, note.fixMillis)
-                context.getString(R.string.notes_note_battery, note.person, note.battery) to
+                context.getString(R.string.notes_note_battery, who, note.battery) to
                     (note.place?.let { context.getString(R.string.notes_note_battery_last_at, it, age) }
                         ?: context.getString(R.string.notes_note_battery_last_seen, age))
             }

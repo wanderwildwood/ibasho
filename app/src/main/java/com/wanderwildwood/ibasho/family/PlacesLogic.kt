@@ -48,7 +48,19 @@ object PlacesLogic {
 
     /** The sizes offered, in meters. A few plain choices instead of a slider. */
     val RADII = listOf(100, 150, 300, 500, 1000)
-    const val DEFAULT_RADIUS = 150
+
+    /** 100 m (330 ft), the smallest: a house or a school, not the block around it (12-05). */
+    const val DEFAULT_RADIUS = 100
+
+    /**
+     * The size one step smaller ([by] -1) or larger (+1) than [radius], kept within [RADII]: the
+     * place editor's two buttons, so the five sizes fit on its one page (12-05). A size not in
+     * the list (from an older version) steps from the nearest one.
+     */
+    fun stepSize(radius: Int, by: Int): Int {
+        val here = RADII.indices.minBy { kotlin.math.abs(RADII[it] - radius) }
+        return RADII[(here + by).coerceIn(0, RADII.lastIndex)]
+    }
 
     /**
      * A place whose accuracy is worse than this says nothing about being inside or out: the last

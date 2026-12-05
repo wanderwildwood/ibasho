@@ -71,7 +71,9 @@ private fun InviteScreen() {
     val tokens = remember { RegistrationTokenRepository.getInstance(context) }
 
     val server = (settings.get(Settings.SET_FMDSERVER_URL) as String).trimEnd('/')
-    val me = settings.get(Settings.SET_FMDSERVER_ID) as String
+    // The invite says who it is from by the name the family sees (12-05), else the account.
+    val me = com.wanderwildwood.ibasho.family.FamilyRepository.getInstance(context).myShownName
+        .ifEmpty { settings.get(Settings.SET_FMDSERVER_ID) as String }
     if (!settings.serverAccountExists() || !InviteLink.isHttpsAddress(server)) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             TextMMD(stringResource(R.string.invite_no_server), style = MaterialTheme.typography.bodyLarge)

@@ -25,13 +25,16 @@ that place was sent, and their battery. Tap someone for their own screen.
 - **Sharing.** Under **Settings → Sharing my place** you choose who sees where this phone
   was last. Each time the phone sends its place (every 15 minutes, half hour or hour, as you
   set it), each person you ticked gets a copy sealed on the phone so only they can open it.
-  Only the last place is kept, never a trail. Someone new on the server is asked about on
-  the main screen ("Nina is new here. Share your place with Nina?"); nothing is shared with
-  them before you say so.
+  Only the last place is kept, never a trail. Everyone shares at once: someone new on the
+  server is ticked on your phone's next look, as their phone ticks everyone already there,
+  and you can untick anyone. Each place carries the name the family sees ("Ada Whitlock"),
+  sealed with it; the server's account name stays one word.
 - **Joining.** **Invite someone** sends one message with a link. The new person opens it in
-  Whereabouts (or pastes it under **Join with an invite**), types a name, and is in; their phone shares with everyone already there,
-  ticked for them, and they can untick anyone. The invite carries your server's registration
-  token, so send it only to the person you mean.
+  Whereabouts (or pastes it under **Join with an invite**), types their name and a password of
+  their own (at least 8 characters; the phone does not keep it), and is in; their phone shares
+  with everyone already there, ticked for them, and they can untick anyone. The invite carries
+  your server's registration token, and anyone who joins with it is shared with by everyone,
+  so send it only to the person you mean.
 - **Places.** Name Home, School and so on, from where you are, where someone is, or typed
   coordinates. The main screen then says "At School since 8:05 AM". Places live on each
   phone; nothing about them goes to the server.
@@ -43,7 +46,7 @@ that place was sent, and their battery. Tap someone for their own screen.
   shares with; the screen shows the newer place as it comes in, over the next two minutes or
   so. You can ask the same person once every two minutes. Only someone a phone shares with can ask
   it, the asked phone shows a notification ("Ada asked where you are"), and one switch, **Let
-  family ask where I am**, turns asking off. An iPhone sharing through the Overland app
+  family ask where I am** on the Settings list, turns asking off. An iPhone sharing through the Overland app
   cannot be woken, so it shows "Updates on its own". Asking needs a Whereabouts server that
   knows how; with any other server the button looks again at the newest places the server
   holds.

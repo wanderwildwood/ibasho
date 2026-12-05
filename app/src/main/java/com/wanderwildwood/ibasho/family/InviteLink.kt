@@ -2,7 +2,6 @@ package com.wanderwildwood.ibasho.family
 
 import java.net.URLDecoder
 import java.net.URLEncoder
-import java.security.SecureRandom
 
 /**
  * The invite: one link that carries what a new phone needs to join a family server, so the
@@ -93,14 +92,4 @@ object InviteLink {
         if (name.isEmpty() || name.length > NAME_MAX) return null
         return name
     }
-
-    // No 0/O, 1/l/I, 5/S or 2/Z: the password may be read off an e-ink screen and typed elsewhere.
-    private const val ALPHABET = "abcdefghjkmnpqrtuvwxy346789"
-
-    /**
-     * A strong password the phone makes and keeps itself: five groups of four, about 95 bits,
-     * so it can be read off the screen and typed on a computer for the web map.
-     */
-    fun makePassword(random: SecureRandom = SecureRandom()): String =
-        (1..5).joinToString("-") { (1..4).map { ALPHABET[random.nextInt(ALPHABET.length)] }.joinToString("") }
 }

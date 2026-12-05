@@ -367,6 +367,9 @@ class SettingsRepository private constructor(private val context: Context) {
         set(Settings.SET_FAMILY_ASKS_PENDING, "")
         set(Settings.SET_FAMILY_ASK_LOCATE_MILLIS, 0L)
         set(Settings.SET_JOIN_UNFINISHED, false)
+        // The name this account showed the family, and the names the others' places carried.
+        set(Settings.SET_FAMILY_SHOWN_NAME, "")
+        set(Settings.SET_FAMILY_NAMES, "")
         // Where people were is about this account's family; the named places stay on the phone.
         set(Settings.SET_PLACE_PRESENCE, "")
         set(Settings.SET_NOTES_MUTED, "")

@@ -89,8 +89,8 @@ public class Settings extends HashMap<Integer, Object> {
     // the same night: nothing is sealed to an account nobody on this phone chose. Only read once,
     // to turn an old "on" into ticks for the people then present.
     public static final int SET_FAMILY_SHARE_ALL = 138;
-    // The people this phone has already been asked about (or seen before asking began): anyone
-    // else on the server is new here, and the main screen asks before sharing with them.
+    // The people this phone has seen on the server: anyone else is new here, and is ticked on
+    // the next look (everyone shares at once, 12-05; FamilyLogic.welcome).
     public static final int SET_FAMILY_KNOWN = 139;
     // When this phone first looked at its family on this account (about when it joined), so
     // people who have not sent a place since read gentler than "Not sharing with you".
@@ -106,6 +106,12 @@ public class Settings extends HashMap<Integer, Object> {
     // permission pages and "share with everyone here" are not done yet. The main screen then
     // offers "Finish setting up", and the wizard picks up where it stopped.
     public static final int SET_JOIN_UNFINISHED = 144;
+    // Names the family sees (12-05): this account's own ("Ada Whitlock"; the server's account
+    // name stays one word), sealed inside each shared place so the server never needs it; and
+    // the names the others' places carried, by account name (JSON map), so a person keeps
+    // their name on screen when no place of theirs is open. Empty: the account name is shown.
+    public static final int SET_FAMILY_SHOWN_NAME = 145;
+    public static final int SET_FAMILY_NAMES = 146;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -205,6 +211,8 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_NOTES_MUTED:
                 case SET_NOTES_BATTERY_WARNED:
                 case SET_FAMILY_ASKS_PENDING:
+                case SET_FAMILY_SHOWN_NAME:
+                case SET_FAMILY_NAMES:
                     return "";
                 case SET_FMDSERVER_LAST_CMD_MILLIS:
                 case SET_FMDSERVER_LAST_UPLOAD_JOB_MILLIS:

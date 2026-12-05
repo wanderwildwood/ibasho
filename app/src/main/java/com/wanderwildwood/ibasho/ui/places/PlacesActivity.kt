@@ -85,8 +85,10 @@ private fun PlacesScreen(resumes: Int) {
     val places = remember(resumes) { PlacesLogic.ordered(repo.places) }
     // Who is where, from the main screen's last look; this screen asks the server nothing.
     val who = remember(resumes) {
-        placesNow(context, FamilyRepository.getInstance(context).lastLook)
-            .entries.groupBy({ it.value.place.id }, { it.key })
+        val family = FamilyRepository.getInstance(context)
+        // By the names the family sees (12-05), not the account names.
+        placesNow(context, family.lastLook)
+            .entries.groupBy({ it.value.place.id }, { family.shownName(it.key) })
             .mapValues { (_, names) -> names.sortedBy { it.lowercase(Locale.ROOT) } }
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }

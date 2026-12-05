@@ -11,21 +11,25 @@ sent to this project, and there is no account with anyone but your own server.
   [Whereabouts server](https://github.com/wanderwildwood/ibasho-server)). Locations are
   encrypted on the phone before they leave, with a password chosen on the device, so the
   server stores them without being able to read them.
-- **Others on your server**, only if you turn on Sharing my place and tick them. Each time the phone
-  uploads its place, each person ticked gets a copy of that last location record, sealed on
-  the phone so that only they can open it: the place with its accuracy, altitude, speed and
-  heading, how it was found (satellites or network), the phone's battery level and the time.
+- **Others on your server**, only if you turn on Sharing my place and tick them. Someone who
+  joins your server later is ticked on this phone's next look; you can untick them. Each time
+  the phone uploads its place, each person ticked gets a copy of that last location record,
+  sealed on the phone so that only they can open it: the place with its accuracy, altitude,
+  speed and heading, how it was found (satellites or network), the phone's battery level, the
+  time, and the name you joined with as the family sees it (the server keeps only the one-word
+  account name).
   Only the last place is kept, never a trail. The server cannot read the copies, but it learns
   whom you share with and when each place was taken, not where.
 - **"Where are you now?"** Someone you share with can ask this phone for a fresh place,
-  unless you turn **Let family ask where I am** off. The server wakes the phone with the same
+  unless you turn **Let family ask where I am** off (on the Settings list). The server wakes the phone with the same
   empty push a command uses; the phone takes one fresh fix and shares it as above, with
   everyone you share with, and shows a notification saying who asked. The server keeps who
   asked whom, and when, for ten minutes, and never the place. When you ask someone, the
   same is kept about you.
 - **Named places and notes** stay on this phone. Home, School and the rest are never sent
-  to the server or to anyone else (a backup you export yourself includes them, but not
-  where each person was last seen or who asked lately), and arrive and leave notes are worked
+  to the server or to anyone else. A backup you export yourself includes them, and also
+  which named place each person was last seen at and since when, and the names the family
+  shows (not who asked lately), so keep the backup file somewhere private. Arrive and leave notes are worked
   out on the phone from the places the others already share with you.
 - **Invites.** An invite is a message you send yourself, through the app you pick. It carries
   your server's address and its registration token, so anyone who has it can make an account there.

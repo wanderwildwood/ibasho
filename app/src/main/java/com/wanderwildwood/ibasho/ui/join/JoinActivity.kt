@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import com.mudita.mmd.components.buttons.ButtonMMD
@@ -50,7 +53,6 @@ import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.wanderwildwood.ibasho.R
-import com.wanderwildwood.ibasho.data.EncryptedSettingsRepository
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyRepository
@@ -79,10 +81,10 @@ import kotlinx.coroutines.launch
 /**
  * Joining a family from an invite, the way Life360's "join a circle" works (decided 2026-12-05:
  * as easy as possible to set up). The invite link fills in the server and its registration
- * token; the person types only their name. The phone makes a strong password itself and keeps
- * it; then each permission the family needs is asked once, on its own page, with one tap to the
- * page that grants it, and a page already granted is skipped. It ends on sharing with everyone
- * here, ticked, and lands on the family.
+ * token; the person types their name as the family should see it and a password of their own
+ * (12-05: the phone no longer makes one). Then each permission the family needs is asked once,
+ * on its own page, with one tap to the page that grants it, and a page already granted is
+ * skipped. It ends on sharing with everyone here, ticked, and lands on the family.
  *
  * Opened by the invite link (`…/whereabouts/join#…` or `ibasho://join#…`), or from the welcome
  * screen, where the invite can be pasted.
@@ -215,8 +217,8 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
     }
 
     // Back walks back through the permission pages, but never to before the account was made.
-    // On the password page it stays put: leaving there skipped the permissions and sharing
-    // (hunt 12-05), and the page's one way on is Next. While joining it waits for the answer.
+    // On "You are in" it leaves the wizard for the main screen (12-05), which offers "Joining is
+    // not finished. Tap to go on" until the last page is reached. While joining it waits.
     BackHandler {
         when (step) {
             Step.PASTE -> activity.finish()
@@ -225,7 +227,7 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
                 start == Step.PASTE -> step = Step.PASTE
                 else -> activity.finish()
             }
-            Step.PASSWORD -> Unit
+            Step.PASSWORD -> activity.land()
             Step.LOCATION -> if (locationAgain) nextAfter(Step.LOCATION) else {
                 step = AFTER.take(AFTER.indexOf(step)).lastOrNull { needed(activity, it) } ?: Step.PASSWORD
             }
@@ -351,11 +353,14 @@ private fun PasteStep(text: String, onText: (String) -> Unit, onInvite: (InviteL
     }
 }
 
-/** The one thing typed: the name the others will see. Joining happens here. */
+/** What is typed: the name the others will see, and a password of the person's own. Joining happens here. */
 @Composable
 private fun NameStep(server: String, token: String, from: String, joining: JoinRun.State, onJoined: () -> Unit) {
     val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
+    // Kept only while this page is open: never saved anywhere (not even for a turn of the screen).
+    var password by remember { mutableStateOf("") }
+    var showPassword by rememberSaveable { mutableStateOf(false) }
     // The join runs outside this screen (JoinRun), so a screen turned or reopened while it runs
     // shows it still running and takes its answer.
     val busy = joining == JoinRun.State.Busy
@@ -366,6 +371,7 @@ private fun NameStep(server: String, token: String, from: String, joining: JoinR
         when (joining) {
             JoinRun.State.Joined -> {
                 JoinRun.seen()
+                password = ""
                 onJoined()
             }
             is JoinRun.State.Failed -> {
@@ -377,19 +383,31 @@ private fun NameStep(server: String, token: String, from: String, joining: JoinR
     }
 
     fun join() {
-        val clean = InviteLink.cleanName(name)
-        if (clean == null) {
+        val names = JoinLogic.names(name)
+        if (names == null) {
             problem = context.getString(R.string.join_name_wrong, InviteLink.NAME_MAX)
             return
         }
+        val bad = JoinLogic.passwordProblem(password, name)
+        if (bad != null) {
+            problem = context.getString(
+                when (bad) {
+                    JoinLogic.PasswordProblem.EMPTY -> R.string.join_password_empty
+                    JoinLogic.PasswordProblem.TOO_SHORT -> R.string.join_password_short
+                    JoinLogic.PasswordProblem.SAME_AS_NAME -> R.string.join_password_is_name
+                },
+                JoinLogic.MIN_PASSWORD,
+            )
+            return
+        }
         problem = null
-        JoinRun.start(context, server, token, clean)
+        JoinRun.start(context, server, token, names.account, names.shown, password)
     }
 
     Page(footer = {
         problem?.let { TextMMD(it, fontWeight = FontWeight.Bold) }
         if (busy) TextMMD(stringResource(R.string.join_joining))
-        Main(R.string.join_button, enabled = !busy && name.isNotBlank()) { join() }
+        Main(R.string.join_button, enabled = !busy && name.isNotBlank() && password.isNotEmpty()) { join() }
     }) {
         item {
             Heading(
@@ -409,11 +427,32 @@ private fun NameStep(server: String, token: String, from: String, joining: JoinR
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             )
         }
-        // The server takes letters, numbers and "-" only: say what the others will see.
-        val seenAs = InviteLink.cleanName(name)
-        if (seenAs != null && seenAs != name.trim()) {
-            item { Body(stringResource(R.string.join_name_seen_as, seenAs)) }
+        // The server takes one word of letters, numbers and "-": say what it keeps.
+        val names = JoinLogic.names(name)
+        if (names != null && names.account != names.shown) {
+            item { Body(stringResource(R.string.join_name_seen_as, names.account)) }
         }
+        item {
+            TextFieldMMD(
+                modifier = Modifier.fillMaxWidth(),
+                value = password,
+                onValueChange = { password = it; problem = null },
+                label = { TextMMD(stringResource(R.string.join_password_field)) },
+                singleLine = true,
+                enabled = !busy,
+                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            )
+        }
+        item {
+            CheckRow(
+                text = stringResource(R.string.join_password_show),
+                checked = showPassword,
+                enabled = !busy,
+                onChange = { showPassword = it },
+            )
+        }
+        item { Body(stringResource(R.string.join_password_note, JoinLogic.MIN_PASSWORD)) }
         item { Body(stringResource(R.string.join_privacy_text)) }
         item {
             Other(R.string.join_privacy_button) {
@@ -423,21 +462,18 @@ private fun NameStep(server: String, token: String, from: String, joining: JoinR
     }
 }
 
-/** The password, shown once, with where it matters. */
+/** "You are in": the account is made; the permissions and sharing come next. */
 @Composable
 private fun PasswordStep(server: String, onNext: () -> Unit) {
     val context = LocalContext.current
-    val password = EncryptedSettingsRepository.getInstance(context).getAccountPassword()
+    val settings = SettingsRepository.getInstance(context)
     // A join picked up again after the app was closed has no link: the address is the saved one.
-    val shown = server.ifBlank {
-        SettingsRepository.getInstance(context).get(Settings.SET_FMDSERVER_URL) as String
-    }
+    val shown = server.ifBlank { settings.get(Settings.SET_FMDSERVER_URL) as String }
+    val account = settings.get(Settings.SET_FMDSERVER_ID) as String
     Page(footer = { Main(R.string.setup_next, onClick = onNext) }) {
         item { Heading(stringResource(R.string.join_password_title)) }
-        item { Body(stringResource(R.string.join_password_text)) }
-        item { TextMMD(password, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge) }
-        item { Body(stringResource(R.string.join_password_where, InviteLink.hostOf(shown))) }
-        item { Body(stringResource(R.string.join_password_again)) }
+        item { Body(stringResource(R.string.join_in_text, account, InviteLink.hostOf(shown))) }
+        item { Body(stringResource(R.string.join_in_next)) }
     }
 }
 
@@ -633,7 +669,7 @@ private fun ShareStep(resumed: Int, onAllowLocation: () -> Unit, onDone: () -> U
         scope.launch {
             try {
                 val repo = FamilyRepository.getInstance(context)
-                // Everyone here now; anyone who joins later is asked about first.
+                // Everyone here now; anyone who joins later is ticked on a later look.
                 repo.setEveryone(true)
                 // Turns the regular upload on at the family pace when it was off; an upload goes
                 // out at once.

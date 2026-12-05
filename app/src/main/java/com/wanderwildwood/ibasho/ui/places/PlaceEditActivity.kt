@@ -3,13 +3,15 @@ package com.wanderwildwood.ibasho.ui.places
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -44,7 +46,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
-import com.mudita.mmd.components.radio_button.RadioButtonMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
@@ -159,11 +160,13 @@ private fun EditScreen(start: Start, done: () -> Unit) {
     var cFrom by rememberSaveable { mutableStateOf(start.center?.from?.name) }
     var cWho by rememberSaveable { mutableStateOf(start.center?.who.orEmpty()) }
     var cMillis by rememberSaveable { mutableStateOf(start.center?.millis ?: 0L) }
-    var typing by rememberSaveable { mutableStateOf(false) }
-    var typed by rememberSaveable { mutableStateOf("") }
-    var typedBad by rememberSaveable { mutableStateOf(false) }
+    // The editor is one page (12-05): name, where, size, Save. Choosing where is its own page,
+    // opened from "Change where" and left with the choice made, or with Back.
+    var choosing by rememberSaveable { mutableStateOf(false) }
     var finding by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<Int?>(null) }
+    // A new place with no center starts from where this phone is now, once.
+    var looked by rememberSaveable { mutableStateOf(start.center != null) }
 
     fun setCenter(lat: Double, lon: Double, from: From, who: String = "", millis: Long = 0L) {
         cLat = lat
@@ -172,41 +175,52 @@ private fun EditScreen(start: Start, done: () -> Unit) {
         cWho = who
         cMillis = millis
         problem = null
+        choosing = false
     }
 
-    val look = family.lastLook
-    val others = remember(look) {
-        look?.rows.orEmpty()
-            .filter { it.person.name != look?.me && it.seen is Seen.Place }
-            .sortedBy { it.person.name.lowercase(Locale.ROOT) }
+    fun findMe() {
+        finding = true
+        problem = null
+        choosing = false
+        scope.launch {
+            when (val r = OneFix.get(context)) {
+                is OneFix.Result.Fresh -> setCenter(r.lat, r.lon, From.ME_NOW)
+                is OneFix.Result.Known -> setCenter(r.lat, r.lon, From.ME_KNOWN, millis = r.millis)
+                OneFix.Result.NoPermission -> problem = R.string.place_no_permission
+                OneFix.Result.Nothing -> problem = R.string.place_no_fix
+            }
+            finding = false
+        }
     }
+
+    LaunchedEffect(Unit) {
+        if (!looked) {
+            looked = true
+            findMe()
+        }
+    }
+
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
-    val list = rememberLazyListState()
-    val nameFocus = remember { FocusRequester() }
-    val typedFocus = remember { FocusRequester() }
-    // The typed-coordinates field's place in the list below: the name, "Where", where it stands,
-    // "Where I am now", one button per person, then the field. Keep in step with the items.
-    val typedIndex = 4 + others.size
-    // "Type the coordinates" opens the field at the top of the page with the keyboard up, so
-    // what is typed and "Use these coordinates" stay above the keyboard; laid out where the
-    // button was, the field sat under it and was typed blind (hunt 12-05).
-    LaunchedEffect(typing) {
-        if (!typing) return@LaunchedEffect
-        list.scrollToItem(typedIndex)
-        withFrameNanos { }
-        runCatching { typedFocus.requestFocus() }
+    if (choosing) {
+        BackHandler { choosing = false }
+        WhereChooser(
+            onMe = { findMe() },
+            onPerson = { lat, lon, who, millis -> setCenter(lat, lon, From.PERSON, who, millis) },
+            onTyped = { lat, lon -> setCenter(lat, lon, From.TYPED) },
+        )
+        return
     }
-    // A problem shows next to what it is about, never in the Save button's place: one about the
-    // name under the name field, one about the center under "Where" (hunt 12-05: a message above
-    // Save pushed Save to the next page, with the field two pages back).
+
+    val nameFocus = remember { FocusRequester() }
+    // A problem shows next to what it is about: one about the name under the name field, one
+    // about the center under "Where".
     val nameProblem = problem?.takeIf { it == R.string.place_needs_name || it == R.string.place_name_taken }
     val whereProblem = problem?.takeIf { nameProblem == null }
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
-        state = list,
         contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -225,11 +239,12 @@ private fun EditScreen(start: Start, done: () -> Unit) {
             }
         }
 
-        item { Heading(R.string.place_where) }
+        // Where, said in words, and one button to change it.
         item {
             val lat = cLat
             val lon = cLon
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Heading(R.string.place_where)
                 if (finding) {
                     TextMMD(stringResource(R.string.place_finding), style = MaterialTheme.typography.bodyLarge)
                 } else if (lat == null || lon == null) {
@@ -243,99 +258,39 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                             From.ME_KNOWN -> stringResource(R.string.place_where_me_known, ageText(cMillis))
                             From.PERSON -> stringResource(R.string.place_where_person, cWho, ageText(cMillis))
                             From.TYPED -> stringResource(R.string.place_where_typed)
-                        },
+                        } + " " + HomeLogic.rounded(lat, lon),
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    TextMMD(HomeLogic.rounded(lat, lon))
                 }
                 whereProblem?.let { TextMMD(stringResource(it), fontWeight = FontWeight.Bold) }
-            }
-        }
-        item {
-            WideButton(R.string.place_use_me, enabled = !finding) {
-                finding = true
-                problem = null
-                scope.launch {
-                    when (val r = OneFix.get(context)) {
-                        is OneFix.Result.Fresh -> setCenter(r.lat, r.lon, From.ME_NOW)
-                        is OneFix.Result.Known -> setCenter(r.lat, r.lon, From.ME_KNOWN, millis = r.millis)
-                        OneFix.Result.NoPermission -> problem = R.string.place_no_permission
-                        OneFix.Result.Nothing -> problem = R.string.place_no_fix
-                    }
-                    finding = false
-                }
-            }
-        }
-        others.forEach { row ->
-            val seen = row.seen as Seen.Place
-            item {
-                OutlinedButtonMMD(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    enabled = !finding,
-                    onClick = { setCenter(seen.lat, seen.lon, From.PERSON, row.person.name, seen.unixMillis) },
-                ) { TextMMD(stringResource(R.string.place_use_person, row.person.name)) }
-            }
-        }
-        if (!typing) {
-            item { WideButton(R.string.place_type, enabled = !finding) { typing = true } }
-        } else {
-            item {
-                TextFieldMMD(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(typedFocus)
-                        // A tap back into the field later brings it up the same way.
-                        .onFocusChanged { if (it.isFocused) scope.launch { list.scrollToItem(typedIndex) } },
-                    value = typed,
-                    onValueChange = { typed = it; typedBad = false },
-                    label = { TextMMD(stringResource(R.string.place_type_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
-                )
-            }
-            if (typedBad) item { TextMMD(stringResource(R.string.place_type_bad), fontWeight = FontWeight.Bold) }
-            item {
-                WideButton(R.string.place_type_use, enabled = typed.isNotBlank()) {
-                    val p = PlacesLogic.parseCoordinates(typed)
-                    if (p == null) {
-                        typedBad = true
-                    } else {
-                        setCenter(p.first, p.second, From.TYPED)
-                        typing = false
-                        typed = ""
-                        // Back to "Where", which now shows what was typed.
-                        scope.launch { list.scrollToItem(1) }
-                    }
-                }
+                WideButton(R.string.place_change_where, enabled = !finding) { choosing = true }
             }
         }
 
-        // The heading and its five sizes are one row, so a page never ends on "Size" alone with
-        // the choices on the next (hunt 12-05; as "How often" on Sharing my place). About 300 dp:
-        // it fits any page.
+        // The size, one step at a time: the five sizes as a list took a page of their own.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Heading(R.string.place_size)
-                PlacesLogic.RADII.forEach { r ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clickable { radius = r },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButtonMMD(selected = radius == r, onClick = { radius = r })
-                        TextMMD(
-                            sizeText(r, miles),
-                            modifier = Modifier.padding(start = 8.dp),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (radius == r) FontWeight.Bold else FontWeight.Normal,
-                        )
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextMMD(
+                        sizeText(radius, miles),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    OutlinedButtonMMD(
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        enabled = radius != PlacesLogic.RADII.first(),
+                        onClick = { radius = PlacesLogic.stepSize(radius, -1) },
+                    ) { TextMMD(stringResource(R.string.place_smaller)) }
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedButtonMMD(
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        enabled = radius != PlacesLogic.RADII.last(),
+                        onClick = { radius = PlacesLogic.stepSize(radius, +1) },
+                    ) { TextMMD(stringResource(R.string.place_larger)) }
                 }
             }
         }
-        item { TextMMD(stringResource(R.string.place_size_note), style = MaterialTheme.typography.bodyMedium) }
 
         item {
             WideButton(R.string.place_save, enabled = !finding) {
@@ -348,15 +303,8 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                     PlacesLogic.nameTaken(repo.places, clean, start.place?.id) -> R.string.place_name_taken
                     else -> null
                 }
-                // Back to the page with the problem on it: the name field (focused, to type) or
-                // "Where".
-                when (problem) {
-                    null -> Unit
-                    R.string.place_needs_name, R.string.place_name_taken -> scope.launch {
-                        list.scrollToItem(0)
-                        runCatching { nameFocus.requestFocus() }
-                    }
-                    else -> scope.launch { list.scrollToItem(1) }
+                if (problem == R.string.place_needs_name || problem == R.string.place_name_taken) {
+                    runCatching { nameFocus.requestFocus() }
                 }
                 if (problem == null && lat != null && lon != null) {
                     repo.save(
@@ -383,6 +331,87 @@ private fun EditScreen(start: Start, done: () -> Unit) {
                         }
                     },
                 ) { TextMMD(stringResource(if (armed) R.string.place_delete_armed else R.string.place_delete)) }
+            }
+        }
+    }
+}
+
+/**
+ * Where the place is: where this phone is now, where someone in the family was last, or typed
+ * coordinates. Its own page, so the editor stays one page; a choice goes straight back.
+ */
+@Composable
+private fun WhereChooser(
+    onMe: () -> Unit,
+    onPerson: (Double, Double, String, Long) -> Unit,
+    onTyped: (Double, Double) -> Unit,
+) {
+    val context = LocalContext.current
+    val family = remember { FamilyRepository.getInstance(context) }
+    val scope = rememberCoroutineScope()
+    val look = family.lastLook
+    val others = remember(look) {
+        look?.rows.orEmpty()
+            .filter { it.person.name != look?.me && it.seen is Seen.Place }
+            .sortedBy { it.shown.lowercase(Locale.ROOT) }
+    }
+    var typing by rememberSaveable { mutableStateOf(false) }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var typedBad by rememberSaveable { mutableStateOf(false) }
+    val list = rememberLazyListState()
+    val typedFocus = remember { FocusRequester() }
+    // The typed-coordinates field's place in the list: the heading, "Where I am now", one
+    // button per person, then the field. Keep in step with the items.
+    val typedIndex = 2 + others.size
+    // "Type the coordinates" opens the field at the top of the page with the keyboard up, so
+    // what is typed and "Use these" stay above the keyboard (hunt 12-05).
+    LaunchedEffect(typing) {
+        if (!typing) return@LaunchedEffect
+        list.scrollToItem(typedIndex)
+        withFrameNanos { }
+        runCatching { typedFocus.requestFocus() }
+    }
+
+    PagedColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = list,
+        contentPadding = PaddingValues(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item { Heading(R.string.place_where_choose) }
+        item { WideButton(R.string.place_use_me) { onMe() } }
+        others.forEach { row ->
+            val seen = row.seen as Seen.Place
+            item {
+                OutlinedButtonMMD(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    onClick = { onPerson(seen.lat, seen.lon, row.shown, seen.unixMillis) },
+                ) { TextMMD(stringResource(R.string.place_use_person, row.shown)) }
+            }
+        }
+        if (!typing) {
+            item { WideButton(R.string.place_type) { typing = true } }
+        } else {
+            item {
+                TextFieldMMD(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(typedFocus)
+                        // A tap back into the field later brings it up the same way.
+                        .onFocusChanged { if (it.isFocused) scope.launch { list.scrollToItem(typedIndex) } },
+                    value = typed,
+                    onValueChange = { typed = it; typedBad = false },
+                    label = { TextMMD(stringResource(R.string.place_type_label)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
+                )
+            }
+            if (typedBad) item { TextMMD(stringResource(R.string.place_type_bad), fontWeight = FontWeight.Bold) }
+            item {
+                WideButton(R.string.place_type_use, enabled = typed.isNotBlank()) {
+                    val p = PlacesLogic.parseCoordinates(typed)
+                    if (p == null) typedBad = true else onTyped(p.first, p.second)
+                }
             }
         }
     }

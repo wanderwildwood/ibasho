@@ -32,9 +32,8 @@ data class SharePlan(
 object FamilyLogic {
 
     /**
-     * "Everyone here" is a tick for each person present when it is set, never a standing rule:
-     * an account that appears on the server later gets nothing until someone on this phone
-     * chooses it (PLAN-family.md: the server cannot add a viewer).
+     * "Everyone here now" ticks (or unticks) each person present. Someone who makes an account
+     * later is ticked by [welcome] on this phone's next look, not by this.
      */
     fun withEveryone(me: String, present: List<String>, chosen: Set<String>, on: Boolean): Set<String> {
         val others = present.filter { it != me }.toSet()
@@ -47,14 +46,22 @@ object FamilyLogic {
         return others.isNotEmpty() && others.all { it in chosen }
     }
 
+    /** The ticks and the people seen after [welcome]; [added] were ticked just now. */
+    data class Welcomed(val chosen: Set<String>, val known: Set<String>, val added: List<String>)
+
     /**
-     * People on the server this phone has not been asked about yet, in name order. [known] null
-     * means asking has not begun on this phone: nobody is new then (the caller notes everyone).
-     * Someone already ticked is not asked about.
+     * Everyone shares at once (decided 12-05): someone new on the server is ticked on this
+     * phone's next look, with no question, as the newcomer's own phone ticks everyone already
+     * here when it joins. "New" means never seen on this phone ([known]); someone seen before
+     * and unticked by hand stays unticked. [known] null means this phone has not begun keeping
+     * the list (an update from an older version): everyone present is noted as seen, and
+     * nobody is ticked for them, so ticks taken off by hand before the update stay off.
      */
-    fun newcomers(me: String, present: List<String>, known: Set<String>?, chosen: Set<String>): List<String> {
-        if (known == null) return emptyList()
-        return present.filter { it != me && it !in known && it !in chosen }.sorted()
+    fun welcome(me: String, present: List<String>, known: Set<String>?, chosen: Set<String>): Welcomed {
+        val others = present.filter { it != me }
+        if (known == null) return Welcomed(chosen, others.toSet(), emptyList())
+        val added = others.filter { it !in known && it !in chosen }.distinct().sorted()
+        return Welcomed(chosen + added, known + others, added)
     }
 
     /**
@@ -182,4 +189,37 @@ object FamilyLogic {
         data class Hours(val n: Int) : Age
         data class Date(val millis: Long) : Age
     }
+
+    // ----- shown names (12-05) -----
+
+    /** The longest name taken from someone else's place. */
+    const val SHOWN_NAME_MAX = 40
+
+    /**
+     * The place this phone seals ([placeJson], FmdLocation's JSON) with the name the family
+     * sees put inside it as "name": the server never needs it, and only the people a place is
+     * sealed for read it. Without a name the place goes as it is.
+     */
+    fun withShownName(placeJson: String, shown: String): String {
+        val name = cleanShownName(shown) ?: return placeJson
+        val obj = com.google.gson.JsonParser.parseString(placeJson).asJsonObject
+        obj.addProperty("name", name)
+        return obj.toString()
+    }
+
+    /** The name inside an opened place, or null (none, from an iPhone or an older version). */
+    fun shownNameIn(plain: String): String? = runCatching {
+        val obj = com.google.gson.JsonParser.parseString(plain).asJsonObject
+        val e = obj.get("name")
+        if (e == null || !e.isJsonPrimitive || !e.asJsonPrimitive.isString) null else cleanShownName(e.asString)
+    }.getOrNull()
+
+    /** A name to put on screen: no control characters or line breaks, spaces tidied, cut short. */
+    fun cleanShownName(raw: String): String? {
+        val one = raw.filter { !it.isISOControl() }.trim().replace(Regex("\\s+"), " ")
+        return one.take(SHOWN_NAME_MAX).trim().ifEmpty { null }
+    }
+
+    /** What to call [account] on screen: the name their place carried, else the account name. */
+    fun shown(account: String, names: Map<String, String>): String = names[account] ?: account
 }

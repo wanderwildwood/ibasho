@@ -142,6 +142,21 @@ class PlacesLogicTest {
         assertTrue(PlacesLogic.DEFAULT_RADIUS in PlacesLogic.RADII)
     }
 
+    @Test fun theSizeStepsThroughTheFiveAndStopsAtEachEnd() {
+        assertEquals(150, PlacesLogic.stepSize(100, +1))
+        assertEquals(100, PlacesLogic.stepSize(100, -1))
+        assertEquals(1000, PlacesLogic.stepSize(1000, +1))
+        assertEquals(500, PlacesLogic.stepSize(1000, -1))
+        // A size from elsewhere steps from the nearest of the five.
+        assertEquals(500, PlacesLogic.stepSize(320, +1))
+        assertEquals(150, PlacesLogic.stepSize(320, -1))
+    }
+
+    @Test fun aNewPlaceIs100MetersAcross330Feet() {
+        assertEquals(100, PlacesLogic.DEFAULT_RADIUS)
+        assertEquals(Size.Feet(330), PlacesLogic.size(PlacesLogic.DEFAULT_RADIUS, miles = true))
+    }
+
     @Test fun coordinatesParsePlainly() {
         assertEquals(37.3875 to -122.084, PlacesLogic.parseCoordinates("37.3875, -122.0840"))
         assertEquals(37.3875 to -122.084, PlacesLogic.parseCoordinates(" 37.3875 -122.0840 "))

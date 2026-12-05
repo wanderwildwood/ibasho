@@ -20,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -30,9 +29,8 @@ import kotlin.coroutines.resume
 
 /**
  * The join itself, run outside any screen. Leaving the wizard or turning the screen while
- * "Joining…" shows must not cut it in half: once the server has made the account, the password
- * the phone made is the only way into it, so everything after the call is written whatever
- * happens to the screen that started it.
+ * "Joining…" shows must not cut it in half: once the server has made the account, everything
+ * after the call is written whatever happens to the screen that started it.
  */
 object JoinRun {
 
@@ -47,13 +45,16 @@ object JoinRun {
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state
 
-    /** Makes the account; one at a time. The result arrives in [state]. */
-    fun start(context: Context, server: String, token: String, name: String) {
+    /**
+     * Makes the account [name] with the [password] the person typed; [shown] is the name the
+     * family sees ("Ada Whitlock"). One at a time. The result arrives in [state].
+     */
+    fun start(context: Context, server: String, token: String, name: String, shown: String, password: String) {
         if (_state.value == State.Busy) return
         _state.value = State.Busy
         val app = context.applicationContext
         scope.launch {
-            val why = withContext(NonCancellable) { register(app, server, token, name) }
+            val why = withContext(NonCancellable) { register(app, server, token, name, shown, password) }
             _state.value = if (why == null) State.Joined else State.Failed(why)
         }
     }
@@ -71,86 +72,49 @@ object JoinRun {
 
     fun finished(context: Context) {
         SettingsRepository.getInstance(context).set(Settings.SET_JOIN_UNFINISHED, false)
-        keepAttempt(context, null)
     }
 
     /**
-     * An account set up by hand (the server screen's Log in or Register): the person typed its
-     * password, so a join stopped earlier has nothing more to say. Its "not finished yet" and
-     * its made-up password would otherwise be taken for this account's: "Finish setting up"
-     * on the main screen, and the join's password under Show password (hunt 12-05 round 5).
+     * An account set up by hand (the server screen's Log in or Register): a join stopped earlier
+     * has nothing more to say, and its "not finished yet" would otherwise be taken for this
+     * account's ("Finish setting up" on the main screen; hunt 12-05 round 5). Also drops what
+     * older test builds kept of a join (a made password, a lost attempt).
      */
     fun forgetAttempt(context: Context) {
         SettingsRepository.getInstance(context).set(Settings.SET_JOIN_UNFINISHED, false)
-        EncryptedSettingsRepository.getInstance(context).setAccountPassword(null)
-        keepAttempt(context, null)
+        val enc = EncryptedSettingsRepository.getInstance(context)
+        enc.setAccountPassword(null)
+        enc.putString(KEY_LOST_JOIN, null)
     }
 
     /**
-     * Makes the account with a password the phone makes itself, and keeps that password. Returns
-     * null when it worked, or the words saying why not.
+     * Makes the account with the password the person typed. Returns null when it worked, or the
+     * words saying why not. Nothing of a join that failed is kept: one with no sure answer
+     * (no answer, a server error, "busy") starts over (decided 12-05).
      */
-    private suspend fun register(context: Context, server: String, token: String, name: String): String? {
+    private suspend fun register(
+        context: Context,
+        server: String,
+        token: String,
+        name: String,
+        shown: String,
+        password: String,
+    ): String? {
         val settings = SettingsRepository.getInstance(context)
-        val enc = EncryptedSettingsRepository.getInstance(context)
-        // The same name on the same server after a join that got no answer: that join may have
-        // made the account, with the password kept from it.
-        val kept = keptAttempt(context).takeIf { JoinLogic.sameAttempt(it, server, name) }
-        val password = kept?.third ?: InviteLink.makePassword()
         // A family left in this run of the app is not carried into the new account.
         FamilyRepository.getInstance(context).forget()
-        // The API reads the address from settings, as the server screen sets it. The password,
-        // the protocol and "not finished yet" go in before the call, so an account the server
-        // makes is never left without them. All are put back if joining fails, so a later setup
-        // without an invite starts from what was there.
+        // The API reads the address from settings, as the server screen sets it. The protocol
+        // and "not finished yet" go in before the call, so an account the server makes is never
+        // left without them. All are put back if joining fails, so a later setup without an
+        // invite starts from what was there.
         val before = Before(
             settings.get(Settings.SET_FMDSERVER_URL) as String,
-            enc.getAccountPassword(),
             settings.get(Settings.SET_FMD_CRYPT_PROTO),
         )
         settings.set(Settings.SET_FMDSERVER_URL, server)
-        enc.setAccountPassword(password)
         settings.set(Settings.SET_FMD_CRYPT_PROTO, FMD_SERVER_PROTO_V2)
         settings.set(Settings.SET_JOIN_UNFINISHED, true)
-        // The attempt (server, name, password) is kept before every call that may make the
-        // account, so a join cut off anywhere (no answer, or the app stopped mid-call) is
-        // tried again by logging in first, never met with "name taken" by its own account
-        // (hunt 12-05 rounds 4 and 5). It is let go once the server has answered for sure.
-        val attempt = Triple(server, name, password)
-        suspend fun registerKept(): ServerError? {
-            keepAttempt(context, attempt)
-            return registerOnce(context, name, password, token)
-        }
-        // A kept attempt is tried first: if its account is there, this is the join.
-        var registered = false
-        var lost: JoinLogic.Lost? = null
-        var error: ServerError? = if (kept != null) {
-            lost = loginAfterLostAnswer(context, name, password)
-            when (lost) {
-                JoinLogic.Lost.JOINED -> null
-                JoinLogic.Lost.NOT_MADE -> {
-                    lost = null
-                    registered = true
-                    registerKept()
-                }
-                JoinLogic.Lost.UNKNOWN -> ServerError(null, null, "no answer")
-            }
-        } else {
-            registered = true
-            registerKept()
-        }
-        if (error != null && !JoinLogic.sureAnswer(error.statusCode) && registered) {
-            // The request went out and no sure answer came back (none, or a server error: the
-            // server can fail after it has made the account, hunt 6). It may have made the account
-            // all the same, and then only this password opens it (hunt 12-05): ask it by logging
-            // in, before anything is put back.
-            context.log().w("Join", "No sure answer to joining (${error.statusCode}); checking whether the account was made")
-            lost = loginAfterLostAnswer(context, name, password)
-            if (lost == JoinLogic.Lost.JOINED) error = null
-        }
-        // Still unknown: the attempt stays kept, so trying again with the same name logs in to
-        // the account if it was made, instead of hearing "name taken".
-        if (!JoinLogic.keepAttempt(error != null, error?.statusCode, lost)) keepAttempt(context, null)
+        val error = registerOnce(context, name, password, token)
         if (error != null) {
             context.log().w("Join", "Joining failed: ${error.statusCode} ${error.message}")
             before.restore(context)
@@ -158,9 +122,11 @@ object JoinRun {
                 error.statusCode == 401 -> context.getString(R.string.join_error_token)
                 // The server answers a name it already has (or cannot take) with 400; the app's own
                 // request is otherwise always well formed.
-                error.statusCode == 400 ->
-                    context.getString(R.string.join_error_name, name)
+                error.statusCode == 400 -> context.getString(R.string.join_error_name, name)
                 error.statusCode == null -> context.getString(R.string.join_error_reach, InviteLink.hostOf(server))
+                // A server error or "busy": the account may or may not be there. The join starts
+                // over; nothing is kept to log in with (12-05).
+                !JoinLogic.sureAnswer(error.statusCode) -> context.getString(R.string.join_error_unsure)
                 else -> context.getString(R.string.join_error_other, error.statusCode)
             }
         }
@@ -170,6 +136,8 @@ object JoinRun {
         }
         // The token made an account, so it is good: kept for this phone's own invites.
         RegistrationTokenRepository.getInstance(context).set(server, token)
+        // The name the family sees, sealed inside each shared place (FamilyRepository).
+        FamilyRepository.getInstance(context).setMyShownName(shown)
         afterJoining(context)
         return null
     }
@@ -185,58 +153,13 @@ object JoinRun {
             }
         }
 
-    /**
-     * Logs in with the join's own name and password, a few times while there is no answer. A
-     * login that works stores the account's keys and token as the join would have, and the
-     * account counts as made here now ("joined", for the gentler words; see register).
-     */
-    private suspend fun loginAfterLostAnswer(context: Context, name: String, password: String): JoinLogic.Lost {
-        var outcome = JoinLogic.Lost.UNKNOWN
-        for (wait in LOST_ANSWER_WAITS_MILLIS) {
-            delay(wait)
-            val error: ServerError? = withContext(Dispatchers.IO) {
-                suspendCancellableCoroutine { cont ->
-                    FmdServerApiV2Repository.getInstance(FmdServerApiV2RepoSpec(context)).login(
-                        name, password,
-                        { cont.resume(null) },
-                        { cont.resume(it) },
-                    )
-                }
-            }
-            outcome = JoinLogic.afterLostAnswer(error == null, error?.statusCode)
-            context.log().i("Join", "Login after a lost answer: $outcome")
-            if (outcome != JoinLogic.Lost.UNKNOWN) break
-        }
-        if (outcome == JoinLogic.Lost.JOINED) {
-            SettingsRepository.getInstance(context).set(Settings.SET_FAMILY_JOINED_MILLIS, System.currentTimeMillis())
-        }
-        return outcome
-    }
-
-    /** A join whose answer was lost: server, name and the password made for it. */
-    private fun keptAttempt(context: Context): Triple<String, String, String>? {
-        val s = EncryptedSettingsRepository.getInstance(context).getString(KEY_LOST_JOIN)
-        val parts = s.split('\n')
-        return if (parts.size == 3) Triple(parts[0], parts[1], parts[2]) else null
-    }
-
-    private fun keepAttempt(context: Context, attempt: Triple<String, String, String>?) {
-        EncryptedSettingsRepository.getInstance(context).putString(
-            KEY_LOST_JOIN,
-            attempt?.let { "${it.first}\n${it.second}\n${it.third}" },
-        )
-    }
-
+    /** Where older test builds kept a join whose answer was lost; only cleared now. */
     private const val KEY_LOST_JOIN = "KEY_JOIN_LOST_ANSWER"
 
-    /** Waits before each login try after a lost answer: at once, then twice more. */
-    private val LOST_ANSWER_WAITS_MILLIS = listOf(0L, 3_000L, 10_000L)
-
-    private class Before(val url: String, val password: String, val proto: Any) {
+    private class Before(val url: String, val proto: Any) {
         fun restore(context: Context) {
             val settings = SettingsRepository.getInstance(context)
             settings.set(Settings.SET_FMDSERVER_URL, url)
-            EncryptedSettingsRepository.getInstance(context).setAccountPassword(password.ifEmpty { null })
             settings.set(Settings.SET_FMD_CRYPT_PROTO, proto)
             settings.set(Settings.SET_JOIN_UNFINISHED, false)
         }

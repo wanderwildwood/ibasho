@@ -47,7 +47,7 @@ import com.wanderwildwood.ibasho.family.SteadyLogic
 import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.ui.FmdActivity
-import com.wanderwildwood.ibasho.ui.ThisPhoneActivity
+import com.wanderwildwood.ibasho.ui.Notices
 import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.common.FmdTopAppBar
 import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
@@ -106,7 +106,10 @@ private fun FamilyScreen() {
     // Ticks each minute and each time the screen comes back: the ages, and whether the
     // connection was turned off under Finding this phone meanwhile.
     val clock = rememberMinuteClock()
-    val connectionOff = remember(clock, load) { ConnectionPause.isPaused(context) }
+    // Bumped when the connection-off line turns the connection on, so it is read again at once
+    // (a look that finds nothing new leaves [load] equal, and would not).
+    var connectionTurned by remember { mutableStateOf(0) }
+    val connectionOff = remember(clock, load, connectionTurned) { ConnectionPause.isPaused(context) }
 
     LaunchedEffect(reloads) {
         looking = true
@@ -179,13 +182,19 @@ private fun FamilyScreen() {
                         else -> R.string.family_share_on_text
                     }
                 ),
+                // A tap turns the connection on, as its switch on This phone does (12-05).
                 modifier = if (sharing && connectionOff) {
-                    Modifier.clickable { context.startActivity(Intent(context, ThisPhoneActivity::class.java)) }
+                    Modifier.clickable {
+                        ConnectionPause.setPaused(context, false)
+                        Notices.say(context, R.string.connection_turned_on)
+                        connectionTurned++
+                        reloads++
+                    }
                 } else Modifier,
             )
         }
         // "Everyone here" ticks the people here now; it is shown once they are known, and someone
-        // who joins later is asked about on the main screen instead of being added.
+        // who joins later is ticked on the next look (everyone shares at once).
         val looked = load as? Load.Done
         val present = looked?.look?.rows.orEmpty().map { it.person.name }
         if (sharing && looked != null && present.any { it != looked.look.me }) item(key = "top:everyone") {
@@ -193,32 +202,20 @@ private fun FamilyScreen() {
                 text = stringResource(R.string.family_share_everyone),
                 checked = FamilyLogic.everyoneChosen(looked.look.me, present, repo.chosen),
                 enabled = !busy,
-                onChange = { on -> change { repo.setEveryone(on) } },
+                onChange = { on -> change { repo.tryTicks(null, on) } },
             )
         }
-        // One switch for "Where are you now?" (on by default): it is the server's, this phone
-        // shows its copy and changes it there. Only while sharing: nothing can be asked otherwise.
+        // "Let family ask where I am" is a row on the Settings list (12-05). Here, only a word
+        // when nobody can ask this phone: asking turned off there, or no push connection.
         if (sharing) {
             val askOn = looked?.look?.askingAllowed ?: repo.askingAllowed
-            item(key = "top:ask") {
-                SwitchRow(
-                    text = stringResource(R.string.family_let_ask),
-                    checked = askOn,
-                    enabled = !busy,
-                    onChange = { on -> change { repo.setAskingAllowed(on) } },
-                )
+            val note = when {
+                !askOn -> R.string.family_let_ask_off_note
+                looked?.look?.hasPush == false -> R.string.family_let_ask_no_push
+                else -> null
             }
-            item(key = "top:ask-note") {
-                TextMMD(
-                    stringResource(
-                        when {
-                            !askOn -> R.string.family_let_ask_off_note
-                            looked?.look?.hasPush == false -> R.string.family_let_ask_no_push
-                            else -> R.string.family_let_ask_note
-                        }
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            if (note != null) item(key = "top:ask-note") {
+                TextMMD(stringResource(note), style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (sharing) {
@@ -249,7 +246,7 @@ private fun FamilyScreen() {
                             prints = repo.fingerprintsOf(row.person),
                             newHere = HomeLogic.newHere(clock, repo.joinedMillis),
                             now = clock,
-                            onChoose = { on -> change { repo.setChosen(row.person.name, on) } },
+                            onChoose = { on -> change { repo.tryTicks(row.person.name, on) } },
                             // The key on screen, the one they compared, is the one trusted.
                             onTrust = {
                                 change {
@@ -422,13 +419,13 @@ private fun PersonRow(
 ) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+        TextMMD(row.shown, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
         TextMMD(seenText(row.seen, newHere, now))
         val seen = row.seen
         if (seen is Seen.Place) {
             OutlinedButtonMMD(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { openInMap(context, row.person.name, seen) },
+                onClick = { openInMap(context, row.shown, seen) },
             ) { TextMMD(stringResource(R.string.family_open_in_map)) }
         }
         // Whom to share with is asked only once sharing is on: a box that cannot be ticked

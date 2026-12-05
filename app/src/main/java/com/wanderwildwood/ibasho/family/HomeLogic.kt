@@ -88,7 +88,7 @@ object HomeLogic {
      */
     fun order(rows: List<FamilyRepository.Row>, me: String): List<FamilyRepository.Row> =
         rows.filter { it.person.name != me }
-            .sortedWith(compareBy({ it.seen !is Seen.Place }, { it.person.name.lowercase(Locale.ROOT) }))
+            .sortedWith(compareBy({ it.seen !is Seen.Place }, { it.shown.lowercase(Locale.ROOT) }))
 
     /** How long until the clock's next whole minute (the screens' "N min ago" ticks then). */
     fun untilNextMinute(nowMillis: Long): Long = 60_000L - Math.floorMod(nowMillis, 60_000L)
@@ -139,8 +139,7 @@ object HomeLogic {
     /**
      * Whether the "Your place" line opens the main screen instead of following the people.
      * Only when it says nothing is sent: at the end of a long family it sat on the last page,
-     * the one sign that the family sees nothing of this phone (hunt 12-05), the same reason
-     * newcomer questions come first. "No one chosen" is a choice and stays at the end.
+     * the one sign that the family sees nothing of this phone (hunt 12-05). "No one chosen" is a choice and stays at the end.
      */
     fun myPlaceFirst(mine: MyPlace): Boolean =
         mine == MyPlace.CannotSend || mine == MyPlace.ConnectionOff || mine == MyPlace.NothingSet

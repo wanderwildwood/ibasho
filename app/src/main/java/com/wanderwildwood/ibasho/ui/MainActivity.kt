@@ -341,14 +341,12 @@ private fun People(resumes: Int) {
     val sharing = remember(resumes, look) { repo.isSharing }
     val chosen = remember(resumes, look) { repo.chosen }
     val everyone = remember(resumes, look) { repo.everyoneChosen }
-    // Someone new on the server is asked about here, never shared with on their own (a
-    // registration token in a forwarded invite must not be enough to see anyone's place).
-    var answered by remember { mutableIntStateOf(0) }
-    val newcomers = remember(resumes, look, answered) { if (sharing) repo.newcomers else emptyList() }
     val otherWarnings = remember(resumes) { setupWarningsOtherThanLocation(context) }
     val needsLocation = remember(resumes) { sharingNeedsLocation(context) }
     val canLocate = remember(resumes) { LocationPermission().isGranted(context) }
-    val connectionOff = remember(resumes, clock) { ConnectionPause.isPaused(context) }
+    // Bumped when the "Your place" line turns the connection on, so the line reads it again.
+    var connectionTurned by remember { mutableIntStateOf(0) }
+    val connectionOff = remember(resumes, clock, connectionTurned) { ConnectionPause.isPaused(context) }
     val uploadsOn = remember(resumes, look) { SteadySharing.uploadsOn(context) }
     var sentSeen by remember { mutableIntStateOf(0) }
     val sentOnce = remember(resumes, look, sentSeen) { firstPlaceSent(settings) }
@@ -401,36 +399,13 @@ private fun People(resumes: Int) {
                 )
                 val mineFirst = HomeLogic.myPlaceFirst(mine)
                 if (mineFirst) item {
-                    MyPlaceLine(mine)
+                    MyPlaceLine(mine) { connectionTurned++ }
                     DottedRule(start = 20.dp)
                 }
                 if (rows.isEmpty()) item { Line(stringResource(R.string.home_empty)) }
-                // Someone new is asked about first, on the first page: nothing is sealed to them
-                // until someone here says yes, so a question at the end of the list could go
-                // unseen for good (hunt 12-05).
-                newcomers.forEachIndexed { k, name ->
-                    item {
-                        if (k > 0) DottedRule(start = 20.dp)
-                        Newcomer(
-                            name,
-                            onShare = {
-                                scope.launch {
-                                    try {
-                                        repo.setChosen(name, true)
-                                    } catch (e: Exception) {
-                                        failed = true
-                                    }
-                                    look = repo.lastLook
-                                    answered++
-                                }
-                            },
-                            onNotNow = { repo.notNow(name); answered++ },
-                        )
-                    }
-                }
                 rows.forEachIndexed { i, row ->
                     item {
-                        if (i > 0 || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
+                        if (i > 0) DottedRule(start = 20.dp)
                         PersonEntry(
                             row, atPlaces[row.person.name], self, miles, now,
                             askLine = askLineText(repo, row, now),
@@ -441,9 +416,9 @@ private fun People(resumes: Int) {
                     }
                 }
                 item {
-                    if (rows.isNotEmpty() || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
+                    if (rows.isNotEmpty()) DottedRule(start = 20.dp)
                     if (!mineFirst) {
-                        MyPlaceLine(mine)
+                        MyPlaceLine(mine) { connectionTurned++ }
                         DottedRule(start = 20.dp)
                     }
                     Line(stringResource(R.string.invite_title)) { context.open(InviteActivity::class.java) }
@@ -479,9 +454,13 @@ private fun People(resumes: Int) {
     }
 }
 
-/** The "Your place" line; without location it leads to the permission, else to Sharing my place. */
+/**
+ * The "Your place" line; without location it leads to the permission, with the connection off a
+ * tap turns it on (12-05) and [onConnectionOn] lets the screen read it again, else to Sharing my
+ * place.
+ */
 @Composable
-private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
+private fun MyPlaceLine(mine: HomeLogic.MyPlace, onConnectionOn: () -> Unit) {
     val context = LocalContext.current
     val text = when (mine) {
         HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
@@ -493,35 +472,23 @@ private fun MyPlaceLine(mine: HomeLogic.MyPlace) {
         HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
         is HomeLogic.MyPlace.SharedWith -> stringResource(
             R.string.home_my_place_with,
-            HomeLogic.joinNames(mine.names, stringResource(R.string.home_and)),
+            HomeLogic.joinNames(
+                mine.names.map { FamilyRepository.getInstance(context).shownName(it) },
+                stringResource(R.string.home_and),
+            ),
         )
     }
     Line(text) {
         // Without location the fix is the permission, on the warnings screen.
-        // With the connection off, to its switch in the title bar of Finding this phone.
+        // With the connection off, the tap turns it on here, as its switch on This phone does.
         when (mine) {
             HomeLogic.MyPlace.CannotSend -> context.open(SetupWarningsActivity::class.java)
-            HomeLogic.MyPlace.ConnectionOff -> context.open(ThisPhoneActivity::class.java)
+            HomeLogic.MyPlace.ConnectionOff -> {
+                ConnectionPause.setPaused(context, false)
+                Notices.say(context, R.string.connection_turned_on)
+                onConnectionOn()
+            }
             else -> context.open(FamilyActivity::class.java)
-        }
-    }
-}
-
-/** Someone new here: a plain question and two answers, nothing shared until "Share". */
-@Composable
-private fun Newcomer(name: String, onShare: () -> Unit, onNotNow: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        TextMMD(stringResource(R.string.home_newcomer, name), style = MaterialTheme.typography.bodyLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButtonMMD(modifier = Modifier.weight(1f), onClick = onShare) {
-                TextMMD(stringResource(R.string.home_newcomer_share))
-            }
-            OutlinedButtonMMD(modifier = Modifier.weight(1f), onClick = onNotNow) {
-                TextMMD(stringResource(R.string.home_newcomer_not_now))
-            }
         }
     }
 }
@@ -557,7 +524,7 @@ private fun PersonEntry(
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+        TextMMD(row.shown, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
         val seen = row.seen
         if (seen is Seen.Place) {
             // Inside a named place, its name says more than a distance (Life360's "At Home").

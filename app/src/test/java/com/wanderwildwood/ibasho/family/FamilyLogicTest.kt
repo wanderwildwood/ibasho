@@ -82,33 +82,49 @@ class FamilyLogicTest {
         val ticked = FamilyLogic.withEveryone("me", names, emptySet(), on = true)
         assertEquals(setOf("tomas-reyes", "ada-whitlock", "newcomer"), ticked)
         assertTrue(FamilyLogic.everyoneChosen("me", names, ticked))
-        // Nina makes an account later: she is not shared with, and she is new here.
+        // Nina makes an account later: "Everyone here now" did not tick her ([welcome] does).
         val later = names + "nina"
         assertFalse(FamilyLogic.everyoneChosen("me", later, ticked))
         val nina = FamilyPerson("nina", "KEY-N", false)
         val p = FamilyLogic.plan("me", everyone + nina, ticked, emptyMap())
         assertEquals(listOf("ada-whitlock", "tomas-reyes"), p.sealTo.map { it.name })
         assertFalse("nina" in p.audience)
-        assertEquals(listOf("nina"), FamilyLogic.newcomers("me", later, ticked, ticked))
+        assertEquals(listOf("nina"), FamilyLogic.welcome("me", later, ticked, ticked).added)
         // Unticking everyone here unticks those present and keeps nothing else of the old mode.
         assertEquals(emptySet<String>(), FamilyLogic.withEveryone("me", later, ticked + "nina", on = false))
         assertFalse(FamilyLogic.everyoneChosen("me", listOf("me"), emptySet()))
     }
 
     @Test
-    fun newcomersAreThoseNotYetAskedAbout() {
+    fun someoneNewIsTickedOnTheNextLookWithoutAQuestion() {
         val present = listOf("me", "ada-whitlock", "tomas-reyes", "nina")
-        // Asking has not begun on this phone: nobody is new.
-        assertEquals(emptyList<String>(), FamilyLogic.newcomers("me", present, null, emptySet()))
-        // Answered "not now" (known) or already ticked: not asked again.
-        assertEquals(
-            listOf("nina"),
-            FamilyLogic.newcomers("me", present, setOf("ada-whitlock"), setOf("tomas-reyes")),
-        )
+        // Nina is new (never seen here); Tomas was seen and unticked by hand: he stays unticked.
+        val w = FamilyLogic.welcome("me", present, setOf("ada-whitlock", "tomas-reyes"), setOf("ada-whitlock"))
+        assertEquals(listOf("nina"), w.added)
+        assertEquals(setOf("ada-whitlock", "nina"), w.chosen)
+        assertEquals(setOf("ada-whitlock", "tomas-reyes", "nina"), w.known)
+        // The next look adds nobody: Nina is known now, and unticking her later sticks.
+        val again = FamilyLogic.welcome("me", present, w.known, w.chosen - "nina")
+        assertEquals(emptyList<String>(), again.added)
+        assertFalse("nina" in again.chosen)
+        // Several at once, in name order; this phone's own account is never ticked.
         assertEquals(
             listOf("ada-whitlock", "nina", "tomas-reyes"),
-            FamilyLogic.newcomers("me", present, emptySet(), emptySet()),
+            FamilyLogic.welcome("me", present, emptySet(), emptySet()).added,
         )
+    }
+
+    @Test
+    fun aPhoneUpdatedFromBeforeTheListTicksNobodyOnItsFirstLook() {
+        val present = listOf("me", "ada-whitlock", "tomas-reyes")
+        // Tomas was unticked by hand before the update: the first look must not tick him.
+        val w = FamilyLogic.welcome("me", present, null, setOf("ada-whitlock"))
+        assertEquals(emptyList<String>(), w.added)
+        assertEquals(setOf("ada-whitlock"), w.chosen)
+        assertEquals(setOf("ada-whitlock", "tomas-reyes"), w.known)
+        // Someone who comes after that is ticked.
+        val later = FamilyLogic.welcome("me", present + "nina", w.known, w.chosen)
+        assertEquals(listOf("nina"), later.added)
     }
 
     @Test

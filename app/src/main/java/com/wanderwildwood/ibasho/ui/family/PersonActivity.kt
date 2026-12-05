@@ -91,7 +91,8 @@ class PersonActivity : FmdActivity() {
             AppTheme {
                 Scaffold(topBar = {
                     TopAppBarMMD(
-                        title = { TextMMD(name) },
+                        // The name the family sees, as their last place carried it (12-05).
+                        title = { TextMMD(FamilyRepository.getInstance(this@PersonActivity).shownName(name)) },
                         navigationIcon = {
                             IconButton(onClick = { finish() }) {
                                 Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back))
@@ -180,6 +181,8 @@ private fun PersonScreen(name: String, resumes: Int) {
     }
 
     val row = look?.rows?.firstOrNull { it.person.name == name }
+    // What the screen calls them; [name] stays the account, for the server and the ticks.
+    val shown = row?.shown ?: repo.shownName(name)
     val list = rememberLazyListState()
     // Ages tick each minute while the screen shows, and when it comes back (hunt 12-05); each new
     // look reads the clock again, so a place taken since the last tick is not "in the future".
@@ -208,7 +211,7 @@ private fun PersonScreen(name: String, resumes: Int) {
             // already says so, and "Looking…" stayed with nothing looking (hunt 12-05).
             when {
                 looking -> item { TextMMD(stringResource(R.string.family_looking)) }
-                look != null -> item { TextMMD(stringResource(R.string.person_gone, name)) }
+                look != null -> item { TextMMD(stringResource(R.string.person_gone, shown)) }
             }
             return@PagedColumn
         }
@@ -236,7 +239,7 @@ private fun PersonScreen(name: String, resumes: Int) {
             item {
                 OutlinedButtonMMD(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { openInMap(context, name, seen) },
+                    onClick = { openInMap(context, shown, seen) },
                 ) { TextMMD(stringResource(R.string.family_open_in_map)) }
             }
             item {
@@ -247,7 +250,7 @@ private fun PersonScreen(name: String, resumes: Int) {
                     onClick = {
                         context.startActivity(
                             if (at != null) PlaceEditActivity.edit(context, at.place.id)
-                            else PlaceEditActivity.addAt(context, name, seen.lat, seen.lon, seen.unixMillis)
+                            else PlaceEditActivity.addAt(context, shown, seen.lat, seen.lon, seen.unixMillis)
                         )
                     },
                 ) {
@@ -306,7 +309,7 @@ private fun PersonScreen(name: String, resumes: Int) {
                     ) {
                         TextMMD(
                             if (asking) stringResource(R.string.home_asking)
-                            else stringResource(R.string.person_ask, name)
+                            else stringResource(R.string.person_ask, shown)
                         )
                     }
                 }
@@ -317,7 +320,7 @@ private fun PersonScreen(name: String, resumes: Int) {
             AskLogic.standing(row.person) == AskLogic.Outcome.ON_ITS_OWN ->
                 item { TextMMD(stringResource(R.string.ask_line_on_its_own)) }
             AskLogic.standing(row.person) == AskLogic.Outcome.ASKING_OFF ->
-                item { TextMMD(stringResource(R.string.person_asking_off, name)) }
+                item { TextMMD(stringResource(R.string.person_asking_off, shown)) }
             askLine != null && seen is Seen.Place -> item { TextMMD(askLine) }
         }
 
@@ -325,17 +328,13 @@ private fun PersonScreen(name: String, resumes: Int) {
             // Ticking someone while sharing is off turns sharing on too: one tick is the whole
             // job for the person setting up (decided 2026-12-05, for an easy start).
             CheckRow(
-                text = stringResource(R.string.person_share_with, name),
+                text = stringResource(R.string.person_share_with, shown),
                 checked = sharing && name in chosen,
                 enabled = !busy,
                 onChange = { on ->
                     change {
-                        if (on) {
-                            repo.setChosen(name, true)
-                            if (!repo.isSharing) repo.setSharing(true)
-                        } else {
-                            repo.setChosen(name, false)
-                        }
+                        // A tick the server refused is dropped without a word (12-05).
+                        if (repo.tryTicks(name, on) && on && !repo.isSharing) repo.setSharing(true)
                     }
                 },
             )

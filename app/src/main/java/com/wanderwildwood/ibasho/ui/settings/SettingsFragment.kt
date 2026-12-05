@@ -6,6 +6,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import com.mudita.mmd.components.switcher.SwitchMMD
+import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.ui.Notices
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -86,7 +103,7 @@ class SettingsFragment : TaggedFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Inside Finding this phone, its own row would only open the screen it is on.
-        val settingsEntries = SettingsEntry.getSettingsEntries(view.context)
+        val settingsEntries = SettingsEntry.getSettingsEntries(view.context, activity !is ThisPhoneActivity)
         view.findViewById<ComposeView>(R.id.listSettings).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent { AppTheme { SettingsList(settingsEntries) { open(it) } } }
@@ -104,6 +121,8 @@ class SettingsFragment : TaggedFragment() {
             }
             SettingsEntry.Action.INVITE -> settingIntent = Intent(context, com.wanderwildwood.ibasho.ui.join.InviteActivity::class.java)
             SettingsEntry.Action.FAMILY -> settingIntent = Intent(context, FamilyActivity::class.java)
+            // A switch on the list itself (LetAskRow): nothing to open.
+            SettingsEntry.Action.LET_ASK -> Unit
             SettingsEntry.Action.PLACES -> settingIntent = Intent(context, PlacesActivity::class.java)
             SettingsEntry.Action.NOTES -> settingIntent = Intent(context, NotesActivity::class.java)
             SettingsEntry.Action.THIS_PHONE -> settingIntent = Intent(context, ThisPhoneActivity::class.java)
@@ -317,6 +336,10 @@ class SettingsFragment : TaggedFragment() {
 private fun SettingsList(entries: List<SettingsEntry>, onOpen: (SettingsEntry) -> Unit) {
     PagedColumn(modifier = Modifier.fillMaxSize()) {
         items(entries) { entry ->
+            if (entry.isSwitch()) {
+                LetAskRow(entry)
+                return@items
+            }
             TextMMD(
                 text = entry.label(),
                 fontSize = 18.sp,
@@ -327,5 +350,47 @@ private fun SettingsList(entries: List<SettingsEntry>, onOpen: (SettingsEntry) -
                     .padding(16.dp),
             )
         }
+    }
+}
+
+/**
+ * "Let family ask where I am" (12-05: a row here rather than on Sharing my place). The switch is
+ * the server's; this phone shows its copy, read again each time the list comes back, and changes
+ * it there. Refused (offline, say): the switch stays as it was and a notice says so.
+ */
+@Composable
+private fun LetAskRow(entry: SettingsEntry) {
+    val context = LocalContext.current
+    val repo = remember { FamilyRepository.getInstance(context) }
+    val scope = rememberCoroutineScope()
+    var on by remember { mutableStateOf(repo.askingAllowed) }
+    var busy by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(Unit) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { if (!busy) on = repo.askingAllowed }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = if (entry.startsGroup()) 16.dp else 0.dp)
+            .clickable(enabled = !busy) {
+                val want = !on
+                busy = true
+                scope.launch {
+                    try {
+                        repo.setAskingAllowed(want)
+                    } catch (e: Exception) {
+                        Notices.say(context, R.string.family_change_failed)
+                    }
+                    on = repo.askingAllowed
+                    busy = false
+                }
+            }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextMMD(text = entry.label(), fontSize = 18.sp, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        SwitchMMD(checked = on, onCheckedChange = null, enabled = !busy)
     }
 }
