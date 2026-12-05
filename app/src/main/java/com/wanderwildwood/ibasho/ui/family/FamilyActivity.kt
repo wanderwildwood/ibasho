@@ -240,42 +240,44 @@ private data class Steady(
  * it can be turned off).
  */
 private fun LazyListScope.steadyItems(steady: Steady, onSteady: (Steady) -> Unit) {
-    item {
-        TextMMD(
-            stringResource(R.string.steady_heading),
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-    }
     val chosen = SteadyLogic.chosen(steady.uploadsOn, steady.interval)
-    for (minutes in SteadyLogic.EVERY_MINUTES) {
-        item(key = "every-$minutes") {
-            val context = LocalContext.current
-            val pick = {
-                SteadySharing.setEvery(context, minutes)
-                onSteady(Steady.read(context))
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(onClick = pick),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButtonMMD(selected = chosen == minutes, onClick = pick)
-                TextMMD(
-                    stringResource(
-                        when (minutes) {
-                            15L -> R.string.steady_every_15
-                            30L -> R.string.steady_every_30
-                            else -> R.string.steady_every_60
-                        }
-                    ),
-                    modifier = Modifier.padding(start = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (chosen == minutes) FontWeight.Bold else FontWeight.Normal,
-                )
+    // The heading and its three choices are one row, so a page never ends on the heading alone
+    // with the choices on the next (hunt 12-05). About 240 dp: it fits any page.
+    item(key = "every") {
+        val context = LocalContext.current
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextMMD(
+                stringResource(R.string.steady_heading),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            for (minutes in SteadyLogic.EVERY_MINUTES) {
+                val pick = {
+                    SteadySharing.setEvery(context, minutes)
+                    onSteady(Steady.read(context))
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable(onClick = pick),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButtonMMD(selected = chosen == minutes, onClick = pick)
+                    TextMMD(
+                        stringResource(
+                            when (minutes) {
+                                15L -> R.string.steady_every_15
+                                30L -> R.string.steady_every_30
+                                else -> R.string.steady_every_60
+                            }
+                        ),
+                        modifier = Modifier.padding(start = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (chosen == minutes) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
             }
         }
     }
