@@ -36,14 +36,16 @@ object FamilyNotes {
     private const val TAG = "FamilyNotes"
     private const val WORK_NAME = "family-notes"
 
-    // One note per person and kind, replaced by the next, so the shade never fills with old ones.
-    private const val ID_PLACE_BASE = 0x3000_0000
-    private const val ID_BATTERY_BASE = 0x3100_0000
-
     private val gson = Gson()
 
-    fun isOn(context: Context): Boolean =
-        SettingsRepository.getInstance(context).get(Settings.SET_NOTES_ON) as Boolean
+    fun isOn(context: Context): Boolean {
+        val settings = SettingsRepository.getInstance(context)
+        val on = settings.get(Settings.SET_NOTES_ON) as Boolean
+        // On by default once a place is named (12-05).
+        if (on) return true
+        val places = PlacesRepository.getInstance(context).places
+        return places.isNotEmpty()
+    }
 
     fun batteryOn(context: Context): Boolean =
         SettingsRepository.getInstance(context).get(Settings.SET_NOTES_BATTERY) as Boolean
@@ -61,6 +63,13 @@ object FamilyNotes {
     fun setMuted(context: Context, name: String, mute: Boolean) {
         val now = muted(context)
         writeSet(context, Settings.SET_NOTES_MUTED, if (mute) now + name else now - name)
+    }
+
+    fun mutedPlaces(context: Context): Set<String> = readSet(context, Settings.SET_NOTES_MUTED_PLACES)
+
+    fun setMutedPlace(context: Context, placeId: String, mute: Boolean) {
+        val now = mutedPlaces(context)
+        writeSet(context, Settings.SET_NOTES_MUTED_PLACES, if (mute) now + placeId else now - placeId)
     }
 
     /** Schedules the background look when notes are on and this phone can look; cancels it otherwise. */
@@ -90,7 +99,7 @@ object FamilyNotes {
             (r.seen as? FamilyLogic.Seen.Place)?.let { r.person.name to it.unixMillis }
         }.toMap()
 
-        val notes = NotesLogic.placeNotes(changes, places, muted) { fixes[it] ?: System.currentTimeMillis() }
+        val notes = NotesLogic.placeNotes(changes, places, muted, mutedPlaces(context)) { fixes[it] ?: System.currentTimeMillis() }
             .toMutableList()
 
         val warned = readSet(context, Settings.SET_NOTES_BATTERY_WARNED)
@@ -140,10 +149,12 @@ object FamilyNotes {
                 " " + DateFormat.getTimeFormat(context).format(Date(a.millis))
         }
 
+    // A counter for unique notification IDs so every note stays in the shade (12-05).
+    private var noteIdCounter = 0x1000
+
     fun post(context: Context, note: Note) {
         val (title, text) = words(context, note)
-        val slot = note.person.hashCode() and 0x00ff_ffff
-        val id = if (note is Note.BatteryLow) ID_BATTERY_BASE + slot else ID_PLACE_BASE + slot
+        val id = synchronized(this) { noteIdCounter++ }
         val open = PendingIntent.getActivity(
             context, id,
             PersonActivity.intent(context, note.person),

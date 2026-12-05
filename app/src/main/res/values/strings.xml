@@ -768,6 +768,7 @@
     <string name="notes_battery_row">Also when a battery runs low</string>
     <string name="notes_battery_row_note" formatted="false">Below 15%, once each time it drops.</string>
     <string name="notes_who">About whom</string>
+    <string name="notes_places">At which places</string>
     <string name="notes_no_places">No places named yet.</string>
     <string name="notes_name_place">Name a place</string>
     <string name="notes_kompakt">On a Kompakt, notes come only once Whereabouts is switched on in DuraSpeed.</string>

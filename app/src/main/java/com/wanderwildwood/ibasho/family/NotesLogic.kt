@@ -32,16 +32,19 @@ object NotesLogic {
 
     /**
      * Arrive and leave notes for what one look found changed. People in [muted] get none, and a
-     * change at a place deleted since is dropped. [fixOf] gives the time of each person's place.
+     * change at a place in [mutedPlaces] also gets none. A change at a place deleted since is
+     * dropped. [fixOf] gives the time of each person's place.
      */
     fun placeNotes(
         changes: List<Pair<String, PlaceChange>>,
         places: List<NamedPlace>,
         muted: Set<String>,
+        mutedPlaces: Set<String>,
         fixOf: (String) -> Long,
     ): List<Note> = changes.mapNotNull { (person, change) ->
         if (person in muted) return@mapNotNull null
         val place = places.firstOrNull { it.id == change.placeId } ?: return@mapNotNull null
+        if (place.id in mutedPlaces) return@mapNotNull null
         when (change) {
             is PlaceChange.Arrived -> Note.Arrived(person, place.name, fixOf(person))
             is PlaceChange.Left -> Note.Left(person, place.name, fixOf(person))

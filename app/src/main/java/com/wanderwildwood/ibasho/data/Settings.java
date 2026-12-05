@@ -80,6 +80,7 @@ public class Settings extends HashMap<Integer, Object> {
     public static final int SET_NOTES_ON = 132;
     public static final int SET_NOTES_BATTERY = 133;
     public static final int SET_NOTES_MUTED = 134;
+    public static final int SET_NOTES_MUTED_PLACES = 200;
     public static final int SET_NOTES_BATTERY_WARNED = 135;
     // Steady sharing (family/SteadySharing.kt): an upload soon after this phone moves, and when
     // a move last caused one.
@@ -168,6 +169,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_STEADY_MOTION:
                 case SET_FAMILY_SHARE_ALL:
                 case SET_JOIN_UNFINISHED:
+                case SET_NOTES_MUTED_PLACES:
                     return false;
                 case SET_NOTES_BATTERY:
                     return true;

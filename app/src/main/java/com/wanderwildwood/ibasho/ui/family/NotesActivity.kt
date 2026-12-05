@@ -81,6 +81,7 @@ private fun NotesScreen(resumes: Int) {
     var on by remember { mutableStateOf(FamilyNotes.isOn(context)) }
     var battery by remember { mutableStateOf(FamilyNotes.batteryOn(context)) }
     var muted by remember { mutableStateOf(FamilyNotes.muted(context)) }
+    var mutedPlaces by remember { mutableStateOf(FamilyNotes.mutedPlaces(context)) }
     var look by remember { mutableStateOf(repo.lastLook) }
     val hasPlaces = remember(resumes) { PlacesRepository.getInstance(context).places.isNotEmpty() }
     val kompakt = remember { isMuditaKompakt(context) }
@@ -143,6 +144,22 @@ private fun NotesScreen(resumes: Int) {
                     CheckRow(row.shown, name !in muted, enabled = true) { tell ->
                         FamilyNotes.setMuted(context, name, !tell)
                         muted = FamilyNotes.muted(context)
+                    }
+                }
+            }
+            item {
+                TextMMD(
+                    stringResource(R.string.notes_places),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            for (place in PlacesRepository.getInstance(context).places) {
+                item(key = "place-${place.id}") {
+                    CheckRow(place.name, place.id !in mutedPlaces, enabled = true) { tell ->
+                        FamilyNotes.setMutedPlace(context, place.id, !tell)
+                        mutedPlaces = FamilyNotes.mutedPlaces(context)
                     }
                 }
             }

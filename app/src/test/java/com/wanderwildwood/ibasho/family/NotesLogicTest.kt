@@ -27,14 +27,14 @@ class NotesLogicTest {
     )
 
     /** Walks one person through fixes the way a look does, collecting the notes. */
-    private fun walk(vararg fixes: Triple<Double, Double, Long>, muted: Set<String> = emptySet()): List<Note> {
+    private fun walk(vararg fixes: Triple<Double, Double, Long>, muted: Set<String> = emptySet(), mutedPlaces: Set<String> = emptySet()): List<Note> {
         var prev: Presence? = null
         val notes = mutableListOf<Note>()
         for ((lat, lon, at) in fixes) {
             val step = PlacesLogic.step(prev, places, lat, lon, 10f, at)
             prev = step.presence
             val changes = listOfNotNull(step.change?.let { "Tomas" to it })
-            notes += NotesLogic.placeNotes(changes, places, muted) { at }
+            notes += NotesLogic.placeNotes(changes, places, muted, mutedPlaces) { at }
         }
         return notes
     }
@@ -66,10 +66,10 @@ class NotesLogicTest {
 
     @Test fun mutedPeopleAndDeletedPlacesGetNoNotes() {
         val changes = listOf("Tomas" to PlaceChange.Arrived("h"), "Nina" to PlaceChange.Left("gone"))
-        assertTrue(NotesLogic.placeNotes(changes, places, setOf("Tomas")) { t0 }.isEmpty())
+        assertTrue(NotesLogic.placeNotes(changes, places, setOf("Tomas"), emptySet()) { t0 }.isEmpty())
         assertEquals(
             listOf(Note.Arrived("Tomas", "Home", t0)),
-            NotesLogic.placeNotes(changes, places, emptySet()) { t0 },
+            NotesLogic.placeNotes(changes, places, emptySet(), emptySet()) { t0 },
         )
     }
 
