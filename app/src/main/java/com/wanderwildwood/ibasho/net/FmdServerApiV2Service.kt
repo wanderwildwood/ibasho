@@ -1,5 +1,11 @@
 package com.wanderwildwood.ibasho.net
 
+import com.wanderwildwood.ibasho.net.model.AckBody
+import com.wanderwildwood.ibasho.net.model.AckResponse
+import com.wanderwildwood.ibasho.net.model.AskBody
+import com.wanderwildwood.ibasho.net.model.AskResult
+import com.wanderwildwood.ibasho.net.model.AskingBody
+import com.wanderwildwood.ibasho.net.model.AsksResponse
 import com.wanderwildwood.ibasho.net.model.DataRequestResponse
 import com.wanderwildwood.ibasho.net.model.FamilyResponse
 import com.wanderwildwood.ibasho.net.model.IdentityBody
@@ -88,6 +94,18 @@ interface FmdServerApiV2Service {
 
     @POST("family/locations")
     fun postFamilyLocations(@Body request: SealedPutRequest): Call<Unit>
+
+    @POST("family/ask")
+    fun postFamilyAsk(@Body request: AskBody): Call<AskResult>
+
+    @GET("family/asks")
+    fun getFamilyAsks(): Call<AsksResponse>
+
+    @POST("family/asks/ack")
+    fun postFamilyAsksAck(@Body request: AckBody): Call<AckResponse>
+
+    @POST("family/asking")
+    fun postFamilyAsking(@Body request: AskingBody): Call<AskingBody>
 
     /* ----- Server messages ----- */
 

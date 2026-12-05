@@ -59,6 +59,18 @@ object HomeLogic {
     /** The place as plain coordinates, rounded to about a hundred meters. */
     fun rounded(lat: Double, lon: Double): String = String.format(Locale.US, "%.3f, %.3f", lat, lon)
 
+    /** For this long after joining, someone with no place for this phone reads "no place sent yet". */
+    const val NEW_HERE_MILLIS = 24 * 3_600_000L
+
+    /**
+     * Right after joining, everyone reads as not sharing until each one's phone sends its next
+     * place (up to half an hour, or whenever an iPhone next sends). For the first day that reads
+     * gentler: "No place sent to you yet". [joinedMillis] 0 means not known (joined before this
+     * was kept), and then the plain words stay.
+     */
+    fun newHere(nowMillis: Long, joinedMillis: Long): Boolean =
+        joinedMillis > 0 && nowMillis - joinedMillis in 0 until NEW_HERE_MILLIS
+
     /** Whether this phone's own last place, taken at [selfMillis], is fresh enough to measure from. */
     fun selfUsable(nowMillis: Long, selfMillis: Long): Boolean =
         selfMillis > 0 && nowMillis - selfMillis in 0..SELF_FRESH_MILLIS

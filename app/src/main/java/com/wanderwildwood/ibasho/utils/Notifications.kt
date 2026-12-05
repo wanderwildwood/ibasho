@@ -31,6 +31,7 @@ object Notifications {
     const val CHANNEL_EXECUTION_SERVICE = 49
     const val CHANNEL_PUSH_CONNECTION = 50
     const val CHANNEL_FAMILY_NOTES = 51
+    const val CHANNEL_FAMILY_ASKS = 52
 
     // ------- Notification IDs -------
 
@@ -162,6 +163,16 @@ object Notifications {
             )
             channel10.description = context.getString(R.string.notes_channel_description)
 
+            // "Ada asked where you are". Low: shown, never sounds, never drops over the screen;
+            // the phone answers on its own, so there is nothing to do about it.
+            val channel11 = NotificationChannel(
+                CHANNEL_FAMILY_ASKS.toString(),
+                context.getString(R.string.ask_channel),
+                NotificationManager.IMPORTANCE_LOW
+            )
+            channel11.description = context.getString(R.string.ask_channel_description)
+            channel11.setShowBadge(false)
+
             val notificationManager =
                 context.getSystemService<NotificationManager>(NotificationManager::class.java)
             notificationManager.createNotificationChannel(channel1)
@@ -173,6 +184,7 @@ object Notifications {
             notificationManager.createNotificationChannel(channel8)
             notificationManager.createNotificationChannel(channel9)
             notificationManager.createNotificationChannel(channel10)
+            notificationManager.createNotificationChannel(channel11)
         }
     }
 }

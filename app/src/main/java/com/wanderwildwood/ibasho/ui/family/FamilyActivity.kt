@@ -157,6 +157,31 @@ private fun FamilyScreen() {
                 onChange = { on -> change { repo.setEveryone(on) } },
             )
         }
+        // One switch for "Where are you now?" (on by default): it is the server's, this phone
+        // shows its copy and changes it there. Only while sharing: nothing can be asked otherwise.
+        if (sharing) {
+            val askOn = looked?.look?.askingAllowed ?: repo.askingAllowed
+            item {
+                CheckRow(
+                    text = stringResource(R.string.family_let_ask),
+                    checked = askOn,
+                    enabled = !busy,
+                    onChange = { on -> change { repo.setAskingAllowed(on) } },
+                )
+            }
+            item {
+                TextMMD(
+                    stringResource(
+                        when {
+                            !askOn -> R.string.family_let_ask_off_note
+                            looked?.look?.hasPush == false -> R.string.family_let_ask_no_push
+                            else -> R.string.family_let_ask_note
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
         if (sharing) steadyItems(steady, onSteady = { steady = it })
         if (busy) item { TextMMD(stringResource(R.string.family_saving)) }
         if (failedChange) item { TextMMD(stringResource(R.string.family_change_failed)) }

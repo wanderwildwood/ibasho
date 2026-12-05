@@ -4,6 +4,7 @@ import android.content.Context
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.FamilyAsks
 import com.wanderwildwood.ibasho.net.FmdServerRepository
 import com.wanderwildwood.ibasho.net.ServerCommandDownloader
 import com.wanderwildwood.ibasho.net.ServerError
@@ -25,11 +26,7 @@ class UnifiedPushService : PushService() {
     override fun onMessage(message: PushMessage, instance: String) {
         log().i(TAG, "Received push message")
         // Off is off: a push through another app's distributor is not a way round it.
-        if (com.wanderwildwood.ibasho.push.ConnectionPause.isPaused(this)) {
-            log().i(TAG, "Connection is turned off; not fetching commands")
-            return
-        }
-        ServerCommandDownloader(this).download()
+        onPushWakeup(this)
     }
 
     override fun onNewEndpoint(endpoint: PushEndpoint, instance: String) {
@@ -71,6 +68,20 @@ class UnifiedPushService : PushService() {
     override fun onUnregistered(instance: String) {
         clearPushState(this)
     }
+}
+
+/**
+ * What a push does, whichever distributor brought it: fetch the waiting command, and look for
+ * family asks ("Where are you now?"), which come as the same empty push.
+ */
+fun onPushWakeup(context: Context) {
+    // Off is off: a push through another app's distributor is not a way round it.
+    if (com.wanderwildwood.ibasho.push.ConnectionPause.isPaused(context)) {
+        context.log().i(UnifiedPushService.TAG, "Connection is turned off; not fetching commands")
+        return
+    }
+    ServerCommandDownloader(context).download()
+    FamilyAsks.check(context)
 }
 
 fun isUnifiedPushAvailable(context: Context): Boolean {

@@ -660,6 +660,32 @@
     <string name="home_attention">This phone needs attention</string>
     <string name="home_where_now">Where are you now?</string>
     <string name="home_where_now_note">Shows the newest place each one has sent.</string>
+    <string name="home_where_now_ask_note">Asks each phone that can be asked for a fresh place.</string>
+    <string name="home_asking">Asking…</string>
+    <string name="home_not_sent_yet">No place sent to you yet</string>
+    <string name="person_not_sent_yet">No place sent to you yet. It comes with their phone\'s next update.</string>
+    <!-- "Where are you now?": what asking one person found -->
+    <string name="ask_line_waiting">Asked. Waiting for a fresh place.</string>
+    <string name="ask_line_answered">Sent a fresh place.</string>
+    <string name="ask_line_no_answer">Asked, but no fresh place came yet.</string>
+    <string name="ask_line_on_its_own">Updates on its own</string>
+    <string name="ask_line_asking_off">Asking is off</string>
+    <string name="ask_line_not_sharing">Not sharing with you</string>
+    <string name="ask_line_paused">Has turned sharing off</string>
+    <string name="ask_line_try_in">Asked a moment ago. Try again in %1$d s.</string>
+    <string name="ask_line_failed">Could not ask. Try again later.</string>
+    <string name="person_ask">Ask where %1$s is now</string>
+    <string name="person_ask_note">Their phone looks once and sends its place to everyone it shares with.</string>
+    <string name="person_asking_off">%1$s has turned asking off.</string>
+    <!-- The asked phone -->
+    <string name="ask_note_title">%1$s asked where you are</string>
+    <string name="ask_note_text">This phone sends its place to the people you share with.</string>
+    <string name="ask_channel">Asked where you are</string>
+    <string name="ask_channel_description">A quiet line when someone you share with asks this phone for a fresh place.</string>
+    <string name="family_let_ask">Let family ask where I am</string>
+    <string name="family_let_ask_note">The people you share with can ask this phone for a fresh place. It looks once and sends it to everyone you share with.</string>
+    <string name="family_let_ask_off_note">Off. Nobody can ask this phone for a fresh place; the people you share with see the place it sends on its own.</string>
+    <string name="family_let_ask_no_push">This phone has no push connection, so nobody can ask it yet. It is set under Settings, Server.</string>
     <string name="home_welcome_title">Welcome</string>
     <string name="home_welcome_text">Whereabouts shows where your family is, and finds this phone if it goes missing. Nothing is shared until you choose to share it.</string>
     <string name="home_get_started">Set up without an invite</string>

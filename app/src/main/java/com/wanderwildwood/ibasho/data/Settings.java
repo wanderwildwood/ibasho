@@ -92,6 +92,16 @@ public class Settings extends HashMap<Integer, Object> {
     // The people this phone has already been asked about (or seen before asking began): anyone
     // else on the server is new here, and the main screen asks before sharing with them.
     public static final int SET_FAMILY_KNOWN = 139;
+    // When this phone first looked at its family on this account (about when it joined), so
+    // people who have not sent a place since read gentler than "Not sharing with you".
+    public static final int SET_FAMILY_JOINED_MILLIS = 140;
+    // "Where are you now?" (family/FamilyAsks.kt): this phone's copy of the server's switch that
+    // lets the people it shares with ask it for a fresh place (on by default, as on the server);
+    // the asks waiting for the next sharing upload to answer them (JSON list); and when an ask
+    // last started a locate, so a burst of asks costs one.
+    public static final int SET_FAMILY_ASK_ALLOWED = 141;
+    public static final int SET_FAMILY_ASKS_PENDING = 142;
+    public static final int SET_FAMILY_ASK_LOCATE_MILLIS = 143;
 
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS = 201;
     public static final int SET_FMD_SERVER_CONNECTIVITY_CHECK_NOTIFY_AFTER_HOURS = 202;
@@ -151,7 +161,11 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_NOTES_BATTERY:
                     return true;
                 case SET_STEADY_MOTION_LAST:
+                case SET_FAMILY_JOINED_MILLIS:
+                case SET_FAMILY_ASK_LOCATE_MILLIS:
                     return 0L;
+                case SET_FAMILY_ASK_ALLOWED:
+                    return true;
                 case SET_FMD_LOW_BAT_SEND:
                     return true;
                 case SET_FMD_COMMAND:
@@ -185,6 +199,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_PLACE_PRESENCE:
                 case SET_NOTES_MUTED:
                 case SET_NOTES_BATTERY_WARNED:
+                case SET_FAMILY_ASKS_PENDING:
                     return "";
                 case SET_FMDSERVER_LAST_CMD_MILLIS:
                 case SET_FMDSERVER_LAST_UPLOAD_JOB_MILLIS:

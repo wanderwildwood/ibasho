@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.wanderwildwood.ibasho.services.onPushWakeup
 import com.wanderwildwood.ibasho.services.unregisterWithUnifiedPush
 import org.unifiedpush.android.connector.UnifiedPush
 
@@ -18,6 +19,7 @@ import org.unifiedpush.android.connector.UnifiedPush
  * another  switch to another app (the only one installed, or none)
  * stop     stop acting as if there were an account, and unregister
  * status   log the current state
+ * message  act as if a push had come in (fetch the command, answer family asks)
  */
 class DebugPushReceiver : BroadcastReceiver() {
 
@@ -30,6 +32,7 @@ class DebugPushReceiver : BroadcastReceiver() {
             }
 
             "builtin" -> PushChoice.useBuiltIn(context)
+            "message" -> onPushWakeup(context)
             "another" -> PushChoice.useAnotherApp(context, PushChoice.otherApps(context).firstOrNull())
             "stop" -> {
                 store.debugWithoutAccount = false

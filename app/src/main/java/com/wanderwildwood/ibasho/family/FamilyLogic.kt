@@ -11,6 +11,10 @@ data class FamilyPerson(
     /** Base64 of their 65-byte public point; empty if they have not set up sharing yet. */
     val publicKey64: String,
     val paused: Boolean,
+    /** The server says asking would wake their phone (false from an older server). */
+    val canAsk: Boolean = false,
+    /** can, no_push, asking_off, paused or not_shared; null from an older server. */
+    val askState: String? = null,
 )
 
 /** What one upload should do. */

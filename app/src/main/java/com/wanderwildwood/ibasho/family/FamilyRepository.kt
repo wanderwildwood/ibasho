@@ -13,6 +13,9 @@ import com.wanderwildwood.ibasho.net.FmdServerApiV2RepoSpec
 import com.wanderwildwood.ibasho.net.FmdServerApiV2Repository
 import com.wanderwildwood.ibasho.net.FmdServerApiV2Service
 import com.wanderwildwood.ibasho.net.ServerError
+import com.wanderwildwood.ibasho.net.model.AckBody
+import com.wanderwildwood.ibasho.net.model.AskBody
+import com.wanderwildwood.ibasho.net.model.AskingBody
 import com.wanderwildwood.ibasho.net.model.IdentityBody
 import com.wanderwildwood.ibasho.net.model.PauseBody
 import com.wanderwildwood.ibasho.net.model.SealedPut
@@ -57,7 +60,22 @@ class FamilyRepository private constructor(private val context: Context) {
         val keyChanged: Boolean,
     )
 
-    data class Look(val me: String, val rows: List<Row>)
+    data class Look(
+        val me: String,
+        val rows: List<Row>,
+        /** This account's "let family ask where I am" switch on the server; null from an older server. */
+        val askingAllowed: Boolean? = null,
+        /** Whether the server can wake this phone (it holds a push address); null from an older server. */
+        val hasPush: Boolean? = null,
+    )
+
+    /** What the server says about this account and the people on it. */
+    private data class Family(
+        val paused: Boolean,
+        val people: List<FamilyPerson>,
+        val askingAllowed: Boolean?,
+        val hasPush: Boolean?,
+    )
 
     private val settings = SettingsRepository.getInstance(context)
     private val gson = Gson()
@@ -105,7 +123,16 @@ class FamilyRepository private constructor(private val context: Context) {
      */
     private var known: Set<String>?
         get() = readJson(Settings.SET_FAMILY_KNOWN, object : TypeToken<Set<String>>() {})
-        set(v) = settings.set(Settings.SET_FAMILY_KNOWN, gson.toJson(v.orEmpty()))
+        set(v) {
+            // The first time this account notes who is here (its first look, or the join
+            // wizard's "everyone here") is about when this phone joined.
+            if ((settings.get(Settings.SET_FAMILY_KNOWN) as String).isEmpty() &&
+                (settings.get(Settings.SET_FAMILY_JOINED_MILLIS) as Number).toLong() == 0L
+            ) {
+                settings.set(Settings.SET_FAMILY_JOINED_MILLIS, System.currentTimeMillis())
+            }
+            settings.set(Settings.SET_FAMILY_KNOWN, gson.toJson(v.orEmpty()))
+        }
 
     /** People new on the server since this phone last looked, to ask about, from the last look. */
     val newcomers: List<String>
@@ -175,10 +202,12 @@ class FamilyRepository private constructor(private val context: Context) {
         return (me to id).also { identity = it }
     }
 
-    private suspend fun family(): Pair<Boolean, List<FamilyPerson>> {
+    private suspend fun family(): Family {
         val r = call { it.getFamily() }
-        val people = r.people.orEmpty().map { FamilyPerson(it.username, it.publicKey64.orEmpty(), it.paused) }
-        return r.me.paused to people
+        val people = r.people.orEmpty().map {
+            FamilyPerson(it.username, it.publicKey64.orEmpty(), it.paused, it.canAsk == true, it.askState)
+        }
+        return Family(r.me.paused, people, r.me.askingAllowed, r.me.hasPush)
     }
 
     // ----- sharing -----
@@ -221,6 +250,8 @@ class FamilyRepository private constructor(private val context: Context) {
         keyChanged = plan.keyChanged.toSet()
         call { it.postFamilyLocations(SealedPutRequest(items, plan.audience)) }
         context.log().i(TAG, "Shared the last place with ${items.size} of ${plan.audience.size} chosen")
+        // Whoever asked "where are you now?" has the newer copy now.
+        ackPending()
     }
 
     /** Sends the chosen list now (with the last known place, if there is one). */
@@ -231,7 +262,7 @@ class FamilyRepository private constructor(private val context: Context) {
         } else if (isSharing) {
             myIdentity()
             val me = identity!!.first
-            val people = family().second
+            val people = family().people
             val plan = FamilyLogic.plan(me, people, chosen, pins)
             call { it.postFamilyLocations(SealedPutRequest(emptyList(), plan.audience)) }
         }
@@ -251,7 +282,7 @@ class FamilyRepository private constructor(private val context: Context) {
      */
     suspend fun setEveryone(on: Boolean) = mutex.withLock {
         val (me, _) = myIdentity()
-        val present = family().second.map { it.name }
+        val present = family().people.map { it.name }
         setAudience(FamilyLogic.withEveryone(me, present, chosen, on))
         known = known.orEmpty() + present.filter { it != me }
         if (isSharing) shareNow()
@@ -297,8 +328,11 @@ class FamilyRepository private constructor(private val context: Context) {
 
     private suspend fun lookLocked(): Look {
         val (me, id) = myIdentity()
-        val (paused, people) = family()
+        val fam = family()
+        val (paused, people) = fam
         if (paused && isSharing) isSharing = false
+        // The server holds the switch (the web page can change it too); this phone keeps a copy.
+        fam.askingAllowed?.let { settings.set(Settings.SET_FAMILY_ASK_ALLOWED, it) }
         val copies = call { it.getFamilyLocations() }.items.orEmpty().associateBy { it.owner }
         val pinned = FamilyLogic.pinOnSight(people, pins)
         pins = pinned
@@ -320,7 +354,7 @@ class FamilyRepository private constructor(private val context: Context) {
             }
             Row(p, seen, p.name in chosenNow, p.name in changed)
         }
-        return Look(me, rows).also {
+        return Look(me, rows, fam.askingAllowed, fam.hasPush).also {
             // Named places judge each new place here, so "since" is kept whichever screen looked.
             lastChanges = PlacesRepository.getInstance(context).observe(it)
             lastLook = it
@@ -341,13 +375,96 @@ class FamilyRepository private constructor(private val context: Context) {
         if (known == null) known = others.toSet()
     }
 
+    /** When this phone first looked at its family on this account (0 if before this was kept). */
+    val joinedMillis: Long
+        get() = (settings.get(Settings.SET_FAMILY_JOINED_MILLIS) as Number).toLong()
+
     /** The fingerprint of a person's pinned key, to compare in person. */
     fun fingerprintOf(person: FamilyPerson): String? =
         (pins[person.name] ?: person.publicKey64.ifEmpty { null })
             ?.let { FamilyCrypto.fingerprint(it.decodeBase64()) }
 
+    // ----- "Where are you now?": asking -----
+
+    /** What asking each person found, by name, for the screens (kept in memory only). */
+    @Volatile
+    var asked: Map<String, AskLogic.Asked> = emptyMap()
+        private set
+
+    /**
+     * Asks [name]'s phone for a fresh place. Never throws: a failure is an outcome too. The
+     * place this phone had for them is kept, so the screens can tell when a newer one arrives.
+     */
+    suspend fun ask(name: String): AskLogic.Asked {
+        val before = (lastLook?.rows?.firstOrNull { it.person.name == name }?.seen as? Seen.Place)?.unixMillis ?: 0L
+        val now = System.currentTimeMillis()
+        val (outcome, wait) = try {
+            val r = call { it.postFamilyAsk(AskBody(name)) }
+            AskLogic.outcomeOf(200, gson.toJson(r))
+        } catch (e: FamilyError) {
+            AskLogic.outcomeOf(e.error.statusCode, e.error.body)
+        } catch (e: Exception) {
+            AskLogic.Outcome.FAILED to 0
+        }
+        context.log().i(TAG, "Asked $name: $outcome")
+        val result = AskLogic.Asked(outcome, now, now + wait * 1000L, before)
+        asked = asked + (name to result)
+        return result
+    }
+
+    /** Notes what pressing "Where are you now?" says for someone who cannot be asked, without asking. */
+    fun noteStanding(name: String, outcome: AskLogic.Outcome) {
+        asked = asked + (name to AskLogic.Asked(outcome, System.currentTimeMillis()))
+    }
+
+    /** The asks waiting for this phone, oldest first. */
+    suspend fun waitingAsks(): List<AskLogic.Ask> =
+        call { it.getFamilyAsks() }.asks.orEmpty().map { AskLogic.Ask(it.id, it.asker, it.unixMillis) }
+
+    /** Marks asks answered (or given up on), so the server stops serving them. */
+    suspend fun ack(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        val r = call { it.postFamilyAsksAck(AckBody(ids)) }
+        context.log().i(TAG, "Marked ${r.acked} of ${ids.size} asks answered")
+    }
+
+    /** Asks answered by the next sharing upload. */
+    var pendingAsks: List<AskLogic.Ask>
+        get() = readJson(Settings.SET_FAMILY_ASKS_PENDING, object : TypeToken<List<AskLogic.Ask>>() {}) ?: emptyList()
+        set(v) = settings.set(Settings.SET_FAMILY_ASKS_PENDING, if (v.isEmpty()) "" else gson.toJson(v))
+
+    /** After a sharing upload: the asks it answers are marked so. Never throws. */
+    private suspend fun ackPending() {
+        val waiting = AskLogic.stillPending(pendingAsks, System.currentTimeMillis())
+        pendingAsks = emptyList()
+        try {
+            ack(waiting.map { it.id })
+        } catch (e: Exception) {
+            // Unmarked asks run out on the server after ten minutes.
+            context.log().w(TAG, "Could not mark asks answered: ${e.message}")
+        }
+    }
+
+    /** Shares the last place again now, for asks a place sent a moment ago already answers. */
+    suspend fun shareLastAgain() = mutex.withLock {
+        val last = settings.getLastKnownLocation()
+        if (last != null && isSharing) share(last) else ackPending()
+    }
+
+    /** This phone's copy of the switch that lets the people it shares with ask for a fresh place. */
+    val askingAllowed: Boolean
+        get() = settings.get(Settings.SET_FAMILY_ASK_ALLOWED) as Boolean
+
+    /** Turns asking on or off on the server; the copy here changes only once the server has. */
+    suspend fun setAskingAllowed(on: Boolean) = mutex.withLock {
+        val r = call { it.postFamilyAsking(AskingBody(on)) }
+        settings.set(Settings.SET_FAMILY_ASK_ALLOWED, r.allowed)
+        lastLook = lastLook?.copy(askingAllowed = r.allowed)
+    }
+
     /** Called on log-out: forget the cached identity. */
     fun forget() {
+        asked = emptyMap()
         identity = null
         lastLook = null
         lastLookAt = 0L

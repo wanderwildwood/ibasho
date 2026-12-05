@@ -43,6 +43,8 @@ import com.wanderwildwood.ibasho.data.FmdLocation
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
+import com.wanderwildwood.ibasho.family.AskLogic
+import com.wanderwildwood.ibasho.family.FamilyAsks
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.net.MinRequiredVersionResult
@@ -53,7 +55,9 @@ import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
 import com.wanderwildwood.ibasho.ui.family.FamilyActivity
 import com.wanderwildwood.ibasho.ui.family.AtPlace
 import com.wanderwildwood.ibasho.ui.family.PersonActivity
+import com.wanderwildwood.ibasho.ui.family.askLineText
 import com.wanderwildwood.ibasho.ui.family.atPlaceText
+import com.wanderwildwood.ibasho.ui.family.followUpAsks
 import com.wanderwildwood.ibasho.ui.family.placesNow
 import com.wanderwildwood.ibasho.ui.family.seenLine
 import com.wanderwildwood.ibasho.ui.family.stateText
@@ -151,6 +155,8 @@ class MainActivity : FmdActivity() {
             }
         }
         ServerCommandDownloader(this).download()
+        // An ask whose push went astray is answered when the app opens.
+        FamilyAsks.check(this)
         if (!PushChoice.isSetUp(this)) {
             showDialogMissingUnifiedPush(this) {
                 startActivity(Intent(this, FMDServerActivity::class.java))
@@ -243,10 +249,45 @@ private fun People(resumes: Int) {
     var looking by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var reloads by remember { mutableIntStateOf(0) }
+    // "Where are you now?": when the last round of asking began (0: none yet), and a tick for
+    // each follow-up look, so a look that changed nothing still updates the lines.
+    var askedAt by remember { mutableStateOf(0L) }
+    var asking by remember { mutableStateOf(false) }
+    var ticks by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
 
     // A pull or a press while it is still looking waits for that look instead of starting over.
     fun again() {
         if (!looking) reloads++
+    }
+
+    /**
+     * Asks every phone the server says can be asked; the others get their standing line ("updates
+     * on its own"). Then a few short looks pick up the fresh places as they come.
+     */
+    fun askAll(l: FamilyRepository.Look) {
+        if (asking || looking) return
+        asking = true
+        scope.launch {
+            val rows = HomeLogic.order(l.rows, l.me)
+            for (row in rows) {
+                if (AskLogic.askable(row.person)) repo.ask(row.person.name)
+                else AskLogic.standing(row.person)?.let { repo.noteStanding(row.person.name, it) }
+            }
+            asking = false
+            askedAt = System.currentTimeMillis()
+        }
+    }
+
+    LaunchedEffect(askedAt) {
+        if (askedAt == 0L) return@LaunchedEffect
+        followUpAsks(repo, askedAt) { l ->
+            if (l != null) {
+                look = l
+                failed = false
+            }
+            ticks++
+        }
     }
 
     LaunchedEffect(resumes) {
@@ -265,7 +306,7 @@ private fun People(resumes: Int) {
         looking = false
     }
 
-    val now = System.currentTimeMillis()
+    val now = ticks.let { System.currentTimeMillis() }
     val self: FmdLocation? = remember(resumes, look) {
         settings.getLastKnownLocation()?.takeIf { HomeLogic.selfUsable(now, it.timeMillis) }
     }
@@ -277,7 +318,6 @@ private fun People(resumes: Int) {
     // registration token in a forwarded invite must not be enough to see anyone's place).
     var answered by remember { mutableIntStateOf(0) }
     val newcomers = remember(resumes, look, answered) { if (sharing) repo.newcomers else emptyList() }
-    val scope = rememberCoroutineScope()
     val attention = remember(resumes) { shouldShowSetupWarnings(context) }
     val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
@@ -300,7 +340,11 @@ private fun People(resumes: Int) {
                 rows.forEachIndexed { i, row ->
                     item {
                         if (i > 0) DottedRule(start = 20.dp)
-                        PersonEntry(row, atPlaces[row.person.name], self, miles) {
+                        PersonEntry(
+                            row, atPlaces[row.person.name], self, miles,
+                            askLine = askLineText(repo, row, now),
+                            newHere = HomeLogic.newHere(now, repo.joinedMillis),
+                        ) {
                             context.startActivity(PersonActivity.intent(context, row.person.name))
                         }
                     }
@@ -349,10 +393,27 @@ private fun People(resumes: Int) {
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            OutlinedButtonMMD(modifier = Modifier.fillMaxWidth(), onClick = { again() }) {
-                TextMMD(stringResource(if (looking) R.string.home_looking else R.string.home_where_now))
+            // Asks when the server can wake someone's phone; with an older server, or nobody who
+            // can be asked, it looks again at what the server holds, as before.
+            val canAsk = look?.rows.orEmpty().any { AskLogic.askable(it.person) }
+            OutlinedButtonMMD(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { look?.takeIf { canAsk }?.let { askAll(it) } ?: again() },
+            ) {
+                TextMMD(
+                    stringResource(
+                        when {
+                            asking -> R.string.home_asking
+                            looking -> R.string.home_looking
+                            else -> R.string.home_where_now
+                        }
+                    )
+                )
             }
-            TextMMD(stringResource(R.string.home_where_now_note), style = MaterialTheme.typography.bodyMedium)
+            TextMMD(
+                stringResource(if (canAsk) R.string.home_where_now_ask_note else R.string.home_where_now_note),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
@@ -395,6 +456,8 @@ private fun PersonEntry(
     at: AtPlace?,
     self: FmdLocation?,
     miles: Boolean,
+    askLine: String?,
+    newHere: Boolean,
     onOpen: () -> Unit,
 ) {
     Column(
@@ -417,7 +480,11 @@ private fun PersonEntry(
                 TextMMD(stateText(Seen.KeyChanged), style = MaterialTheme.typography.bodyMedium)
             }
         } else {
-            TextMMD(stateText(seen), style = MaterialTheme.typography.bodyLarge)
+            TextMMD(stateText(seen, newHere), style = MaterialTheme.typography.bodyLarge)
+        }
+        // What asking found, unless it only repeats the line above.
+        if (askLine != null && askLine != stateText(seen, newHere)) {
+            TextMMD(askLine, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

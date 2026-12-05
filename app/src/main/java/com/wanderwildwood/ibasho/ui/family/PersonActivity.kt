@@ -34,6 +34,7 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.AskLogic
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
@@ -110,6 +111,9 @@ private fun PersonScreen(name: String, resumes: Int) {
     var failedChange by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(repo.isSharing) }
     var chosen by remember { mutableStateOf(repo.chosen) }
+    var askedAt by remember { mutableStateOf(0L) }
+    var asking by remember { mutableStateOf(false) }
+    var ticks by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(reloads) {
         if (reloads == 0) return@LaunchedEffect
@@ -123,6 +127,28 @@ private fun PersonScreen(name: String, resumes: Int) {
         sharing = repo.isSharing
         chosen = repo.chosen
         looking = false
+    }
+
+    LaunchedEffect(askedAt) {
+        if (askedAt == 0L) return@LaunchedEffect
+        followUpAsks(repo, askedAt) { l ->
+            if (l != null) {
+                look = l
+                failed = false
+            }
+            ticks++
+        }
+    }
+
+    /** Asks their phone for a fresh place, then looks a few times as it may come. */
+    fun ask() {
+        if (asking) return
+        asking = true
+        scope.launch {
+            repo.ask(name)
+            asking = false
+            askedAt = System.currentTimeMillis()
+        }
     }
 
     /** Runs a change, then looks again so the screen shows what the server now holds. */
@@ -150,6 +176,10 @@ private fun PersonScreen(name: String, resumes: Int) {
     }
     val miles = remember { HomeLogic.usesMiles(Locale.getDefault().country) }
     val at = remember(resumes, look) { placesNow(context, look)[name] }
+    val now = ticks.let { System.currentTimeMillis() }
+
+    val askLine = row?.let { askLineText(repo, it, now) }
+    val gentle = stringResource(R.string.person_not_sent_yet)
 
     PagedColumn(
         modifier = Modifier.fillMaxSize(),
@@ -211,7 +241,40 @@ private fun PersonScreen(name: String, resumes: Int) {
                 }
             }
         } else {
-            item { TextMMD(stateText(seen), style = MaterialTheme.typography.bodyLarge) }
+            item {
+                TextMMD(
+                    if (seen == Seen.NotSharing && HomeLogic.newHere(now, repo.joinedMillis)) gentle
+                    else stateText(seen),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+
+        // "Where are you now?" for this one person: a button when the server can wake their
+        // phone, otherwise a plain line saying why not (an iPhone updates on its own).
+        when {
+            AskLogic.askable(row.person) -> {
+                item {
+                    OutlinedButtonMMD(
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !asking,
+                        onClick = { ask() },
+                    ) {
+                        TextMMD(
+                            if (asking) stringResource(R.string.home_asking)
+                            else stringResource(R.string.person_ask, name)
+                        )
+                    }
+                }
+                item {
+                    TextMMD(askLine ?: stringResource(R.string.person_ask_note))
+                }
+            }
+            AskLogic.standing(row.person) == AskLogic.Outcome.ON_ITS_OWN ->
+                item { TextMMD(stringResource(R.string.ask_line_on_its_own)) }
+            AskLogic.standing(row.person) == AskLogic.Outcome.ASKING_OFF ->
+                item { TextMMD(stringResource(R.string.person_asking_off, name)) }
+            askLine != null && seen is Seen.Place -> item { TextMMD(askLine) }
         }
 
         item {

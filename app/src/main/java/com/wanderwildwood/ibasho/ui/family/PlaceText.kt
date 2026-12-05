@@ -45,9 +45,9 @@ internal fun seenLine(place: Seen.Place): String {
 
 /** One short line for someone whose place this phone cannot show. */
 @Composable
-internal fun stateText(seen: Seen): String = when (seen) {
+internal fun stateText(seen: Seen, newHere: Boolean = false): String = when (seen) {
     is Seen.Place -> ""
-    Seen.NotSharing -> stringResource(R.string.home_not_sharing)
+    Seen.NotSharing -> stringResource(if (newHere) R.string.home_not_sent_yet else R.string.home_not_sharing)
     Seen.Paused -> stringResource(R.string.home_paused)
     Seen.NotSetUp -> stringResource(R.string.home_not_set_up)
     Seen.KeyChanged -> stringResource(R.string.home_key_changed)
