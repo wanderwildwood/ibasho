@@ -61,6 +61,8 @@
     <string name="kompakt_help_button">Open DuraSpeed</string>
     <string name="upload_stall_title">Regular uploads</string>
     <string name="upload_stall_ok">Locations are reaching the server.</string>
+    <string name="upload_stall_none_yet">Nothing has been sent yet.</string>
+    <string name="upload_stall_none_yet_no_location">Nothing has been sent yet: this phone may not use its location (see Location above).</string>
     <string name="upload_stall_off">Not in use.</string>
     <string name="upload_stall_not_running">Nothing has reached the server since %1$s: the phone has stopped the app running in the background.</string>
     <string name="upload_stall_not_running_kompakt">Nothing has reached the server since %1$s: this phone stops apps running in the background. To fix it, open DuraSpeed below, tap Open, and switch Whereabouts on. Commands sent by text still work.</string>
@@ -430,30 +432,30 @@
     <!-- Permissions -->
 
     <!-- Permissions: Names -->
-    <string name="perm_battery_optimizations_name">Ignore battery optimizations</string>
+    <string name="perm_battery_optimizations_name">Battery</string>
     <string name="perm_bluetooth_connect_name">Connect Bluetooth</string>
     <string name="perm_bluetooth_scan_name">Scan Bluetooth</string>
     <string name="perm_device_admin_name">Device admin</string>
     <string name="perm_device_admin_explanation">Whereabouts uses this only to lock the screen when you send it the lock command. It cannot erase the phone.</string>
     <string name="perm_do_not_disturb_access_name">Do Not Disturb access</string>
     <string name="perm_location_name">Location</string>
-    <string name="perm_location_description">Where this phone is, also while the app is closed, so it can send its place. Choose \"Allow all the time\".</string>
+    <string name="perm_location_description">Where this phone is, also while the app is closed, so it can send its place. Choose \"Allow all the time\", and keep \"Use precise location\" on.</string>
     <string name="perm_notification_access_name">Notification access</string>
     <string name="perm_overlay_name">Display over other apps</string>
-    <string name="perm_post_notification_name">Post notifications</string>
-    <string name="perm_sms_name">SMS</string>
-    <string name="perm_unused_app_name">Unused app restrictions</string>
+    <string name="perm_post_notification_name">Notifications</string>
+    <string name="perm_sms_name">Texts</string>
+    <string name="perm_unused_app_name">When the app is not opened</string>
     <string name="perm_write_secure_settings_name">Write to secure settings</string>
 
     <!-- Permissions: Descriptions -->
-    <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">This application is supposed to work in the background. For it to work while the phone sleeps, turn off battery optimization for it.</string>
+    <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">Android pauses apps it thinks are idle. Turn battery optimization off for Whereabouts, so it keeps working while the phone sleeps.</string>
     <string name="Permission_POST_NOTIFICATIONS">Whereabouts shows a notification now and then, for example when someone asks where this phone is.</string>
-    <string name="perm_unused_app_description">Android pauses apps that are not opened for a few months and removes their permissions. Whereabouts, however, is supposed to work in the background. After setting it up you rarely need to open it. Therefore you need to exempt Whereabouts from being paused, otherwise it may not work in a few months.</string>
+    <string name="perm_unused_app_description">Android takes permissions back from apps nobody opens for a few months. Whereabouts works without being opened, so switch off \"Remove permissions and free up space\" for it, or it may stop working in a few months.</string>
 
     <!-- Permissions: Other strings -->
     <string name="required_permissions_title">Required permissions</string>
     <string name="optional_permissions_title">Optional permissions</string>
-    <string name="grant">Grant</string>
+    <string name="grant">Allow</string>
     <string name="grant_write_secure_settings_title">Grant write access to secure settings</string>
     <string name="grant_write_secure_settings_description">This permission can only be granted with Android\'s \"pm grant\" command line tool. You can run it from a computer over adb. You can also run it on the phone itself with root or Shizuku.\n\nUser ID: %d</string>
     <string name="grant_via_adb">Grant via ADB</string>
@@ -512,9 +514,15 @@
     <!-- Setup warnings -->
     <string name="setup_warnings_title">Setup warnings</string>
     <string name="setup_recommendations_title">Recommendations</string>
-    <string name="missing_permissions_title">Missing permissions</string>
-    <string name="missing_permissions_description">The following permissions are needed for Whereabouts to run.</string>
+    <string name="missing_permissions_title">Permissions</string>
+    <string name="missing_permissions_description">Whereabouts needs these to work.</string>
     <string name="missing_push_title">Missing UnifiedPush</string>
+    <string name="missing_push_title_ok">Push messages</string>
+    <string name="missing_push_description_ok">The server can wake this phone, for commands and when someone asks where it is.</string>
+    <string name="server_connectivity_check_text_ok">Whereabouts checks now and then that the server can be reached, and tells you when it cannot.</string>
+    <string name="background_restricted_text_ok">Android lets Whereabouts run in the background.</string>
+    <string name="server_connectivity_check_title_ok">Server check</string>
+    <string name="background_restricted_title_ok">Background use</string>
     <string name="missing_push_description">Without a UnifiedPush distributor app you cannot receive commands from the server.</string>
 
     <!-- Notifications-->

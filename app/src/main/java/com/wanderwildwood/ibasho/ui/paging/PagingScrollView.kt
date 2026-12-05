@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import kotlin.math.abs
 
@@ -107,10 +108,7 @@ class PagingScrollView @JvmOverloads constructor(
         val column = getChildAt(0) ?: return
         val (container, offset) = rowContainer() ?: return
 
-        val rows = (0 until container.childCount)
-            .map { container.getChildAt(it) }
-            .filter { it.visibility != GONE }
-            .map { PageTurn.Row(top = offset + it.top, height = it.height) }
+        val rows = rowsOf(container, offset, page)
 
         val target = PageTurn.target(
             current = scrollY,
@@ -123,6 +121,27 @@ class PagingScrollView @JvmOverloads constructor(
 
         scrollTo(0, target)
     }
+
+    /**
+     * The visible children of [group] as rows, at [offset]. A child taller than a [page] that
+     * is itself a vertical column of rows (Setup warnings' permission list, one layout holding
+     * every permission) is taken row by row instead: as one row it could only be cut through
+     * the middle, and a page landed mid-line under the toolbar (hunt 12-05).
+     */
+    private fun rowsOf(group: ViewGroup, offset: Int, page: Int): List<PageTurn.Row> =
+        (0 until group.childCount)
+            .map { group.getChildAt(it) }
+            .filter { it.visibility != GONE }
+            .flatMap { child ->
+                val inner = child as? LinearLayout
+                if (child.height > page && inner != null && inner.orientation == LinearLayout.VERTICAL &&
+                    (0 until inner.childCount).count { inner.getChildAt(it).visibility != GONE } > 1
+                ) {
+                    rowsOf(inner, offset + child.top, page)
+                } else {
+                    listOf(PageTurn.Row(top = offset + child.top, height = child.height))
+                }
+            }
 
     /**
      * The view whose children are the rows, and its top in this view's coordinates: descend

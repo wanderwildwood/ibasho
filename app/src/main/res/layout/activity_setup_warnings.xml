@@ -37,6 +37,33 @@
             android:layout_margin="@dimen/margin_normal"
             android:orientation="vertical">
 
+            <!-- Permissions first: a missing one (location, say) is what stops sharing. -->
+            <TextView
+                android:id="@+id/permissions_required_title"
+                style="@style/FMD.Text.SectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/missing_permissions_title" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_small"
+                android:text="@string/missing_permissions_description" />
+
+            <LinearLayout
+                android:id="@+id/permissions_required_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_normal"
+                android:orientation="vertical" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginBottom="@dimen/margin_normal"
+                android:background="@null" />
+
             <!-- Recommendations -->
 
             <TextView
@@ -61,34 +88,6 @@
             <include
                 android:id="@+id/upload_stall"
                 layout="@layout/warning_upload_stall" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginBottom="@dimen/margin_normal"
-                android:background="@null" />
-
-            <!-- Permissions -->
-
-            <TextView
-                android:id="@+id/permissions_required_title"
-                style="@style/FMD.Text.SectionTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/missing_permissions_title" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_small"
-                android:text="@string/missing_permissions_description" />
-
-            <LinearLayout
-                android:id="@+id/permissions_required_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_normal"
-                android:orientation="vertical" />
 
         </LinearLayout>
 

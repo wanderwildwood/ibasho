@@ -53,7 +53,8 @@ class SetupWarningsActivity : FmdActivity() {
             this,
             viewBinding.permissionsRequiredTitle,
             viewBinding.permissionsRequiredList,
-            globalAppPermissions() + listOfNotNull(LocationPermission().takeIf { isSharing(this) })
+            // Location first: while sharing it is the one that stops everything (hunt 12-05).
+            listOfNotNull(LocationPermission().takeIf { isSharing(this) }) + globalAppPermissions()
         )
     }
 
@@ -61,6 +62,11 @@ class SetupWarningsActivity : FmdActivity() {
         val shouldNudge = shouldWarnUnifiedPushRequired(context)
 
         viewBinding.push.icCheck.isVisible = !shouldNudge
+        // A tick beside "Missing UnifiedPush" read as a fault: a plain title when all is well.
+        viewBinding.push.title.setText(if (shouldNudge) R.string.missing_push_title else R.string.missing_push_title_ok)
+        viewBinding.push.description.setText(
+            if (shouldNudge) R.string.missing_push_description else R.string.missing_push_description_ok
+        )
         viewBinding.push.button.isVisible = shouldNudge
 
         viewBinding.push.button.setOnClickListener {
@@ -73,10 +79,16 @@ class SetupWarningsActivity : FmdActivity() {
         val shouldNudge = isBackgroundRestricted(context)
 
         viewBinding.backgroundRestricted.icCheck.isVisible = !shouldNudge
+        viewBinding.backgroundRestricted.title.setText(
+            if (shouldNudge) R.string.background_restricted_title else R.string.background_restricted_title_ok
+        )
         viewBinding.backgroundRestricted.backgroundRestrictedButton.isVisible = shouldNudge
 
+        viewBinding.backgroundRestricted.backgroundRestrictedText.setText(
+            if (shouldNudge) R.string.background_restricted_text else R.string.background_restricted_text_ok
+        )
         // A Kompakt's App info has no Battery page, so "Open settings" would lead nowhere.
-        if (isMuditaKompakt(context)) {
+        if (shouldNudge && isMuditaKompakt(context)) {
             viewBinding.backgroundRestricted.backgroundRestrictedText.setText(
                 R.string.background_restricted_text_kompakt
             )
@@ -110,10 +122,16 @@ class SetupWarningsActivity : FmdActivity() {
             }
         )
 
+        // "Reaching the server" only once one has: a just-joined phone has sent nothing.
+        val noneYet = stall == UploadStall.NONE && settings.serverAccountExists() && lastUpload <= 0L
         row.uploadStallText.text = when (stall) {
             UploadStall.NONE -> getString(
-                if (settings.serverAccountExists()) R.string.upload_stall_ok
-                else R.string.upload_stall_off
+                when {
+                    !settings.serverAccountExists() -> R.string.upload_stall_off
+                    noneYet && sharingNeedsLocation(context) -> R.string.upload_stall_none_yet_no_location
+                    noneYet -> R.string.upload_stall_none_yet
+                    else -> R.string.upload_stall_ok
+                }
             )
             UploadStall.NOT_RUNNING -> getString(
                 if (isMuditaKompakt(context)) R.string.upload_stall_not_running_kompakt
@@ -123,7 +141,7 @@ class SetupWarningsActivity : FmdActivity() {
             UploadStall.NO_FIX -> getString(R.string.upload_stall_no_fix, since)
         }
 
-        row.icCheck.isVisible = stall == UploadStall.NONE
+        row.icCheck.isVisible = stall == UploadStall.NONE && !noneYet
         row.uploadStallButton.isVisible = stall != UploadStall.NONE
         row.uploadStallButton.setText(
             if (stall == UploadStall.NOT_RUNNING && isMuditaKompakt(context)) R.string.kompakt_help_button
@@ -144,6 +162,12 @@ class SetupWarningsActivity : FmdActivity() {
             ServerConnectivityCheckService.shouldNudgeAboutConnectivityCheck(context)
 
         viewBinding.connectivity.icCheck.isVisible = !shouldNudge
+        viewBinding.connectivity.title.setText(
+            if (shouldNudge) R.string.server_connectivity_check_not_enabled_title else R.string.server_connectivity_check_title_ok
+        )
+        viewBinding.connectivity.description.setText(
+            if (shouldNudge) R.string.server_connectivity_check_not_enabled_text else R.string.server_connectivity_check_text_ok
+        )
         viewBinding.connectivity.recommendationConnCheckEnableButton.isVisible = shouldNudge
 
         viewBinding.connectivity.recommendationConnCheckEnableButton.setOnClickListener {
