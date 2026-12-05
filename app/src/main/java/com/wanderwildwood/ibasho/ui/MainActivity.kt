@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +51,7 @@ import com.wanderwildwood.ibasho.family.AskLogic
 import com.wanderwildwood.ibasho.family.FamilyAsks
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.HomeLogic
+import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.net.MinRequiredVersionResult
 import com.wanderwildwood.ibasho.net.ServerCommandDownloader
 import com.wanderwildwood.ibasho.net.isMinRequiredVersion
@@ -139,6 +144,8 @@ class MainActivity : FmdActivity() {
     override fun onResume() {
         super.onResume()
         resumes++
+        // Location allowed from App info, say: the first place goes now, not in half an hour.
+        SteadySharing.catchUp(this)
     }
 
     /** What opening the app always did for a phone with a server: kept from the old first screen. */
@@ -192,6 +199,10 @@ private fun HomeScreen(resumes: Int) {
 }
 
 private fun Context.open(cls: Class<*>) = startActivity(Intent(this, cls))
+
+/** Whether the server has taken a place from this phone at all. */
+private fun firstPlaceSent(settings: SettingsRepository): Boolean =
+    (settings.get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong() > 0L
 
 /**
  * A new install, before the setup guide has run: what this is, and the ways in. Joining from an
@@ -320,8 +331,26 @@ private fun People(resumes: Int) {
     // registration token in a forwarded invite must not be enough to see anyone's place).
     var answered by remember { mutableIntStateOf(0) }
     val newcomers = remember(resumes, look, answered) { if (sharing) repo.newcomers else emptyList() }
-    val attention = remember(resumes) { shouldShowSetupWarnings(context) }
+    val otherWarnings = remember(resumes) { setupWarningsOtherThanLocation(context) }
+    val needsLocation = remember(resumes) { sharingNeedsLocation(context) }
     val canLocate = remember(resumes) { LocationPermission().isGranted(context) }
+    var sentSeen by remember { mutableIntStateOf(0) }
+    val sentOnce = remember(resumes, look, sentSeen) { firstPlaceSent(settings) }
+    // "Not sent yet" turns into "shared with ..." when the first upload lands: a minute or so
+    // after location is allowed. Only the setting is read, while this screen is showing.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(sentOnce, sharing, canLocate) {
+        if (sentOnce || !sharing || !canLocate) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            repeat(36) {
+                delay(5_000)
+                if (firstPlaceSent(settings)) {
+                    sentSeen++
+                    return@repeatOnLifecycle
+                }
+            }
+        }
+    }
     val unfinished = remember(resumes) { JoinRun.unfinished(context) }
     val atPlaces = remember(resumes, look) { placesNow(context, look) }
 
@@ -383,9 +412,10 @@ private fun People(resumes: Int) {
                 }
                 item {
                     if (rows.isNotEmpty() || newcomers.isNotEmpty()) DottedRule(start = 20.dp)
-                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate)
+                    val mine = HomeLogic.myPlace(sharing, chosen, rows.map { it.person.name }, everyone, canLocate, sentOnce)
                     val text = when (mine) {
                         HomeLogic.MyPlace.CannotSend -> stringResource(R.string.home_my_place_no_location)
+                        HomeLogic.MyPlace.NotSentYet -> stringResource(R.string.home_my_place_not_sent)
                         HomeLogic.MyPlace.NotShared -> stringResource(R.string.home_my_place_off)
                         HomeLogic.MyPlace.Everyone -> stringResource(R.string.home_my_place_everyone)
                         HomeLogic.MyPlace.NoOneChosen -> stringResource(R.string.home_my_place_no_one)
@@ -403,7 +433,7 @@ private fun People(resumes: Int) {
                     Line(stringResource(R.string.invite_title)) { context.open(InviteActivity::class.java) }
                 }
             }
-            if (attention) item {
+            if (HomeLogic.showAttention(otherWarnings, needsLocation, placeLineShown = l != null)) item {
                 DottedRule(start = 20.dp)
                 Line(stringResource(R.string.home_attention)) { context.open(SetupWarningsActivity::class.java) }
             }

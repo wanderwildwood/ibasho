@@ -153,14 +153,17 @@ class SetupWarningsActivity : FmdActivity() {
     }
 }
 
-fun shouldShowSetupWarnings(context: Context): Boolean {
+fun shouldShowSetupWarnings(context: Context): Boolean =
+    setupWarningsOtherThanLocation(context) || sharingNeedsLocation(context)
+
+/** Every warning but location while sharing, which the main screen's "Your place" line names. */
+fun setupWarningsOtherThanLocation(context: Context): Boolean {
     return ServerConnectivityCheckService.shouldNudgeAboutConnectivityCheck(context)
             || isMissingGlobalAppPermission(context)
             // Nothing works at all in this state, so it earns the warning triangle.
             || isBackgroundRestricted(context)
             // Neither is visible from the server, which just stops hearing from the phone.
             || uploadStall(context) != UploadStall.NONE
-            || sharingNeedsLocation(context)
 }
 
 private fun isSharing(context: Context): Boolean =

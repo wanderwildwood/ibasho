@@ -147,4 +147,22 @@ class NotesLogicTest {
         // Back in coverage: the move upload goes as before.
         assertEquals(Motion.UploadNow(t0 + gap), SteadyLogic.onMotion(t0, t0 - 6 * min, t0 - 16 * min, online = true))
     }
+
+    // Location allowed after joining: the first place goes now, not after the 30-minute wait.
+    @Test fun catchUpSendsTheFirstPlaceAndLongOverdueOnes() {
+        val t0 = 1_800_000_000_000L
+        val min = 60_000L
+        assertTrue(SteadyLogic.catchUp(t0, -1L, 30, 0L))
+        assertTrue(SteadyLogic.catchUp(t0, 0L, 30, 0L))
+        // On pace: nothing extra.
+        assertFalse(SteadyLogic.catchUp(t0, t0 - 20 * min, 30, 0L))
+        assertFalse(SteadyLogic.catchUp(t0, t0 - 59 * min, 30, 0L))
+        // Two intervals and more behind: the job is held back.
+        assertTrue(SteadyLogic.catchUp(t0, t0 - 61 * min, 30, 0L))
+        // At most once in ten minutes, however often the app comes back.
+        assertFalse(SteadyLogic.catchUp(t0, -1L, 30, t0 - 9 * min))
+        assertTrue(SteadyLogic.catchUp(t0, -1L, 30, t0 - 11 * min))
+        // A clock set back does not block it for good.
+        assertTrue(SteadyLogic.catchUp(t0, -1L, 30, t0 + 60 * min))
+    }
 }

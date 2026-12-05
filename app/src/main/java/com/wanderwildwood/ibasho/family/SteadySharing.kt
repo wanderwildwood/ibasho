@@ -14,6 +14,7 @@ import com.wanderwildwood.ibasho.data.BackgroundLocationType
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.SteadyLogic.Motion
+import com.wanderwildwood.ibasho.permissions.LocationPermission
 import com.wanderwildwood.ibasho.push.ConnectionPause
 import com.wanderwildwood.ibasho.services.ServerLocationUploadService
 import com.wanderwildwood.ibasho.utils.NetworkUtils
@@ -60,6 +61,31 @@ object SteadySharing {
             ServerLocationUploadService.scheduleJob(context, minutes)
         }
         sync(context)
+    }
+
+    @Volatile
+    private var lastCatchUp = 0L
+
+    /**
+     * Sends this phone's place now when sharing is on and the regular upload is held back: never
+     * sent yet (location was allowed only after joining) or long overdue. Called when the app
+     * comes to the front and when location is allowed. Without this the first place could wait
+     * the whole interval, while the family could neither see nor ask (hunt 12-05).
+     */
+    fun catchUp(context: Context) {
+        val app = context.applicationContext
+        val settings = SettingsRepository.getInstance(app)
+        if (!(settings.get(Settings.SET_FAMILY_SHARING) as Boolean)) return
+        if (!uploadsOn(app) || !settings.serverAccountExists() || ConnectionPause.isPaused(app)) return
+        if (!LocationPermission().isForegroundGranted(app)) return
+        if (!NetworkUtils.isNetworkAvailable(app)) return
+        val now = System.currentTimeMillis()
+        val lastUpload = (settings.get(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME) as Number).toLong()
+        if (!SteadyLogic.catchUp(now, lastUpload, intervalMinutes(app), lastCatchUp)) return
+        lastCatchUp = now
+        app.log().i(TAG, "Sharing on but nothing sent lately: uploading now")
+        // The regular job, run now: it locates, uploads, and keeps the pace from here.
+        ServerLocationUploadService.scheduleRecurring(app)
     }
 
     fun hasMotionSensor(context: Context): Boolean = motionSensor(context) != null

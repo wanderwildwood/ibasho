@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.wanderwildwood.ibasho.R
+import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.warnings.openAppSettings
 
 
@@ -90,7 +91,11 @@ class LocationPermission : Permission() {
                 fore >= 0 -> fore to foregroundAskedAt.also { foregroundAskedAt = 0L }
                 else -> return
             }
-            if (results.getOrNull(i) == PERMISSION_GRANTED) return
+            if (results.getOrNull(i) == PERMISSION_GRANTED) {
+                // Sharing waited for this: send a place now, not at the next regular upload.
+                SteadySharing.catchUp(activity)
+                return
+            }
             if (silentRefusal(askedAt, now)) openAppSettings(activity)
         }
 

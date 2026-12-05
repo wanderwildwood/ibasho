@@ -113,6 +113,21 @@ object NotesLogic {
  */
 object SteadyLogic {
 
+    /** One catch-up upload at most this often, however often the screen comes back. */
+    const val CATCH_UP_GAP_MILLIS = 10 * 60_000L
+
+    /**
+     * Whether to send a place now rather than wait for the regular upload: the server has never
+     * taken one from this phone ([lastUpload] 0 or -1), or the last is over two intervals old,
+     * so the job is plainly held back (it waits a whole interval after a locate that failed, say
+     * for want of location; hunt 12-05). [lastTry] is the last catch-up, 0 for none.
+     */
+    fun catchUp(nowMillis: Long, lastUpload: Long, intervalMinutes: Long, lastTry: Long): Boolean {
+        if (lastTry > 0L && nowMillis - lastTry in 0 until CATCH_UP_GAP_MILLIS) return false
+        if (lastUpload <= 0L) return true
+        return nowMillis - lastUpload > 2 * intervalMinutes.coerceAtLeast(1L) * 60_000L
+    }
+
     /** The choices offered for the regular upload, in minutes. */
     val EVERY_MINUTES = listOf(15L, 30L, 60L)
 

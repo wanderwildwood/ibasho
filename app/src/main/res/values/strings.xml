@@ -813,6 +813,7 @@
     <string name="home_join_invite">Join with an invite</string>
     <string name="home_join_invite_note">Someone in your family can send you an invite from their Whereabouts. Without one, you can set this phone up on its own.</string>
     <string name="home_my_place_everyone">Your place: shared with everyone here</string>
+    <string name="home_my_place_not_sent">Your place: not sent yet. It goes to the family as soon as this phone finds where it is.</string>
     <string name="family_share_everyone">Everyone here now</string>
     <string name="invite_title">Invite someone</string>
     <string name="invite_text">Send an invite to someone you want here. On an Android phone with Whereabouts, its link opens the app with this server filled in, and they only choose a name.</string>

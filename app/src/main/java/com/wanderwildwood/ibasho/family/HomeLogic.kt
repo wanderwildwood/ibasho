@@ -99,7 +99,19 @@ object HomeLogic {
 
         /** Sharing is on, but this phone may not use its location, so nothing can be sent. */
         data object CannotSend : MyPlace
+
+        /** Sharing is on and can send, but the server has not taken a place from this phone yet. */
+        data object NotSentYet : MyPlace
     }
+
+    /**
+     * Whether the main screen ends on "This phone needs attention". Location refused while
+     * sharing is already said by the "Your place" line, which leads to the same screen; a second
+     * row for it was one problem twice (hunt 12-05). Without that line (nothing loaded yet) the
+     * attention row says it.
+     */
+    fun showAttention(otherWarnings: Boolean, sharingNeedsLocation: Boolean, placeLineShown: Boolean): Boolean =
+        otherWarnings || (sharingNeedsLocation && !placeLineShown)
 
     /** Only people still on the server count; a name chosen once and gone since is left out. */
     fun myPlace(
@@ -108,11 +120,14 @@ object HomeLogic {
         present: List<String>,
         everyone: Boolean = false,
         canLocate: Boolean = true,
+        sentOnce: Boolean = true,
     ): MyPlace {
         if (!sharing) return MyPlace.NotShared
         if (!canLocate) return MyPlace.CannotSend
-        if (everyone) return MyPlace.Everyone
         val names = present.filter { it in chosen }
-        return if (names.isEmpty()) MyPlace.NoOneChosen else MyPlace.SharedWith(names)
+        if (!everyone && names.isEmpty()) return MyPlace.NoOneChosen
+        // "Shared with" only once a place has gone; until then the line says so (hunt 12-05).
+        if (!sentOnce) return MyPlace.NotSentYet
+        return if (everyone) MyPlace.Everyone else MyPlace.SharedWith(names)
     }
 }

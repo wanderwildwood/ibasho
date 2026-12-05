@@ -98,4 +98,25 @@ class HomeLogicTest {
         assertEquals(MyPlace.CannotSend, HomeLogic.myPlace(true, setOf("Tomas"), present, everyone = true, canLocate = false))
         assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, setOf("Tomas"), present, canLocate = false))
     }
+
+    // A just-joined phone that has sent nothing yet is not "shared with everyone" (hunt 12-05).
+    @Test fun myPlaceBeforeTheFirstUpload() {
+        val present = listOf("Nina", "Tomas")
+        assertEquals(MyPlace.NotSentYet, HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = false))
+        assertEquals(MyPlace.NotSentYet, HomeLogic.myPlace(true, setOf("Tomas"), present, sentOnce = false))
+        assertEquals(MyPlace.NoOneChosen, HomeLogic.myPlace(true, emptySet(), present, sentOnce = false))
+        assertEquals(MyPlace.CannotSend, HomeLogic.myPlace(true, emptySet(), present, everyone = true, canLocate = false, sentOnce = false))
+        assertEquals(MyPlace.NotShared, HomeLogic.myPlace(false, emptySet(), present, everyone = true, sentOnce = false))
+        assertEquals(MyPlace.Everyone, HomeLogic.myPlace(true, emptySet(), present, everyone = true, sentOnce = true))
+    }
+
+    @Test fun attentionRowNotTwiceForLocation() {
+        // Location refused while sharing, "Your place" line on screen: that line is enough.
+        assertEquals(false, HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = true, placeLineShown = true))
+        // Nothing loaded, so no "Your place" line: the attention row says it.
+        assertEquals(true, HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = true, placeLineShown = false))
+        // Anything else wrong as well: the row stays.
+        assertEquals(true, HomeLogic.showAttention(otherWarnings = true, sharingNeedsLocation = true, placeLineShown = true))
+        assertEquals(false, HomeLogic.showAttention(otherWarnings = false, sharingNeedsLocation = false, placeLineShown = false))
+    }
 }
