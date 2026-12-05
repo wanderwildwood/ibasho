@@ -41,4 +41,22 @@ class JoinLogicTest {
         // No answer and no word from the login either: kept, so the next try logs in first.
         assertTrue(JoinLogic.keepAttempt(failed = true, status = null, lost = JoinLogic.Lost.UNKNOWN))
     }
+    // Hunt 6: a status is not always a sure answer. The server can make the account and then
+    // fail (500 "failed to create initial session"), and a proxy can time out after it made it.
+    @Test fun aServerErrorIsNoSureAnswer() {
+        for (status in listOf(500, 502, 503, 504, 429, 408, 423)) {
+            assertFalse("$status", JoinLogic.sureAnswer(status))
+            assertEquals("$status", Lost.UNKNOWN, JoinLogic.afterLostAnswer(false, status))
+            assertTrue("$status", JoinLogic.keepAttempt(failed = true, status = status, lost = null))
+            assertTrue("$status", JoinLogic.keepAttempt(failed = true, status = status, lost = Lost.UNKNOWN))
+            // A login that then finds no such account still lets it go.
+            assertFalse("$status", JoinLogic.keepAttempt(failed = true, status = status, lost = Lost.NOT_MADE))
+        }
+        assertFalse(JoinLogic.sureAnswer(null))
+        for (status in listOf(400, 401, 403, 404)) {
+            assertTrue("$status", JoinLogic.sureAnswer(status))
+            assertEquals("$status", Lost.NOT_MADE, JoinLogic.afterLostAnswer(false, status))
+            assertFalse("$status", JoinLogic.keepAttempt(failed = true, status = status, lost = null))
+        }
+    }
 }

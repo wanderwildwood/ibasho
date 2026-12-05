@@ -139,11 +139,12 @@ object JoinRun {
             registered = true
             registerKept()
         }
-        if (error != null && error.statusCode == null && registered) {
-            // The request went out and no answer came back. The server may have made the account
+        if (error != null && !JoinLogic.sureAnswer(error.statusCode) && registered) {
+            // The request went out and no sure answer came back (none, or a server error: the
+            // server can fail after it has made the account, hunt 6). It may have made the account
             // all the same, and then only this password opens it (hunt 12-05): ask it by logging
             // in, before anything is put back.
-            context.log().w("Join", "No answer to joining; checking whether the account was made")
+            context.log().w("Join", "No sure answer to joining (${error.statusCode}); checking whether the account was made")
             lost = loginAfterLostAnswer(context, name, password)
             if (lost == JoinLogic.Lost.JOINED) error = null
         }
