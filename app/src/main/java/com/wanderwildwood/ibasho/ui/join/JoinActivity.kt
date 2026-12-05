@@ -57,7 +57,9 @@ import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.InviteLink
 import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.permissions.BatteryOptimizationsPermission
+import com.wanderwildwood.ibasho.permissions.DoNotDisturbAccessPermission
 import com.wanderwildwood.ibasho.permissions.LocationPermission
+import com.wanderwildwood.ibasho.permissions.OverlayPermission
 import com.wanderwildwood.ibasho.permissions.UnusedAppRestrictionsPermission
 import com.wanderwildwood.ibasho.ui.FmdActivity
 import com.wanderwildwood.ibasho.ui.MainActivity
@@ -137,10 +139,15 @@ class JoinActivity : FmdActivity() {
     }
 }
 
-private enum class Step { PASTE, NAME, PASSWORD, LOCATION, NOTIFICATIONS, BATTERY, UNUSED, DURASPEED, SHARE }
+private enum class Step { PASTE, NAME, PASSWORD, LOCATION, NOTIFICATIONS, BATTERY, UNUSED, DURASPEED, RING, SHARE }
 
 /** Steps after the account is made, in order. A step whose need is already met is skipped. */
-private val AFTER = listOf(Step.LOCATION, Step.NOTIFICATIONS, Step.BATTERY, Step.UNUSED, Step.DURASPEED, Step.SHARE)
+private val AFTER = listOf(
+    Step.LOCATION, Step.NOTIFICATIONS, Step.BATTERY, Step.UNUSED, Step.DURASPEED, Step.RING, Step.SHARE,
+)
+
+/** What ringing a lost phone needs (RingCommand): to show over other apps, and Do Not Disturb access. */
+private fun ringPermissions() = listOf(OverlayPermission(), DoNotDisturbAccessPermission())
 
 private fun needed(context: Context, step: Step): Boolean = when (step) {
     Step.LOCATION -> !LocationPermission().isGranted(context)
@@ -148,6 +155,7 @@ private fun needed(context: Context, step: Step): Boolean = when (step) {
     Step.BATTERY -> !BatteryOptimizationsPermission().isGranted(context) || isBackgroundRestricted(context)
     Step.UNUSED -> !UnusedAppRestrictionsPermission().isGranted(context)
     Step.DURASPEED -> isMuditaKompakt(context)
+    Step.RING -> !ringPermissions().all { it.isGranted(context) }
     else -> true
 }
 
@@ -238,6 +246,7 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
         Step.BATTERY -> BatteryStep(resumed) { nextAfter(Step.BATTERY) }
         Step.UNUSED -> UnusedStep(resumed) { nextAfter(Step.UNUSED) }
         Step.DURASPEED -> DuraSpeedStep { nextAfter(Step.DURASPEED) }
+        Step.RING -> RingStep(resumed) { nextAfter(Step.RING) }
         Step.SHARE -> ShareStep(resumed, onAllowLocation = { locationAgain = true; step = Step.LOCATION }) {
             JoinRun.finished(activity)
             activity.land()
@@ -554,6 +563,33 @@ private fun UnusedStep(resumed: Int, onNext: () -> Unit) {
         granted = kept,
         action = R.string.join_open_settings,
         onAction = { UnusedAppRestrictionsPermission().request(activity) },
+        onNext = onNext,
+    )
+}
+
+/**
+ * Ringing when lost, optional: without these two a ring from the server's web page fails and
+ * nobody hears of it, so a phone joined the easy way could not be rung (hunt 12-05). Android
+ * asks for each on its own page; "Allow" opens the next one still to do. "Not now" goes on.
+ */
+@Composable
+private fun RingStep(resumed: Int, onNext: () -> Unit) {
+    val activity = LocalContext.current as Activity
+    val perms = ringPermissions()
+    val granted = perms.map { p -> resumed.let { p.isGranted(activity) } }
+    AskStep(
+        title = stringResource(R.string.join_ring_title),
+        text = stringResource(R.string.join_ring_text),
+        state = stringResource(
+            when {
+                granted.all { it } -> R.string.join_ring_all
+                granted.any { it } -> R.string.join_ring_half
+                else -> R.string.join_ring_none
+            }
+        ),
+        granted = granted.all { it },
+        action = R.string.setup_allow,
+        onAction = { perms.firstOrNull { !it.isGranted(activity) }?.request(activity) },
         onNext = onNext,
     )
 }

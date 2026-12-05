@@ -73,7 +73,7 @@
     <!-- Title of the About dialog. %1$s is the version number, e.g. 0.1.6. Keep the app's name as it is -->
     <string name="about_title">Whereabouts %1$s</string>
     <string name="about_close">Close</string>
-    <string name="about_what">Shows where your family is, for those who share with you, and finds this phone when it is lost: where it is, a ring, a lock. It works through a server that you or someone you know runs.</string>
+    <string name="about_what">Shows where your family is, for those who share with you, and finds this phone when it is lost: where it is, a ring once you allow it, a lock if you turn it on. It works through a server that you or someone you know runs.</string>
     <string name="about_open_drawer">Open %1$s</string>
     <string name="about_close_drawer">Close %1$s</string>
     <string name="about_contact_head">Contact</string>
@@ -882,6 +882,11 @@
     <string name="join_battery_optimized">Android may pause it</string>
     <string name="join_battery_restricted">Restricted in the background</string>
     <string name="join_name_seen_as">The others will see: %1$s</string>
+    <string name="join_ring_title">Ringing when lost</string>
+    <string name="join_ring_text">So this phone can be made to ring loudly from the server\'s web page when it is lost, even on silent. Android asks for two things, one page each: showing over other apps, and Do Not Disturb access. Sharing your place does not need them.</string>
+    <string name="join_ring_none">Not allowed yet</string>
+    <string name="join_ring_half">One of the two allowed</string>
+    <string name="join_ring_all">Allowed</string>
     <string name="join_unused_title">When the app is not opened</string>
     <string name="join_unused_text">Android takes permissions back from apps nobody opens for a few months. Whereabouts works without being opened, so switch off \"Remove permissions and free up space\", under Unused apps on its settings page.</string>
     <string name="join_unused_on">Android may take its permissions back</string>
