@@ -96,4 +96,42 @@ class PageTurnTest {
         // Asked before the view has been measured, which happens.
         assertNull(PageTurn.target(0, 0, maxScroll, contentHeight, rows, forward = true))
     }
+
+    // ----- where a page's whole rows end -----
+
+    @Test
+    fun `the row the foot cuts through is hidden, from its top down`() {
+        // Showing 50..350: the row at 300 runs to 400, past the foot.
+        assertEquals(300, PageTurn.footCut(top = 50, bottom = 350, rows = rows))
+    }
+
+    @Test
+    fun `a page that ends on a row edge hides nothing`() {
+        assertNull(PageTurn.footCut(top = 0, bottom = 300, rows = rows))
+    }
+
+    @Test
+    fun `the hidden row opens the next page`() {
+        val cut = PageTurn.footCut(top = 50, bottom = 350, rows = rows)
+        assertEquals(cut, turn(from = 50))
+    }
+
+    @Test
+    fun `the page's first row is never hidden, nor a row taller than the page`() {
+        val tall = listOf(Row(0, 40), Row(40, 500), Row(540, 60))
+        // The tall row starts on this page but can never fit: it is read a page at a time.
+        assertNull(PageTurn.footCut(top = 0, bottom = 300, rows = tall))
+        // Scrolled into the tall row: it is the page's first row.
+        assertNull(PageTurn.footCut(top = 100, bottom = 400, rows = tall))
+    }
+
+    @Test
+    fun `rows of different heights, as on Setup warnings`() {
+        // A heading, then permission cards of 180, 260 and 220: the page of 500 holds the
+        // heading and two cards, and the third, cut at 500, is hidden from its top at 480.
+        val cards = listOf(Row(0, 40), Row(40, 180), Row(220, 260), Row(480, 220))
+        assertEquals(480, PageTurn.footCut(top = 0, bottom = 500, rows = cards))
+        // Past the end of the column (the slack): nothing to hide.
+        assertNull(PageTurn.footCut(top = 480, bottom = 980, rows = cards))
+    }
 }

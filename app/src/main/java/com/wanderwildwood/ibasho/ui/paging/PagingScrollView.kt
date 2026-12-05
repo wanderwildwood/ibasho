@@ -1,8 +1,10 @@
 package com.wanderwildwood.ibasho.ui.paging
 
 import android.content.Context
+import android.graphics.Canvas
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -21,6 +23,9 @@ import kotlin.math.abs
  *
  * Taps are untouched. A drag is only claimed once it passes the touch slop *and* is plainly
  * more vertical than horizontal, so a row's own click still fires.
+ *
+ * Pages end on whole rows, as settings screens and dialogs do (STYLE.md): the row the foot of
+ * the page cuts through is neither drawn nor pressable until the next page, which opens on it.
  */
 class PagingScrollView @JvmOverloads constructor(
     context: Context,
@@ -93,8 +98,43 @@ class PagingScrollView @JvmOverloads constructor(
         return turned
     }
 
-    // Never intercepts the DOWN, so a row still gets its tap.
-    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = track(ev)
+    /**
+     * The top of the row the page's foot cuts through, in the column's coordinates, as last
+     * drawn; null when the page ends on a whole row. See [PageTurn.footCut].
+     */
+    private var footCut: Int? = null
+
+    private fun footCutNow(): Int? {
+        val page = height - paddingTop - paddingBottom
+        if (page <= 0) return null
+        val (container, offset) = rowContainer() ?: return null
+        val top = scrollY + paddingTop
+        return PageTurn.footCut(top, top + page, rowsOf(container, offset, page))
+    }
+
+    /** Draws the column only down to the cut row, so the page's foot shows blank, not half a row. */
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        val cut = footCutNow()
+        footCut = cut
+        if (cut == null) return super.drawChild(canvas, child, drawingTime)
+        // The canvas is in the column's coordinates here (this view's scroll already applied).
+        val saved = canvas.save()
+        canvas.clipRect(scrollX, scrollY, scrollX + width, cut)
+        val more = super.drawChild(canvas, child, drawingTime)
+        canvas.restoreToCount(saved)
+        return more
+    }
+
+    // Never intercepts the DOWN over a row that shows, so the row still gets its tap. Over the
+    // blank foot, where the cut row is hidden, a press reaches nothing; a swipe still turns.
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        val cut = footCut
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && cut != null && ev.y + scrollY >= cut) {
+            track(ev)
+            return true
+        }
+        return track(ev)
+    }
 
     // Never passed to super: the base class is what scrolls continuously.
     override fun onTouchEvent(ev: MotionEvent): Boolean {

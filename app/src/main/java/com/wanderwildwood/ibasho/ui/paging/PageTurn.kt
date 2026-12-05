@@ -55,4 +55,25 @@ internal object PageTurn {
         // one that takes two pages, and this page ends part-way down it.
         return if (straddling.height <= page) straddling.top else raw
     }
+
+    /**
+     * Where the page's whole rows end: the top of the row the foot of the page cuts through, or
+     * null when none is cut. From there down nothing is drawn or pressable until the next page,
+     * which opens on that row ([target] lands on it); settings and dialogs keep whole-row pages
+     * (STYLE.md). Before this, a page only started on a row, and its last row was drawn cut
+     * through the middle at the foot (Setup warnings, hunt 12-05).
+     *
+     * The page's first row is never hidden, and neither is a row taller than the page: it can
+     * never be shown whole, so it is read a page at a time.
+     *
+     * @param top    the first line of content showing, in the column's coordinates
+     * @param bottom just past the last line showing
+     */
+    fun footCut(top: Int, bottom: Int, rows: List<Row>): Int? {
+        if (bottom <= top) return null
+        val cut = rows.firstOrNull { it.top + it.height > bottom } ?: return null
+        if (cut.top <= top || cut.top >= bottom) return null
+        if (cut.height > bottom - top) return null
+        return cut.top
+    }
 }
