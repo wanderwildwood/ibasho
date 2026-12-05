@@ -892,6 +892,8 @@
     <string name="join_share_title">Your place</string>
     <string name="join_share_everyone">Share my place with everyone here</string>
     <string name="join_share_on_text">Everyone here now sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. When someone new joins, you are asked first. You can change this under Sharing my place.</string>
+    <string name="join_share_no_location_text">Sharing is on, but this phone may not use its location yet, so nothing is sent. Once it may, everyone here sees where this phone was last, about every 30 minutes. Only the last place is kept, never a trail. When someone new joins, you are asked first. You can change this under Sharing my place.</string>
+    <string name="join_share_allow_location">Allow location</string>
     <string name="join_share_off_text">Nobody sees your place. You can choose people under Sharing my place.</string>
     <string name="join_share_failed">Sharing could not be turned on just now. You can turn it on under Sharing my place.</string>
     <string name="server_show_password">Show my password</string>

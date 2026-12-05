@@ -191,7 +191,16 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
         return
     }
 
+    // The location page opened again from the last page: its way on, and Back, go straight back
+    // there rather than through the other permission pages a second time.
+    var locationAgain by rememberSaveable { mutableStateOf(false) }
+
     fun nextAfter(current: Step) {
+        if (current == Step.LOCATION && locationAgain) {
+            locationAgain = false
+            step = Step.SHARE
+            return
+        }
         val i = AFTER.indexOf(current)
         step = AFTER.drop(i + 1).firstOrNull { needed(activity, it) } ?: Step.SHARE
     }
@@ -208,6 +217,9 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
                 else -> activity.finish()
             }
             Step.PASSWORD -> Unit
+            Step.LOCATION -> if (locationAgain) nextAfter(Step.LOCATION) else {
+                step = AFTER.take(AFTER.indexOf(step)).lastOrNull { needed(activity, it) } ?: Step.PASSWORD
+            }
             else -> {
                 val i = AFTER.indexOf(step)
                 step = AFTER.take(i).lastOrNull { needed(activity, it) } ?: Step.PASSWORD
@@ -226,7 +238,7 @@ private fun JoinWizard(linked: InviteLink.Invite?, resumed: Int) {
         Step.BATTERY -> BatteryStep(resumed) { nextAfter(Step.BATTERY) }
         Step.UNUSED -> UnusedStep(resumed) { nextAfter(Step.UNUSED) }
         Step.DURASPEED -> DuraSpeedStep { nextAfter(Step.DURASPEED) }
-        Step.SHARE -> ShareStep {
+        Step.SHARE -> ShareStep(resumed, onAllowLocation = { locationAgain = true; step = Step.LOCATION }) {
             JoinRun.finished(activity)
             activity.land()
         }
@@ -560,10 +572,15 @@ private fun DuraSpeedStep(onNext: () -> Unit) {
     }
 }
 
-/** The last step: sharing with everyone here now, ticked (decided 2026-12-05). */
+/**
+ * The last step: sharing with everyone here now, ticked (decided 2026-12-05). With location
+ * not allowed (refused, or "Not now" on its page) it says nothing is sent until it is, and offers
+ * the location page again; the box stays ticked, so sharing starts once location is allowed.
+ */
 @Composable
-private fun ShareStep(onDone: () -> Unit) {
+private fun ShareStep(resumed: Int, onAllowLocation: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
+    val canLocate = resumed.let { LocationPermission().isGranted(context) }
     val scope = rememberCoroutineScope()
     var share by rememberSaveable { mutableStateOf(true) }
     // Not saveable: a recreated screen has lost the call that was running, so it starts idle.
@@ -608,8 +625,17 @@ private fun ShareStep(onDone: () -> Unit) {
             )
         }
         item {
-            Body(stringResource(if (share) R.string.join_share_on_text else R.string.join_share_off_text))
+            Body(
+                stringResource(
+                    when {
+                        !share -> R.string.join_share_off_text
+                        canLocate -> R.string.join_share_on_text
+                        else -> R.string.join_share_no_location_text
+                    }
+                )
+            )
         }
+        if (share && !canLocate) item { Other(R.string.join_share_allow_location, enabled = !busy, onClick = onAllowLocation) }
     }
 }
 
