@@ -430,6 +430,8 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
                 com.wanderwildwood.ibasho.ui.Notices.say(context, R.string.server_login_no_user_id)
                 return@runOnUiThread
             }
+            // An account set up by hand: a join stopped earlier leaves nothing of its own behind.
+            com.wanderwildwood.ibasho.ui.join.JoinRun.forgetAttempt(context)
             // The server made an account with this token: it is good, and Invite may use it.
             tokenInFlight?.let { cacheRegistrationToken(it) }
             tokenInFlight = null

@@ -71,6 +71,19 @@ object JoinRun {
 
     fun finished(context: Context) {
         SettingsRepository.getInstance(context).set(Settings.SET_JOIN_UNFINISHED, false)
+        keepAttempt(context, null)
+    }
+
+    /**
+     * An account set up by hand (the server screen's Log in or Register): the person typed its
+     * password, so a join stopped earlier has nothing more to say. Its "not finished yet" and
+     * its made-up password would otherwise be taken for this account's: "Finish setting up"
+     * on the main screen, and the join's password under Show password (hunt 12-05 round 5).
+     */
+    fun forgetAttempt(context: Context) {
+        SettingsRepository.getInstance(context).set(Settings.SET_JOIN_UNFINISHED, false)
+        EncryptedSettingsRepository.getInstance(context).setAccountPassword(null)
+        keepAttempt(context, null)
     }
 
     /**
@@ -88,8 +101,8 @@ object JoinRun {
         FamilyRepository.getInstance(context).forget()
         // The API reads the address from settings, as the server screen sets it. The password,
         // the protocol and "not finished yet" go in before the call, so an account the server
-        // makes is never left without them, even if the app is stopped mid-call. All are put
-        // back if joining fails, so a later setup without an invite starts from what was there.
+        // makes is never left without them. All are put back if joining fails, so a later setup
+        // without an invite starts from what was there.
         val before = Before(
             settings.get(Settings.SET_FMDSERVER_URL) as String,
             enc.getAccountPassword(),
@@ -99,38 +112,44 @@ object JoinRun {
         enc.setAccountPassword(password)
         settings.set(Settings.SET_FMD_CRYPT_PROTO, FMD_SERVER_PROTO_V2)
         settings.set(Settings.SET_JOIN_UNFINISHED, true)
+        // The attempt (server, name, password) is kept before every call that may make the
+        // account, so a join cut off anywhere (no answer, or the app stopped mid-call) is
+        // tried again by logging in first, never met with "name taken" by its own account
+        // (hunt 12-05 rounds 4 and 5). It is let go once the server has answered for sure.
+        val attempt = Triple(server, name, password)
+        suspend fun registerKept(): ServerError? {
+            keepAttempt(context, attempt)
+            return registerOnce(context, name, password, token)
+        }
         // A kept attempt is tried first: if its account is there, this is the join.
         var registered = false
+        var lost: JoinLogic.Lost? = null
         var error: ServerError? = if (kept != null) {
-            when (loginAfterLostAnswer(context, name, password)) {
+            lost = loginAfterLostAnswer(context, name, password)
+            when (lost) {
                 JoinLogic.Lost.JOINED -> null
                 JoinLogic.Lost.NOT_MADE -> {
-                    keepAttempt(context, null)
+                    lost = null
                     registered = true
-                    registerOnce(context, name, password, token)
+                    registerKept()
                 }
                 JoinLogic.Lost.UNKNOWN -> ServerError(null, null, "no answer")
             }
         } else {
             registered = true
-            registerOnce(context, name, password, token)
+            registerKept()
         }
         if (error != null && error.statusCode == null && registered) {
             // The request went out and no answer came back. The server may have made the account
             // all the same, and then only this password opens it (hunt 12-05): ask it by logging
             // in, before anything is put back.
             context.log().w("Join", "No answer to joining; checking whether the account was made")
-            error = when (loginAfterLostAnswer(context, name, password)) {
-                JoinLogic.Lost.JOINED -> null
-                JoinLogic.Lost.NOT_MADE -> error
-                JoinLogic.Lost.UNKNOWN -> {
-                    // Still unknown: the password is kept, so trying again with the same name
-                    // logs in to the account if it was made, instead of hearing "name taken".
-                    keepAttempt(context, Triple(server, name, password))
-                    error
-                }
-            }
+            lost = loginAfterLostAnswer(context, name, password)
+            if (lost == JoinLogic.Lost.JOINED) error = null
         }
+        // Still unknown: the attempt stays kept, so trying again with the same name logs in to
+        // the account if it was made, instead of hearing "name taken".
+        if (!JoinLogic.keepAttempt(error != null, error?.statusCode, lost)) keepAttempt(context, null)
         if (error != null) {
             context.log().w("Join", "Joining failed: ${error.statusCode} ${error.message}")
             before.restore(context)
@@ -148,7 +167,6 @@ object JoinRun {
             before.restore(context)
             return context.getString(R.string.server_login_no_user_id)
         }
-        keepAttempt(context, null)
         // The token made an account, so it is good: kept for this phone's own invites.
         RegistrationTokenRepository.getInstance(context).set(server, token)
         afterJoining(context)

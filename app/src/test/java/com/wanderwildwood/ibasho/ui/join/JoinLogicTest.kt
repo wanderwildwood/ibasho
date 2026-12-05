@@ -26,4 +26,19 @@ class JoinLogicTest {
         assertFalse(JoinLogic.sameAttempt(kept, "https://other.example", "Nina-Birch"))
         assertFalse(JoinLogic.sameAttempt(null, "https://10.0.2.2:8643", "Nina-Birch"))
     }
+
+    // Kept before every call, so an app stopped mid-join leaves it; let go once the server has
+    // answered for sure (hunt 12-05 round 5).
+    @Test fun aJoinAttemptStaysKeptOnlyWhileItIsUnknownWhetherItMadeTheAccount() {
+        // Joined.
+        assertFalse(JoinLogic.keepAttempt(failed = false, status = null, lost = null))
+        assertFalse(JoinLogic.keepAttempt(failed = false, status = null, lost = JoinLogic.Lost.JOINED))
+        // The server answered: the name is taken, the token is bad.
+        assertFalse(JoinLogic.keepAttempt(failed = true, status = 400, lost = null))
+        assertFalse(JoinLogic.keepAttempt(failed = true, status = 401, lost = null))
+        // No answer, and a login found no such account.
+        assertFalse(JoinLogic.keepAttempt(failed = true, status = null, lost = JoinLogic.Lost.NOT_MADE))
+        // No answer and no word from the login either: kept, so the next try logs in first.
+        assertTrue(JoinLogic.keepAttempt(failed = true, status = null, lost = JoinLogic.Lost.UNKNOWN))
+    }
 }

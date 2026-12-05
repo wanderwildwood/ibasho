@@ -30,6 +30,16 @@ object JoinLogic {
         else -> Lost.UNKNOWN
     }
 
+    /**
+     * Whether a join attempt stays kept once the calls are over. It is kept before each call, so
+     * an app stopped mid-call leaves it behind; here it is let go when the join [failed] not
+     * at all, when the server answered with a [status] (the name taken, a bad token: this
+     * password made nothing), or when a login after a lost answer found no such account.
+     * Only a failure with no answer and no word from such a login ([lost] unknown) keeps it.
+     */
+    fun keepAttempt(failed: Boolean, status: Int?, lost: Lost?): Boolean =
+        failed && status == null && lost != Lost.NOT_MADE
+
     /** Whether a join attempt kept after a lost answer is the one being tried again now. */
     fun sameAttempt(kept: Triple<String, String, String>?, server: String, name: String): Boolean =
         kept != null && kept.first == server && kept.second == name
