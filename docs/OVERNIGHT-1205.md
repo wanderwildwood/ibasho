@@ -368,6 +368,26 @@
     answer 500, is left as upstream has it. The app now copes with that.
   - With no regular upload and asking off (or no push), Sharing my place reads "Now this phone
     does not send its place to the family. Choose how often above."
+- Hunt round 7:
+  - Turning sharing on (the switch on Sharing my place, or ticking someone on their screen, which
+    turns it on too) while the regular upload is off starts the upload every 30 minutes and sends
+    a place at once, as a join does. A pace already in force is kept. Alternative: send one place
+    only and leave the regular upload off ("only when asked").
+  - With the regular upload off, "only when asked" shows only once this phone has sent a place
+    (until then nobody can ask it). With nothing sent and nothing set to send, the main screen's
+    first line reads "Your place: not sent. This phone is set not to send it on its own. Tap to
+    choose how often." and opens Sharing my place.
+  - Joining with the regular upload already on at another pace still sets it to every 30 minutes,
+    as before.
+  - A phone updated from 0.1.57 with the connection already off tells the server it is paused on
+    its first start (once per install). Alternative: wait until the person flips a switch.
+  - The push warning has no "More information" link any more (upstream's page is about separate
+    push apps). Its button reads "Set up push" and opens the Server screen, as Register did.
+  - An account from before family sharing (protocol v1) gets "Upgrade account", which opens the
+    move wizard at once, beside "Server settings". On a server older than 0.17 the wizard fails at
+    its first step with an error (the Server screen hides its section there). The wizard's own
+    wording ("protocol v2", "More information" to upstream's blog) is unchanged: that is the
+    separate, earlier finding about the move section.
 
 ## Slice: test rig
 
@@ -1225,3 +1245,58 @@ wrong (500 kept, now + 1 usable), by reading, not by running the old code.
 Rig and emulator after this round: the emulator app is account **Nina-Hollow** (its push address
 caught for the asks, then restored). Ana last shared 37.3910,-122.0700. The emulator's own place
 is 37.3960,-122.0810 (geo fix).
+
+## Hunt round 7: fixes (12-05, about 10:25)
+
+Seven confirmed findings, all fixed in the app. The server needed no change, so the :8643 rig
+binary is unchanged. Commits on mock/family-main-1205 (local): ab57bc1e, 10030b92, 5fee7f08,
+e28a2cd9, 569f2f6f, 0b427a81, abb86fdf. 355 unit tests pass (9 new), run fresh on koeda;
+rounds-check passes (min-look warns only, as before).
+
+- Sharing turned on after declining it at join sent nothing: only the join's last page turned the
+  regular upload on. Now `FamilyRepository.setSharing(true)` does it whenever the upload is off
+  (`SteadyLogic.startUploads`, every 30 min, `FAMILY_PACE_MINUTES`), so the share switch and a
+  person's tick are covered too; the join calls it the same way. "Only when asked" needs a place
+  sent (`SteadyLogic.offLine`), and the main screen has a new line for "nothing set to send"
+  (`MyPlace.NothingSet`, first on the list). Emulator: `pm clear`, joined from the invite link as
+  **Nina-Quay** (location all the time, ring Not now, share box UNticked, Done; fix7-01, fix7-02).
+  Only jobs 0 and 112 then, as in the hunt (fix7-03). Switch on: upload job 108 scheduled, an
+  upload ran (fix7-04). Everyone ticked: "Shared the last place with 29 of 30 chosen". How often
+  reads Every 30 min, ticked (fix7-05). `rig.sh ana see Nina-Quay` shows her place;
+  `ana family`: "Nina-Quay: askState=can canAsk=true". The NothingSet line itself was not seen
+  on screen (it needs sharing on, uploads off and nothing ever sent, which the fix no longer
+  leaves); HomeLogicTest covers it.
+- Trust their new key on Sharing my place showing keys after the button: keys first, then Trust
+  (fix7-07, Ana's key swapped for Brook's).
+- Trust left the page at no page edge. Sharing my place keeps the last look's rows while it looks
+  again ("Looking..." where "Saving..." was), every item is keyed, and after Trust a page that
+  opened part-way into the person's row opens at its top. The person screen opens at page 1 after
+  Trust. PagedColumn itself is untouched. Emulator: page 8 was the second part of Ana's row
+  (fix7-07); after Trust the page opens on Ana's name, then Brook (fix7-08); Previous gives
+  whole rows, Ada-Reyes and Ada-Whitlock (fix7-09). Person screen: Ana's key restored on the rig
+  (so this phone saw it change again), Ana's page 2 (keys, Trust; fix7-11), Trust: page 1 with
+  "About 0.7 mi from you" at the top (fix7-12). Ana's key was put back and checked equal
+  (91647765), the saved copy deleted.
+- Connection off from 0.1.57: `ConnectionPause.migrate` (once, from `FmdApplication`) marks the
+  pause as owed; ConnectionPauseTest. Emulator: app stopped, `connection_pause.xml` set to only
+  `paused=true` (as 0.1.57 left it), app opened: log "Connection off: sharing paused on the
+  server", `ana family`: "Nina-Quay: askState=paused" (fix7-13). Connection switched on again:
+  "askState=can paused=false". Not run: the old build, to see it fail the same way (the hunt
+  read the code).
+- Place editor's stale rough fix: no process-wide field any more; each wait keeps its own best
+  answer, and a rough fix keeps its own time (capped at now). OneFixTest covers the pick. On
+  screen only the ordinary path was checked: "Where I am now" with a geo fix reads "Where this
+  phone is now." (fix7-17). The leave-early-then-no-fix case was not driven on the emulator.
+- Push warning in plain words: "Push messages are off", "The server can't wake this phone, so
+  commands and "Where are you now?" asks wait until Whereabouts is opened.", button "Set up
+  push", no upstream link. NOT seen on screen: setting the push choice to "another app" did not
+  bring it up (an acknowledged distributor still counts as set up), and breaking the push
+  registration on purpose was not worth it; checked by reading only (fix7-14 shows no dialog).
+- Main screen for a v1 account: new wording with "Upgrade account" and "Server settings"
+  (fix7-15, the setting set to v1 for the look and put back to v2); "Upgrade account" opens the
+  move wizard (fix7-16; not run through).
+
+Rig and emulator after this round: the emulator app is account **Nina-Quay** (joined 10:17 from
+the invite link; shares with everyone here; its Mozilla push address was NOT caught: catch it
+before anyone asks it). Ana last shared 37.3910,-122.0700. The emulator's own place is
+37.3962,-122.0812 (geo fix).
