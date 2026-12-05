@@ -427,10 +427,13 @@ class FamilyRepository private constructor(private val context: Context) {
         private set
 
     /**
-     * Asks [name]'s phone for a fresh place. Never throws: a failure is an outcome too. The
+     * Asks [name]'s phone for a fresh place. A failure is an outcome too; the only throw is the
+     * cancellation of a caller cancelled before the ask went out (nothing is sent then). The
      * place this phone had for them is kept, so the screens can tell when a newer one arrives.
      */
-    suspend fun ask(name: String): AskLogic.Asked {
+    suspend fun ask(name: String): AskLogic.Asked = finishOnceStarted {
+        // Once sent, an ask cannot be taken back, so its answer is waited for and recorded even
+        // when the screen that asked is closed; a caller already cancelled sends nothing.
         val before = (lastLook?.rows?.firstOrNull { it.person.name == name }?.seen as? Seen.Place)?.unixMillis ?: 0L
         val now = System.currentTimeMillis()
         val (outcome, wait) = try {
@@ -444,7 +447,7 @@ class FamilyRepository private constructor(private val context: Context) {
         context.log().i(TAG, "Asked $name: $outcome")
         val result = AskLogic.Asked(outcome, now, now + wait * 1000L, before)
         asked = asked + (name to result)
-        return result
+        result
     }
 
     /** Notes what pressing "Where are you now?" says for someone who cannot be asked, without asking. */
