@@ -71,6 +71,9 @@ class FmdApplication : Application() {
         }
 
         doUpdateMigrations(this)
+        // Before anything looks or shares: a connection left off by 0.1.57 owes the server its
+        // family pause (hunt 7).
+        com.wanderwildwood.ibasho.push.ConnectionPause.migrate(this)
 
         restartServices()
     }

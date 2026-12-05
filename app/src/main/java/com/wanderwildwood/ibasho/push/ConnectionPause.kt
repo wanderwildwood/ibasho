@@ -23,6 +23,9 @@ object ConnectionPause {
     /** The family pause this switch still has to tell the server: 1 paused, 0 not, absent none. */
     private const val KEY_OWED = "family_owed"
 
+    /** [migrate] has run on this install. */
+    private const val KEY_MIGRATED = "family_owed_migrated"
+
     fun isPaused(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
 
@@ -55,6 +58,27 @@ object ConnectionPause {
         if (told != null && owed(context) != told) return
         p.edit().remove(KEY_OWED).apply()
     }
+
+    /**
+     * Once, on the first start after an update: a connection already off owes the server its
+     * family pause. 0.1.57 had sharing and this switch but never told the server, and only
+     * [setPaused] writes what is owed, so a phone updated while off stayed askable on the server
+     * with nobody answering (hunt 7). The next look or share tells it; with sharing off or no
+     * account it is simply dropped (FamilyRepository).
+     */
+    fun migrate(context: Context) {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (p.getBoolean(KEY_MIGRATED, false)) return
+        val owed = owedAfterUpdate(p.getBoolean(KEY, false), owed(context))
+        p.edit().apply {
+            if (owed != null) putInt(KEY_OWED, if (owed) 1 else 0)
+            putBoolean(KEY_MIGRATED, true)
+        }.apply()
+    }
+
+    /** What is owed after an update: a pause nobody told the server about, or what was owed. */
+    internal fun owedAfterUpdate(paused: Boolean, owed: Boolean?): Boolean? =
+        owed ?: (if (paused) true else null)
 
     /** "Turn off" on the connection's own notification. */
     class TurnOffReceiver : BroadcastReceiver() {
