@@ -96,6 +96,8 @@ class ProtoV2WizardViewModel(
         apiV2.changePassword(password, password, {
             // Critical part complete, v2 keys uploaded
             settings.set(Settings.SET_FMD_CRYPT_PROTO, FMD_SERVER_PROTO_V2)
+            // Family features (and the notes' background look) need protocol v2: now they can run.
+            com.wanderwildwood.ibasho.family.FamilyNotes.sync(context)
 
             // Get old v1 location/picture sizes for Step 2
             context.log().d(TAG, "Getting v1 location size")

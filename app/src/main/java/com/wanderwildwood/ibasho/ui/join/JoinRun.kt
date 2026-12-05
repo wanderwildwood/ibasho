@@ -6,6 +6,7 @@ import com.wanderwildwood.ibasho.data.EncryptedSettingsRepository
 import com.wanderwildwood.ibasho.data.RegistrationTokenRepository
 import com.wanderwildwood.ibasho.data.Settings
 import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.FamilyNotes
 import com.wanderwildwood.ibasho.family.FamilyRepository
 import com.wanderwildwood.ibasho.family.InviteLink
 import com.wanderwildwood.ibasho.net.FMD_SERVER_PROTO_V2
@@ -239,6 +240,8 @@ object JoinRun {
         }
         ServerConnectivityCheckService.scheduleJob(context)
         if (PushChoice.get(context) == PushChoice.BUILT_IN) PushChoice.useBuiltIn(context)
+        // Notes left on from an account logged out in this run come back with the new one.
+        FamilyNotes.sync(context)
     }
 
     /** True when [afterJoining] has not run for this account (the app stopped mid-join). */

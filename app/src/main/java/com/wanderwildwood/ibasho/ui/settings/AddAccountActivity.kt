@@ -444,6 +444,9 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             ServerLocationUploadService.scheduleRecurring(context)
             ServerConnectivityCheckService.scheduleJob(context)
             ServerConnectivityCheckService.notifyAboutConnectivityCheck(context)
+            // Arrive and leave notes stay switched on across a log-out; with an account again
+            // their background look is scheduled again (before, only an app restart did it).
+            com.wanderwildwood.ibasho.family.FamilyNotes.sync(context)
 
             val fmdServerActivityIntent = Intent(context, FMDServerActivity::class.java)
             fmdServerActivityIntent.putExtra(FMDServerActivity.EXTRA_NEW_ACCOUNT, true)
