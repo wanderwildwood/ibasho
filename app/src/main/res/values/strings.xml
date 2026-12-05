@@ -514,14 +514,15 @@
     <string name="setup_recommendations_title">Recommendations</string>
     <string name="missing_permissions_title">Permissions</string>
     <string name="missing_permissions_description">Whereabouts needs these to work.</string>
-    <string name="missing_push_title">Missing UnifiedPush</string>
+    <string name="missing_push_title">Push messages are off</string>
     <string name="missing_push_title_ok">Push messages</string>
     <string name="missing_push_description_ok">The server can wake this phone, for commands and when someone asks where it is.</string>
     <string name="server_connectivity_check_text_ok">Whereabouts checks now and then that the server can be reached, and tells you when it cannot.</string>
     <string name="background_restricted_text_ok">Android lets Whereabouts run in the background.</string>
     <string name="server_connectivity_check_title_ok">Server check</string>
     <string name="background_restricted_title_ok">Background use</string>
-    <string name="missing_push_description">Without a UnifiedPush distributor app you cannot receive commands from the server.</string>
+    <string name="missing_push_description">The server can\'t wake this phone, so commands and \"Where are you now?\" asks wait until Whereabouts is opened.</string>
+    <string name="missing_push_set_up">Set up push</string>
 
     <!-- Notifications-->
     <string name="push_registration_failed_title">Push registration failed</string>

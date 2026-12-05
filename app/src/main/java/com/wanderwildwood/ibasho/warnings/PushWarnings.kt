@@ -7,7 +7,6 @@ import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.push.PushChoice
 import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
 import com.wanderwildwood.ibasho.utils.Notifications
-import com.wanderwildwood.ibasho.utils.Utils.Companion.openUrl
 
 
 fun shouldWarnUnifiedPushRequired(context: Context): Boolean {
@@ -33,19 +32,20 @@ fun notifyWarnUnifiedPushRequired(context: Context) {
     )
 }
 
+/**
+ * Push is not set up. Plain words and no link out: upstream's push help is about separate push
+ * apps, and Whereabouts has its own connection (hunt 7). "Set up push" opens the Server screen.
+ */
 fun showDialogMissingUnifiedPush(context: Context, onRegisterClicked: (() -> Unit)?) {
     val builder = EInkAlertDialogBuilder(context)
         .setTitle(R.string.missing_push_title)
         .setMessage(R.string.missing_push_description)
-        .setNeutralButton(R.string.Settings_FMDServer_Push_Open_Help, { _, _ ->
-            openUrl(context, "https://fmd-foss.org/docs/fmd-android/push")
-        })
         .setNegativeButton(android.R.string.cancel, { dialog, _ -> dialog.dismiss() })
         .setCancelable(false)
 
     if (onRegisterClicked != null) {
         builder.setPositiveButton(
-            R.string.Settings_FMDServer_Push_Register,
+            R.string.missing_push_set_up,
             { dialog, _ -> onRegisterClicked() })
     }
 
