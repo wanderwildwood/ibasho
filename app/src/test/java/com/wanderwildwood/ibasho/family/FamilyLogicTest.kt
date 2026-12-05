@@ -110,4 +110,37 @@ class FamilyLogicTest {
             FamilyLogic.newcomers("me", present, emptySet(), emptySet()),
         )
     }
+
+    @Test
+    fun aChangedKeyShowsTheNewKeyAndTheFirstOne() {
+        // Pin key A; the server then sends key B for the same name.
+        val kek = com.wanderwildwood.ibasho.crypto.FamilyCrypto.deriveIdentityKek("ada-lane", ByteArray(32) { 1 })
+        val a = com.wanderwildwood.ibasho.crypto.FamilyCrypto.generateIdentity("ada-lane", kek).publicRaw
+        val b = com.wanderwildwood.ibasho.crypto.FamilyCrypto.generateIdentity("ada-lane", kek).publicRaw
+        val a64 = java.util.Base64.getEncoder().encodeToString(a)
+        val b64 = java.util.Base64.getEncoder().encodeToString(b)
+        val pins = FamilyLogic.pinOnSight(listOf(FamilyPerson("ada-lane", a64, false)), emptyMap())
+        val now = FamilyPerson("ada-lane", b64, false)
+        // pinOnSight keeps the old pin, so the screen must not take the pin for the key to check.
+        assertEquals(a64, FamilyLogic.pinOnSight(listOf(now), pins)["ada-lane"])
+        val keys = FamilyLogic.keys(now, pins)
+        assertEquals(b64, keys.now64)
+        assertEquals(a64, keys.firstSeen64)
+        val shown = java.util.Base64.getDecoder().decode(keys.now64)
+        assertEquals(
+            com.wanderwildwood.ibasho.crypto.FamilyCrypto.fingerprint(b),
+            com.wanderwildwood.ibasho.crypto.FamilyCrypto.fingerprint(shown),
+        )
+    }
+
+    @Test
+    fun anUnchangedKeyShowsOnce() {
+        val pins = mapOf("ada-whitlock" to "KEY-A")
+        assertEquals(FamilyLogic.Keys("KEY-A", null), FamilyLogic.keys(ada, pins))
+        // Not pinned yet: the server's key.
+        assertEquals(FamilyLogic.Keys("KEY-T", null), FamilyLogic.keys(tomas, pins))
+        // No key on the server: nothing to show unless one was pinned.
+        assertEquals(FamilyLogic.Keys(null, null), FamilyLogic.keys(newcomer, pins))
+        assertEquals(FamilyLogic.Keys("OLD", null), FamilyLogic.keys(newcomer, mapOf("newcomer" to "OLD")))
+    }
 }

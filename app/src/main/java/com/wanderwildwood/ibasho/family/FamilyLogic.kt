@@ -113,6 +113,21 @@ object FamilyLogic {
         else -> null
     }
 
+    /**
+     * The keys to show for someone: [now64] is the key the server holds for them now (or the
+     * pinned one when the server sends none), [firstSeen64] the key this phone pinned first,
+     * set only when the two differ. A changed key is checked with the person before it is
+     * trusted, so the screen must show the new one, not the pin.
+     */
+    data class Keys(val now64: String?, val firstSeen64: String?)
+
+    fun keys(person: FamilyPerson, pins: Map<String, String>): Keys {
+        val pinned = pins[person.name]
+        val now = person.publicKey64.ifEmpty { null }
+        return if (pinned != null && now != null && pinned != now) Keys(now, pinned)
+        else Keys(now ?: pinned, null)
+    }
+
     /** Pins a key the first time it is seen on the viewing side too. */
     fun pinOnSight(people: List<FamilyPerson>, pins: Map<String, String>): Map<String, String> {
         val out = pins.toMutableMap()

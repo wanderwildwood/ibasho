@@ -243,8 +243,12 @@ private fun PersonScreen(name: String, resumes: Int) {
         } else {
             item {
                 TextMMD(
-                    if (seen == Seen.NotSharing && HomeLogic.newHere(now, repo.joinedMillis)) gentle
-                    else stateText(seen),
+                    when {
+                        seen == Seen.NotSharing && HomeLogic.newHere(now, repo.joinedMillis) -> gentle
+                        // This screen is the check the main screen's "tap to check it" leads to.
+                        seen == Seen.KeyChanged -> stringResource(R.string.person_key_changed)
+                        else -> stateText(seen)
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -306,8 +310,6 @@ private fun PersonScreen(name: String, resumes: Int) {
             item { TextMMD(stringResource(R.string.family_key_changed_text)) }
             item { ArmedTrustButton(enabled = !busy, onTrust = { change { repo.acceptNewKey(name) } }) }
         }
-        repo.fingerprintOf(row.person)?.let { fp ->
-            item { TextMMD(stringResource(R.string.family_fingerprint, fp)) }
-        }
+        repo.fingerprintsOf(row.person)?.let { prints -> item { KeyLines(prints) } }
     }
 }

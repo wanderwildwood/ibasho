@@ -379,10 +379,25 @@ class FamilyRepository private constructor(private val context: Context) {
     val joinedMillis: Long
         get() = (settings.get(Settings.SET_FAMILY_JOINED_MILLIS) as Number).toLong()
 
-    /** The fingerprint of a person's pinned key, to compare in person. */
-    fun fingerprintOf(person: FamilyPerson): String? =
-        (pins[person.name] ?: person.publicKey64.ifEmpty { null })
-            ?.let { FamilyCrypto.fingerprint(it.decodeBase64()) }
+    /** Fingerprints to compare in person: [now] the key the server holds for them now. */
+    data class Prints(val now: String, val firstSeen: String?)
+
+    /**
+     * The fingerprint of the key a person has now, and, when it is not the one this phone pinned
+     * first, that one too: after a key change the new key is the one to check with them.
+     */
+    fun fingerprintsOf(person: FamilyPerson): Prints? {
+        val k = FamilyLogic.keys(person, pins)
+        val now = k.now64 ?: return null
+        return Prints(
+            FamilyCrypto.fingerprint(now.decodeBase64()),
+            k.firstSeen64?.let { FamilyCrypto.fingerprint(it.decodeBase64()) },
+        )
+    }
+
+    /** The fingerprint of this phone's own key, once a look has opened it (null before). */
+    val myFingerprint: String?
+        get() = identity?.second?.publicRaw?.let { FamilyCrypto.fingerprint(it) }
 
     // ----- "Where are you now?": asking -----
 

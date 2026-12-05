@@ -100,7 +100,7 @@ private fun NotesScreen(resumes: Int) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            CheckRow(stringResource(R.string.notes_on), on, enabled = true) {
+            SwitchRow(stringResource(R.string.notes_on), on, enabled = true) {
                 on = it
                 FamilyNotes.setOn(context, it)
             }
@@ -109,7 +109,7 @@ private fun NotesScreen(resumes: Int) {
         if (!on) return@PagedColumn
 
         item {
-            CheckRow(stringResource(R.string.notes_battery_row), battery, enabled = true) {
+            SwitchRow(stringResource(R.string.notes_battery_row), battery, enabled = true) {
                 battery = it
                 FamilyNotes.setBatteryOn(context, it)
             }

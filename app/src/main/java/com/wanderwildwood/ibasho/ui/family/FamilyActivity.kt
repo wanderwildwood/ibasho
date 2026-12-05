@@ -41,6 +41,7 @@ import com.wanderwildwood.ibasho.data.SettingsRepository
 import com.wanderwildwood.ibasho.family.FamilyLogic
 import com.wanderwildwood.ibasho.family.FamilyLogic.Seen
 import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.family.HomeLogic
 import com.wanderwildwood.ibasho.family.SteadyLogic
 import com.wanderwildwood.ibasho.family.SteadySharing
 import com.wanderwildwood.ibasho.ui.FmdActivity
@@ -128,10 +129,11 @@ private fun FamilyScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         // A pull while it is still looking would start the look over: it waits instead.
         onPullAtTop = { if (load !is Load.Looking && !busy) reloads++ },
-        showCutRow = true,
+        // Whole-row pages: the top of this screen is settings (STYLE.md), and a cut "Every
+        // 15 min" read as a broken row (hunt 12-05). The people below page whole too.
     ) {
         item {
-            CheckRow(
+            SwitchRow(
                 text = stringResource(R.string.family_share_my_place),
                 checked = sharing,
                 enabled = !busy,
@@ -162,7 +164,7 @@ private fun FamilyScreen() {
         if (sharing) {
             val askOn = looked?.look?.askingAllowed ?: repo.askingAllowed
             item {
-                CheckRow(
+                SwitchRow(
                     text = stringResource(R.string.family_let_ask),
                     checked = askOn,
                     enabled = !busy,
@@ -199,12 +201,16 @@ private fun FamilyScreen() {
                             row = row,
                             sharing = sharing,
                             busy = busy,
-                            fingerprint = repo.fingerprintOf(row.person),
+                            prints = repo.fingerprintsOf(row.person),
+                            newHere = HomeLogic.newHere(System.currentTimeMillis(), repo.joinedMillis),
                             onChoose = { on -> change { repo.setChosen(row.person.name, on) } },
                             onTrust = { change { repo.acceptNewKey(row.person.name) } },
                         )
                     }
                 }
+                // The other side of checking a key: what someone reads out to a person whose
+                // phone says their key changed.
+                repo.myFingerprint?.let { fp -> item { TextMMD(stringResource(R.string.family_my_key, fp)) } }
                 item { TextMMD(stringResource(R.string.family_pull_hint)) }
             }
         }
@@ -286,7 +292,7 @@ private fun LazyListScope.steadyItems(steady: Steady, onSteady: (Steady) -> Unit
     if (steady.motionSensor || steady.motion) {
         item {
             val context = LocalContext.current
-            CheckRow(
+            SwitchRow(
                 text = stringResource(R.string.steady_motion),
                 checked = steady.motion,
                 // It rides on the regular upload: with that off there is nothing to send.
@@ -344,14 +350,15 @@ private fun PersonRow(
     row: FamilyRepository.Row,
     sharing: Boolean,
     busy: Boolean,
-    fingerprint: String?,
+    prints: FamilyRepository.Prints?,
+    newHere: Boolean,
     onChoose: (Boolean) -> Unit,
     onTrust: () -> Unit,
 ) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextMMD(row.person.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-        TextMMD(seenText(row.seen))
+        TextMMD(seenText(row.seen, newHere))
         val seen = row.seen
         if (seen is Seen.Place) {
             OutlinedButtonMMD(
@@ -373,8 +380,23 @@ private fun PersonRow(
             TextMMD(stringResource(R.string.family_key_changed_text))
             ArmedTrustButton(enabled = !busy, onTrust = onTrust)
         }
-        if (fingerprint != null) {
-            TextMMD(stringResource(R.string.family_fingerprint, fingerprint))
+        KeyLines(prints)
+    }
+}
+
+/**
+ * Someone's key, to compare in person. After a change, the new key the server holds now (the one
+ * to check with them before trusting it) and the one this phone saw first.
+ */
+@Composable
+internal fun KeyLines(prints: FamilyRepository.Prints?) {
+    if (prints == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (prints.firstSeen == null) {
+            TextMMD(stringResource(R.string.family_fingerprint, prints.now))
+        } else {
+            TextMMD(stringResource(R.string.family_fingerprint_new, prints.now))
+            TextMMD(stringResource(R.string.family_fingerprint_first, prints.firstSeen))
         }
     }
 }
@@ -414,14 +436,15 @@ internal fun ageText(unixMillis: Long): String =
     }
 
 @Composable
-private fun seenText(seen: Seen): String = when (seen) {
+private fun seenText(seen: Seen, newHere: Boolean): String = when (seen) {
     is Seen.Place -> {
         val age = ageText(seen.unixMillis)
         val battery = seen.battery?.takeIf { it in 1..100 }
         if (battery != null) stringResource(R.string.family_seen_place_battery, age, battery)
         else stringResource(R.string.family_seen_place, age)
     }
-    Seen.NotSharing -> stringResource(R.string.family_seen_not_sharing)
+    // Right after joining, the same gentler words as the main screen.
+    Seen.NotSharing -> stringResource(if (newHere) R.string.family_seen_not_sent_yet else R.string.family_seen_not_sharing)
     Seen.Paused -> stringResource(R.string.family_seen_paused)
     Seen.NotSetUp -> stringResource(R.string.family_seen_not_set_up)
     Seen.KeyChanged -> stringResource(R.string.family_seen_key_changed)
