@@ -50,6 +50,9 @@ that place was sent, and their battery. Tap someone for their own screen.
   cannot be woken, so it shows "Updates on its own". Asking needs a Whereabouts server that
   knows how; with any other server the button looks again at the newest places the server
   holds.
+- **Map.** The floating action button (location icon) on the family screen opens an inline
+  map. Shared people appear as pins; tap the list icon to switch between map and list view.
+  The map uses OSMDroid (OpenStreetMap) with no API key needed.
 
 ## What it does not do
 
