@@ -630,6 +630,8 @@
     <string name="family_needs_account">Sharing needs this phone to be signed in to a server. Everyone signed in to the same server is family.</string>
     <string name="family_server_settings">Server settings</string>
     <string name="family_open_in_map">Open in a map</string>
+    <string name="family_map">Map</string>
+    <string name="family_list">List</string>
     <string name="family_no_map_app">No map app is installed.</string>
     <string name="family_age_just_now">just now</string>
     <string name="family_age_minutes">%1$d min ago</string>

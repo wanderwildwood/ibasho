@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,10 +33,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.radio_button.RadioButtonMMD
@@ -68,7 +75,21 @@ class FamilyActivity : FmdActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AppTheme {
-                Scaffold(topBar = { FmdTopAppBar(R.string.family_title) { finish() } }) { pad ->
+                Scaffold(
+                    topBar = { FmdTopAppBar(R.string.family_title) { finish() } },
+                    floatingActionButton = {
+                        FloatingActionButton(
+                            onClick = { startActivity(Intent(this@FamilyActivity, MapActivity::class.java)) },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_location),
+                                contentDescription = stringResource(R.string.family_map),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                    },
+                ) { pad ->
                     Box(modifier = Modifier.padding(pad)) { FamilyScreen() }
                 }
             }
@@ -519,13 +540,5 @@ private fun seenText(seen: Seen, newHere: Boolean, now: Long): String = when (se
 
 /** Hands the place to whatever map app the phone has. Nothing else learns of it from here. */
 internal fun openInMap(context: android.content.Context, name: String, place: Seen.Place) {
-    val lat = String.format(Locale.US, "%.6f", place.lat)
-    val lon = String.format(Locale.US, "%.6f", place.lon)
-    val label = Uri.encode(name)
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon($label)"))
-    try {
-        context.startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        com.wanderwildwood.ibasho.ui.Notices.say(context, R.string.family_no_map_app)
-    }
+    context.startActivity(android.content.Intent(context, MapActivity::class.java))
 }

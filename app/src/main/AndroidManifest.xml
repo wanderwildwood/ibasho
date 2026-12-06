@@ -103,6 +103,9 @@
         <activity
             android:name=".ui.family.FamilyActivity"
             android:label="@string/family_title" />
+        <activity
+            android:name=".ui.family.MapActivity"
+            android:label="@string/family_map" />
         <!-- Joining a family from an invite (docs/OVERNIGHT-1205.md, slice join). The https link
              sits on the family server's own address, which differs in every household, so any
              host is claimed, narrowed by the path. Without verification Android 12 hands such a
