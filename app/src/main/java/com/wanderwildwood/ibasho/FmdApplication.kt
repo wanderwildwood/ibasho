@@ -57,6 +57,11 @@ class FmdApplication : Application() {
         Notifications.init(this)
         initUncaughtExceptionHandler(this)
 
+        // The crash report screen's process only shows the report. Starting the services there
+        // fails (WorkManager is set up only in the main process), so the report never shows, the
+        // crash flag stays set, and every later start ends in the same crash.
+        if (!isMainProcess()) return
+
         // The encrypted store could not be opened (the keystore lost its key) and was started
         // afresh: the server login kept in it is gone, and only logging in again brings it back.
         if (EncryptedSettingsRepository.getInstance(this).wasReset &&
@@ -92,6 +97,17 @@ class FmdApplication : Application() {
             file.delete()
         }
 
+    }
+
+    /** True in the app's own process, false in a side one such as the crash report's. */
+    private fun isMainProcess(): Boolean {
+        val name = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            Application.getProcessName()
+        } else {
+            runCatching { File("/proc/self/cmdline").readText().trimEnd('\u0000') }.getOrNull()
+        }
+        // An unknown name counts as the main process, so the app always starts as before.
+        return name == null || name == packageName
     }
 
     fun restartServices() {
