@@ -169,7 +169,6 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_STEADY_MOTION:
                 case SET_FAMILY_SHARE_ALL:
                 case SET_JOIN_UNFINISHED:
-                case SET_NOTES_MUTED_PLACES:
                     return false;
                 case SET_NOTES_BATTERY:
                     return true;
@@ -211,6 +210,7 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_PLACES:
                 case SET_PLACE_PRESENCE:
                 case SET_NOTES_MUTED:
+                case SET_NOTES_MUTED_PLACES:
                 case SET_NOTES_BATTERY_WARNED:
                 case SET_FAMILY_ASKS_PENDING:
                 case SET_FAMILY_SHOWN_NAME:

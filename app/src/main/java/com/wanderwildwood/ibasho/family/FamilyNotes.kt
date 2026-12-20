@@ -194,7 +194,8 @@ object FamilyNotes {
     }
 
     private fun readSet(context: Context, key: Int): Set<String> {
-        val s = SettingsRepository.getInstance(context).get(key) as String
+        // A set is kept as JSON text; anything else (an old default) reads as none.
+        val s = SettingsRepository.getInstance(context).get(key) as? String ?: return emptySet()
         if (s.isEmpty()) return emptySet()
         return runCatching {
             gson.fromJson<Set<String>>(s, object : TypeToken<Set<String>>() {}.type)
