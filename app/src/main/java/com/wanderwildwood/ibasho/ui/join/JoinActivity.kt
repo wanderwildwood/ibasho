@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
@@ -546,14 +545,11 @@ private fun NotificationsStep(resumed: Int, onNext: () -> Unit) {
         granted = on,
         action = R.string.join_open_settings,
         onAction = {
-            if (Build.VERSION.SDK_INT >= 33) {
-                activity.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 42034)
-            } else {
-                activity.startActivity(
-                    Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, activity.packageName)
-                )
-            }
+            // Always the settings page: Android ignores a request for this from an app targeting below 33.
+            activity.startActivity(
+                Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, activity.packageName)
+            )
         },
         onNext = onNext,
     )
