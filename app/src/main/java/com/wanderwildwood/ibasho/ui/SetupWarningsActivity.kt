@@ -40,9 +40,11 @@ import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import com.wanderwildwood.ibasho.warnings.UploadStall
 import com.wanderwildwood.ibasho.warnings.isBackgroundRestricted
+import com.wanderwildwood.ibasho.warnings.hasSpeedGuard
 import com.wanderwildwood.ibasho.warnings.isMuditaKompakt
 import com.wanderwildwood.ibasho.warnings.openAppSettings
 import com.wanderwildwood.ibasho.warnings.openKompaktHelp
+import com.wanderwildwood.ibasho.warnings.openSpeedGuard
 import com.wanderwildwood.ibasho.warnings.shouldWarnUnifiedPushRequired
 import com.wanderwildwood.ibasho.warnings.uploadStall
 import java.text.DateFormat
@@ -196,6 +198,7 @@ private fun recommendations(context: Context): List<Warning> {
 
 private fun uploadRow(context: Context, kompakt: Boolean, openServer: () -> Unit): Warning {
     val stall = uploadStall(context)
+    val speedGuard = !kompakt && hasSpeedGuard(context)
     val settings = SettingsRepository.getInstance(context)
     // "Since when": the last location that arrived, or failing that, when the job first ran
     // (no location has ever arrived) or last ran (it stopped running).
@@ -221,14 +224,22 @@ private fun uploadRow(context: Context, kompakt: Boolean, openServer: () -> Unit
             }
         )
         UploadStall.NOT_RUNNING -> context.getString(
-            if (kompakt) R.string.upload_stall_not_running_kompakt else R.string.upload_stall_not_running,
+            when {
+                kompakt -> R.string.upload_stall_not_running_kompakt
+                speedGuard -> R.string.upload_stall_not_running_kompaktos
+                else -> R.string.upload_stall_not_running
+            },
             since,
         )
         UploadStall.NO_FIX -> context.getString(R.string.upload_stall_no_fix, since)
     }
     val action: (() -> Unit)? = when (stall) {
         UploadStall.NONE -> null
-        UploadStall.NOT_RUNNING -> if (kompakt) ({ openKompaktHelp(context) }) else ({ openAppSettings(context) })
+        UploadStall.NOT_RUNNING -> when {
+            kompakt -> ({ openKompaktHelp(context) })
+            speedGuard -> ({ if (!openSpeedGuard(context)) openAppSettings(context) })
+            else -> ({ openAppSettings(context) })
+        }
         // No fix: the location sources are chosen on the server screen.
         UploadStall.NO_FIX -> openServer
     }
@@ -237,8 +248,11 @@ private fun uploadRow(context: Context, kompakt: Boolean, openServer: () -> Unit
         text,
         action?.let {
             context.getString(
-                if (stall == UploadStall.NOT_RUNNING && kompakt) R.string.kompakt_help_button
-                else R.string.background_restricted_button
+                when {
+                    stall == UploadStall.NOT_RUNNING && kompakt -> R.string.kompakt_help_button
+                    stall == UploadStall.NOT_RUNNING && speedGuard -> R.string.speedguard_button
+                    else -> R.string.background_restricted_button
+                }
             )
         },
         action,

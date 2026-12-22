@@ -87,3 +87,20 @@ fun openKompaktHelp(context: Context) {
         )
     }.onFailure { Utils.openUrl(context, KOMPAKT_HELP_URL) }
 }
+
+private const val KOMPAKTOS_SETTINGS = "com.kompakt.service"
+
+/** KompaktOS closes apps in the background with SpeedGuard, a page in its own Kompakt app. */
+fun hasSpeedGuard(context: Context): Boolean = runCatching {
+    context.packageManager.getApplicationInfo(KOMPAKTOS_SETTINGS, 0) // in <queries>
+    true
+}.getOrDefault(false)
+
+/** Opens the Kompakt app; false when it will not open, so the caller can fall back. */
+fun openSpeedGuard(context: Context): Boolean = runCatching {
+    context.startActivity(
+        context.packageManager.getLaunchIntentForPackage(KOMPAKTOS_SETTINGS)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+    true
+}.getOrDefault(false)

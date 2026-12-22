@@ -137,6 +137,10 @@ it — not what the command is, which the phone fetches from your server itself.
 
 ## On a Mudita Kompakt
 
+On KompaktOS there is no DuraSpeed. Its own SpeedGuard, in the Kompakt app, can close apps in the
+background too: if uploads stop, add Whereabouts there under **Never close**. **Setup warnings**
+says so when it happens, and opens the Kompakt app. The rest of this section is about MuditaOS.
+
 DuraSpeed, a MediaTek service on the Kompakt, closes installed apps a few
 minutes after the screen goes dark and keeps them closed until they are opened
 again. Until it lets Whereabouts be, the app can answer a text message but
