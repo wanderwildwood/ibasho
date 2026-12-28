@@ -29,6 +29,8 @@ class AppearanceActivity : FmdActivity() {
         setupEdgeToEdgeAppBar(findViewById(R.id.appBar))
         setupEdgeToEdgeScrollView(findViewById(R.id.scrollView))
 
+        // KompaktOS decides for every app with its own dark setting; there is nothing to switch here.
+        if (!DarkMode.ownSwitch(this)) viewBinding.rowDark.visibility = android.view.View.GONE
         viewBinding.switchDark.isChecked = DarkMode.on
         viewBinding.switchDark.setOnCheckedChangeListener { _, on -> DarkMode.set(this, on) }
         viewBinding.rowDark.setOnClickListener { viewBinding.switchDark.toggle() }
