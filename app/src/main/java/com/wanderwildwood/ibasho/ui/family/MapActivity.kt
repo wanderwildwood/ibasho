@@ -29,7 +29,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.mudita.mmd.components.text.TextMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import com.wanderwildwood.ibasho.ui.theme.TopAppBarMMD
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.family.FamilyLogic
 import com.wanderwildwood.ibasho.family.FamilyRepository
