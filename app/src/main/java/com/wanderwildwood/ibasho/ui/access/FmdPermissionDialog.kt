@@ -20,12 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.checkbox.CheckboxMMD
-import com.wanderwildwood.ibasho.ui.PagedColumn
-import com.wanderwildwood.ibasho.ui.theme.DialogButtons
-import com.wanderwildwood.ibasho.ui.theme.EInkDialog
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.commands.Command
@@ -33,6 +36,9 @@ import com.wanderwildwood.ibasho.commands.FmdPermission
 import com.wanderwildwood.ibasho.commands.availableCommandsWithoutHelp
 import com.wanderwildwood.ibasho.commands.hasPermission
 import com.wanderwildwood.ibasho.commands.setPermission
+import com.wanderwildwood.ibasho.ui.PagedColumn
+import com.wanderwildwood.ibasho.ui.theme.DialogButtons
+import com.wanderwildwood.ibasho.ui.theme.EInkDialog
 
 @Composable
 fun FmdPermissionDialog(
@@ -87,13 +93,14 @@ private fun CommandRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            .semantics { role = Role.Checkbox; toggleableState = ToggleableState(checked) }
             .clickable(onClick = { onCheckedChange(!checked) }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CheckboxMMD(
             checked,
             onCheckedChange = onCheckedChange,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(end = 12.dp).clearAndSetSemantics {},
         )
         TextMMD(
             modifier = Modifier.weight(1f),

@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,13 +16,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,9 +37,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.size
 import com.mudita.mmd.components.buttons.OutlinedButtonMMD
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.radio_button.RadioButtonMMD
@@ -60,10 +66,10 @@ import com.wanderwildwood.ibasho.ui.common.FmdTopAppBar
 import com.wanderwildwood.ibasho.ui.settings.AddAccountActivity
 import com.wanderwildwood.ibasho.ui.settings.FMDServerActivity
 import com.wanderwildwood.ibasho.ui.theme.AppTheme
-import kotlinx.coroutines.launch
+import com.wanderwildwood.ibasho.ui.theme.rememberArmedFlag
 import java.util.Date
 import java.util.Locale
-import com.wanderwildwood.ibasho.ui.theme.rememberArmedFlag
+import kotlinx.coroutines.launch
 
 /**
  * Family: whether this phone shares its last place, with whom, and the last place of each person
@@ -337,10 +343,11 @@ private fun LazyListScope.steadyItems(steady: Steady, askable: Boolean, onSteady
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
+                        .semantics { role = Role.RadioButton; selected = chosen == minutes }
                         .clickable(onClick = pick),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButtonMMD(selected = chosen == minutes, onClick = pick)
+                    RadioButtonMMD(selected = chosen == minutes, onClick = pick, modifier = Modifier.clearAndSetSemantics {})
                     TextMMD(
                         stringResource(
                             when (minutes) {
@@ -415,13 +422,14 @@ internal fun CheckRow(text: String, checked: Boolean, enabled: Boolean, onChange
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            .semantics { role = Role.Checkbox; toggleableState = ToggleableState(checked) }
             .clickable(enabled = enabled) { onChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CheckboxMMD(
             checked,
             onCheckedChange = if (enabled) onChange else null,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(end = 12.dp).clearAndSetSemantics {},
         )
         TextMMD(text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
     }

@@ -1,41 +1,6 @@
 package com.wanderwildwood.ibasho.ui.settings
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.repeatOnLifecycle
-import com.mudita.mmd.components.switcher.SwitchMMD
-import com.wanderwildwood.ibasho.family.FamilyRepository
-import com.wanderwildwood.ibasho.ui.Notices
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.mudita.mmd.components.text.TextMMD
-import com.wanderwildwood.ibasho.ui.PagedColumn
-import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import android.app.Activity
-import com.wanderwildwood.ibasho.ui.family.FamilyActivity
-import com.wanderwildwood.ibasho.ui.family.NotesActivity
-import com.wanderwildwood.ibasho.ui.places.PlacesActivity
-import com.wanderwildwood.ibasho.ui.setup.SetupGuideActivity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -48,27 +13,67 @@ import android.view.ViewGroup
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
+import androidx.lifecycle.repeatOnLifecycle
+import com.mudita.mmd.components.switcher.SwitchMMD
+import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.ibasho.FilesPicker
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.data.SettingsRepository
+import com.wanderwildwood.ibasho.family.FamilyRepository
+import com.wanderwildwood.ibasho.ui.Notices
+import com.wanderwildwood.ibasho.ui.PagedColumn
 import com.wanderwildwood.ibasho.ui.TaggedFragment
 import com.wanderwildwood.ibasho.ui.ThisPhoneActivity
 import com.wanderwildwood.ibasho.ui.access.AccessControlActivity
+import com.wanderwildwood.ibasho.ui.common.EInkAlertDialogBuilder
 import com.wanderwildwood.ibasho.ui.common.PasswordSetDialog
+import com.wanderwildwood.ibasho.ui.family.FamilyActivity
+import com.wanderwildwood.ibasho.ui.family.NotesActivity
 import com.wanderwildwood.ibasho.ui.helper.SettingsEntry
-import com.wanderwildwood.ibasho.utils.deleteDocumentQuietly
+import com.wanderwildwood.ibasho.ui.places.PlacesActivity
+import com.wanderwildwood.ibasho.ui.setup.SetupGuideActivity
+import com.wanderwildwood.ibasho.ui.theme.AppTheme
 import com.wanderwildwood.ibasho.utils.SettingsImportExporter
 import com.wanderwildwood.ibasho.utils.SettingsImportExporter.Companion.filenameForExport
+import com.wanderwildwood.ibasho.utils.deleteDocumentQuietly
 import com.wanderwildwood.ibasho.utils.log
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.exception.ZipException
-import java.io.File
 
 class SettingsFragment : TaggedFragment() {
 
@@ -373,6 +378,7 @@ private fun LetAskRow(entry: SettingsEntry) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = if (entry.startsGroup()) 16.dp else 0.dp)
+            .semantics { role = Role.Switch; toggleableState = ToggleableState(on) }
             .clickable(enabled = !busy) {
                 val want = !on
                 busy = true
