@@ -34,14 +34,18 @@ fun AboutDialog(onDismiss: () -> Unit) {
             AboutSection(null, stringResource(R.string.about_sends_network)),
             AboutSection(null, stringResource(R.string.about_privacy_permissions)),
             AboutSection(null, stringResource(R.string.about_privacy_close)),
+            AboutSection(null, stringResource(R.string.legal_updated)),
             AboutSection(stringResource(R.string.privacy_who_title), stringResource(R.string.privacy_who)),
             AboutSection(stringResource(R.string.privacy_contact_title), stringResource(R.string.privacy_contact)),
             AboutSection(stringResource(R.string.privacy_rights_title), stringResource(R.string.privacy_rights)),
+            AboutSection(stringResource(R.string.privacy_basis_title), stringResource(R.string.privacy_basis)),
+            AboutSection(null, stringResource(R.string.privacy_kept)),
             AboutSection(
                 stringResource(R.string.about_terms_title),
                 stringResource(R.string.about_terms_free) + " " + stringResource(R.string.about_terms_warranty),
             ),
             AboutSection(null, stringResource(R.string.about_built_on)),
+            AboutSection(null, stringResource(R.string.legal_updated)),
         ),
         sourceUrl = SOURCE_URL,
     )

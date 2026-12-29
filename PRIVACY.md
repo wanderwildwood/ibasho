@@ -1,5 +1,7 @@
 # Privacy
 
+Last updated 29 December 2026.
+
 Whereabouts sends the phone's location only where you have set it up to: to your own
 server, to the people on that server you pick under Sharing my place, by text to the numbers you
 allow, or as a reply in a messaging app to a message that carries your password. Nothing is
@@ -99,3 +101,13 @@ Since Whereabouts keeps what it stores on your phone and on a server of your own
 Whereabouts connects to Mozilla's push service ([Mozilla's privacy notices](https://www.mozilla.org/privacy/)), [BeaconDB](https://beacondb.net/) and [OpenCelliD](https://opencellid.org/). They are separate from this app and from its developer, and what they receive is covered by their own privacy policies; ask them about what they hold.
 If you point Whereabouts at a server of your own, what that server keeps is yours to manage.
 <!-- /shared-about privacy section -->
+
+<!-- shared-about legal section -->
+## Legal basis (EU / EEA and UK)
+
+The app gives the developer no personal data, so the developer needs no legal basis for it under the GDPR. What the app does on this phone, it does for you and for your own use. When it contacts a service or a server, it does so to provide a feature you use (Article 6(1)(b) GDPR).
+
+## How long data is kept
+
+What the app keeps on this phone stays until you delete it, clear the app's data in Android's settings or uninstall the app. Anything saved, shared or synced outside the app stays there until it is removed there. How long a service or a server keeps a request is set by whoever runs it.
+<!-- /shared-about legal section -->
