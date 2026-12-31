@@ -63,7 +63,7 @@ admin is asked for only to lock the screen.
 
 **Lock from the server is off until you switch it on.** Lock can put any message
 on the screen, so on a new setup the server may not use it until you allow it
-on the phone, under **Settings → Server → Choose allowed commands**. A phone set
+on the phone, under **Settings → Server → Access control → Choose allowed commands**. A phone set
 up before keeps what it had. The server's page gets no answer when a command is
 not allowed, so a lock pressed there while it is off simply does nothing.
 

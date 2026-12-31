@@ -121,12 +121,31 @@
     <string name="Settings_Lockscreenmessage_Description">Lock screen message:\nShown on the lock screen when a command locks the phone.</string>
 
     <!-- Settings: FMD Server -->
-    <string name="Settings_FMD_Server_General">General</string>
-    <string name="Settings_FMD_Server_Server_URL">Server address:</string>
-    <string name="Settings_FMD_Server_User_ID">Username:</string>
-    <string name="Settings_FMD_Server_Fingerprint">Key:</string>
-    <string name="Settings_FMD_Server_Connection_Status">Connection:</string>
+    <string name="Settings_FMD_Server_Fingerprint">Key</string>
+    <string name="Settings_FMD_Server_Connection_Status">Connection</string>
     <string name="Settings_FMD_Server_Connection_Status_Success">Working</string>
+    <string name="server_connection_error_code">The server answered with error %1$d. Tap to copy the details.</string>
+    <string name="server_about">About the server</string>
+    <string name="server_register_needs_address">Enter the server address first.</string>
+    <string name="server_open_web">Open web page</string>
+    <string name="server_copy_address">Copy server address</string>
+    <string name="server_copy_username">Copy username</string>
+    <string name="server_copy_key">Copy key</string>
+    <string name="server_open_push_app">Open push app</string>
+    <string name="server_copy_distributor">Copy distributor</string>
+    <string name="server_copy_push_url">Copy push URL</string>
+    <string name="server_check_row">Connectivity check</string>
+    <string name="server_upload_row">Location upload</string>
+    <string name="server_off">Off</string>
+    <string name="server_upload_low_battery_only">On low battery only</string>
+    <plurals name="server_check_every">
+        <item quantity="one">Every %d hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+    <plurals name="server_upload_every">
+        <item quantity="one">Every %d minute</item>
+        <item quantity="other">Every %d minutes</item>
+    </plurals>
     <string name="Settings_FMDServer_Change_Password_Button">Change password</string>
     <string name="Settings_FMDServer_Logout_Button">Log out</string>
     <string name="Settings_FMDServer_Delete_Account">Delete account</string>
@@ -531,7 +550,7 @@
 
     <!-- Notifications-->
     <string name="push_registration_failed_title">Push registration failed</string>
-    <string name="push_registration_upload_failed_text">The push URL could not be sent to the server. Until it is, commands from the server do not reach this phone. Open Settings, Server and press \"Register again\".</string>
+    <string name="push_registration_upload_failed_text">The push URL could not be sent to the server. Until it is, commands from the server do not reach this phone. Open Settings, Server, Push and press \"Register again\".</string>
 
 
     <!-- Lock screen message-->

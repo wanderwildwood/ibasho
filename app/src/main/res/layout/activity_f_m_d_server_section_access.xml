@@ -1,34 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/pageAccess"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:visibility="gone">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="12dp"
-        android:layout_marginBottom="@dimen/margin_normal"
-        android:background="@null" />
-
-    <TextView
-        style="@style/FMD.Text.SectionTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/margin_small"
-        android:text="@string/Settings_Access_Control" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/margin_normal"
-        android:text="@string/fmd_permission_allowed_commands_description_server" />
-
-    <Button
-        android:id="@+id/buttonChangePermissions"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/margin_normal"
-        android:ems="10"
-        android:text="@string/fmd_permission_allowed_commands_title" />
-
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/margin_small"
+    android:text="@string/fmd_permission_allowed_commands_description_server" />
+<Button
+    android:id="@+id/buttonChangePermissions"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="@string/fmd_permission_allowed_commands_title" />
 </LinearLayout>

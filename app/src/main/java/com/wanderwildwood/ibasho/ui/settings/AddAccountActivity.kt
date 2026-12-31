@@ -57,7 +57,9 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
     private lateinit var editTextServerUrl: EditText
     private lateinit var textViewServerVersion: TextView
     private lateinit var btnLogin: Button
-    private lateinit var btnRegister: Button
+    private lateinit var btnRegister: View
+    private lateinit var textViewRegisterNeeds: TextView
+    private lateinit var subPages: SubPages
 
     private lateinit var settingsRepo: SettingsRepository
     private lateinit var fmdServerRepo: FmdServerApiService
@@ -96,7 +98,12 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
             startActivity(fmdServerIntent)
         }
 
-        val btnOpenWebsite = findViewById<Button>(R.id.buttonOpenFmdServerWebsite)
+        subPages = SubPages(this, R.string.Settings_FMDServer_AddAccount)
+        subPages.add(R.id.rowAbout, R.id.pageAbout, R.string.server_about)
+        subPages.asButtons(R.id.buttonRegister, R.id.buttonOpenFmdServerWebsite)
+        subPages.restore(savedInstanceState)
+
+        val btnOpenWebsite = findViewById<View>(R.id.buttonOpenFmdServerWebsite)
         btnOpenWebsite.setOnClickListener { _ ->
             openUrl(this, "https://fmd-foss.org/docs/fmd-server/overview")
         }
@@ -109,6 +116,8 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
         btnLogin = findViewById(R.id.buttonLogin)
         btnLogin.setOnClickListener { view: View -> this.onLoginClicked(view) }
 
+        textViewRegisterNeeds = findViewById(R.id.textViewRegisterNeeds)
+        textViewRegisterNeeds.setText(R.string.server_register_needs_address)
         btnRegister = findViewById(R.id.buttonRegister)
         btnRegister.setOnClickListener { view: View -> this.onRegisterClicked(view) }
 
@@ -127,6 +136,22 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
         editTextServerUrl.setText(lastKnownServerUrl)
 
         getAndShowServerVersion(this, lastKnownServerUrl)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        subPages.takeArrow()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        subPages.save(outState)
+    }
+
+    /** The register row stays in view; while it cannot be used it says what it is waiting for. */
+    private fun setCanRegister(can: Boolean) {
+        btnRegister.isEnabled = can
+        textViewRegisterNeeds.visibility = if (can) View.GONE else View.VISIBLE
     }
 
     private fun prefillRegistrationToken(editText: EditText) {
@@ -402,17 +427,17 @@ class AddAccountActivity : FmdActivity(), TextWatcher {
     private fun onNewUrlEntered(url: String) {
         if (!URLUtil.isValidUrl(url)) {
             textViewServerVersion.text = getString(R.string.invalid_url)
-            btnRegister.isEnabled = false
+            setCanRegister(false)
             btnLogin.isEnabled = false
             return
         }
 
         settingsRepo.set(Settings.SET_FMDSERVER_URL, url)
         if (url.isEmpty()) {
-            btnRegister.isEnabled = false
+            setCanRegister(false)
             btnLogin.isEnabled = false
         } else {
-            btnRegister.isEnabled = true
+            setCanRegister(true)
             btnLogin.isEnabled = true
         }
         getAndShowServerVersionWithDelay(this, url)

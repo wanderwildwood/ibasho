@@ -39,8 +39,8 @@ android {
         // noinspection ExpiredTargetSdkVersion
         targetSdkVersion 32
         // Own versioning from here; upstream was at 0.16.2 when this forked.
-        versionCode 65
-        versionName "0.1.65"
+        versionCode 66
+        versionName "0.1.66"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

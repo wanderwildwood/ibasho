@@ -38,6 +38,7 @@ import org.unifiedpush.android.connector.data.ResolvedDistributor;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.StringJoiner;
 
 import com.wanderwildwood.ibasho.R;
 import com.wanderwildwood.ibasho.data.BackgroundLocationType;
@@ -83,6 +84,7 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
 
     private AlertDialog loadingDialog;
     private DialogFragment permissionDialog;
+    private SubPages subPages;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,6 +102,10 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         TextView textViewUserId = findViewById(R.id.textViewUserId);
         textViewServerUrl.setText((String) settings.get(Settings.SET_FMDSERVER_URL));
         textViewUserId.setText((String) settings.get(Settings.SET_FMDSERVER_ID));
+        TextView textViewServerUrlFull = findViewById(R.id.textViewServerUrlFull);
+        TextView textViewUserIdFull = findViewById(R.id.textViewUserIdFull);
+        textViewServerUrlFull.setText((String) settings.get(Settings.SET_FMDSERVER_URL));
+        textViewUserIdFull.setText((String) settings.get(Settings.SET_FMDSERVER_ID));
 
         TextView textViewFingerprint = findViewById(R.id.textViewFingerprint);
         textViewFingerprint.setText(fmdServerRepo.getKeyFingerprint());
@@ -164,12 +170,26 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
             FmdBatteryLowService.scheduleJobNow(this);
         }
 
+        subPages = new SubPages(this, R.string.Settings_FMDServer);
+        subPages.add(R.id.rowServer, R.id.pageServer, R.string.Settings_FMDServer_Server_Url);
+        subPages.add(R.id.rowAccount, R.id.pageAccount, R.string.server_username);
+        subPages.add(R.id.rowMigration, R.id.pageMigration, R.string.proto_v2_start_title);
+        subPages.add(R.id.rowPush, R.id.pagePush, R.string.Settings_FMDServer_Push_Title);
+        subPages.add(R.id.rowAccess, R.id.pageAccess, R.string.Settings_Access_Control);
+        subPages.add(R.id.rowCheck, R.id.pageCheck, R.string.server_check_row);
+        subPages.add(R.id.rowUpload, R.id.pageUpload, R.string.server_upload_row);
+        subPages.asButtons(R.id.buttonChangePassword, R.id.buttonEditPushSource, R.id.buttonOpenUnifiedPush);
+        subPages.setOnMain(this::updateSummaries);
+        subPages.restore(savedInstanceState);
+
         viewModel.getServerVersion().observe(this, this::onNewServerVersion);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        subPages.takeArrow();
+        updateSummaries();
 
         viewModel.queryServerVersion();
         checkConnection();
@@ -187,6 +207,39 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
                 // Avoid re-consuming this intent
                 setIntent(null);
             }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        subPages.save(outState);
+    }
+
+    /** What the first page's rows say their settings are. */
+    private void updateSummaries() {
+        int checkHours = ((Number) settings.get(Settings.SET_FMD_SERVER_CONNECTIVITY_CHECK_INTERVAL_HOURS)).intValue();
+        TextView textCheck = findViewById(R.id.textCheckSummary);
+        textCheck.setText(checkHours > 0
+                ? getResources().getQuantityString(R.plurals.server_check_every, checkHours, checkHours)
+                : getString(R.string.server_off));
+
+        BackgroundLocationType locType = new BackgroundLocationType(
+                ((Number) settings.get(Settings.SET_FMDSERVER_LOCATION_TYPE)).intValue());
+        StringJoiner sources = new StringJoiner(", ");
+        if (locType.getFused()) sources.add(getString(R.string.Fused));
+        if (locType.getGps()) sources.add(getString(R.string.GPS));
+        if (locType.getCell()) sources.add(getString(R.string.Cell));
+
+        TextView textUpload = findViewById(R.id.textUploadSummary);
+        if (!locType.isEmpty()) {
+            int minutes = ((Number) settings.get(Settings.SET_FMDSERVER_UPDATE_TIME)).intValue();
+            String every = getResources().getQuantityString(R.plurals.server_upload_every, minutes, minutes);
+            textUpload.setText(getString(R.string.label_value, every, sources.toString()));
+        } else if ((Boolean) settings.get(Settings.SET_FMD_LOW_BAT_SEND)) {
+            textUpload.setText(R.string.server_upload_low_battery_only);
+        } else {
+            textUpload.setText(R.string.server_off);
         }
     }
 
@@ -275,19 +328,19 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
     }
 
     private void onCopyServerUrlClicked(View view) {
-        String label = getString(R.string.Settings_FMD_Server_Server_URL).replace(":", "");
+        String label = getString(R.string.Settings_FMDServer_Server_Url);
         String text = (String) settings.get(Settings.SET_FMDSERVER_URL);
         Utils.copyToClipboard(this, label, text);
     }
 
     private void onCopyUserIdClicked(View view) {
-        String label = getString(R.string.Settings_FMD_Server_User_ID).replace(":", "");
+        String label = getString(R.string.server_username);
         String text = (String) settings.get(Settings.SET_FMDSERVER_ID);
         Utils.copyToClipboard(this, label, text);
     }
 
     private void onCopyFingerprintClicked(View view) {
-        String label = getString(R.string.Settings_FMD_Server_Fingerprint).replace(":", "");
+        String label = getString(R.string.Settings_FMD_Server_Fingerprint);
         Utils.copyToClipboard(this, label, fmdServerRepo.getKeyFingerprint());
     }
 
@@ -432,8 +485,14 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
                     });
                 },
                 error -> {
-                    String message = error.toString();
-                    if (error.getStatusCode() != null && error.getStatusCode() == 404) {
+                    // In words here; a tap copies the full error, for a report.
+                    String message;
+                    if (error.getStatusCode() == null) {
+                        String url = (String) settings.get(Settings.SET_FMDSERVER_URL);
+                        message = getString(R.string.join_error_reach, url);
+                    } else if (error.getStatusCode() != 404) {
+                        message = getString(R.string.server_connection_error_code, error.getStatusCode());
+                    } else {
                         String userName = (String) settings.get(Settings.SET_FMDSERVER_ID);
                         message = getString(R.string.server_apparently_deleted_text, userName);
                     }
@@ -466,7 +525,7 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         ComparableVersion minRequired = new ComparableVersion("0.17.0");
         ComparableVersion currentVersion = new ComparableVersion(version);
 
-        View section = findViewById(R.id.sectionMigrationV2);
+        View row = findViewById(R.id.rowMigration);
         TextView textMigrationV2 = findViewById(R.id.textMigrationV2);
         Button buttonMigrationV2 = findViewById(R.id.buttonMigrationV2);
         buttonMigrationV2.setOnClickListener(this::onMigrationV2Clicked);
@@ -477,9 +536,13 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         if (protoVersion != FMD_SERVER_PROTO_V2 && currentVersion.compareTo(minRequired) >= 0) {
             textMigrationV2.setText(R.string.proto_v2_start_text);
             buttonMigrationV2.setEnabled(true);
-            section.setVisibility(View.VISIBLE);
+            row.setVisibility(View.VISIBLE);
         } else {
-            section.setVisibility(View.GONE);
+            row.setVisibility(View.GONE);
+            // Moved while its page was open: nothing left to do there.
+            if (protoVersion == FMD_SERVER_PROTO_V2 && subPages.isOpen(R.id.pageMigration)) {
+                subPages.show(R.id.pageMain);
+            }
         }
     }
 
@@ -533,6 +596,13 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
             textPushStatus.setVisibility(View.VISIBLE);
             buttonRegister.setText(R.string.Settings_FMDServer_Push_Register);
         }
+
+        // The row on the first page: the service, and under it why it is not working yet.
+        TextView textPushSummary = findViewById(R.id.textPushSummary);
+        String source = getString(builtIn ? R.string.push_source_built_in : R.string.push_source_another_app);
+        textPushSummary.setText(textPushStatus.getVisibility() == View.VISIBLE
+                ? source + "\n" + textPushStatus.getText()
+                : source);
     }
 
     private String appLabel(String packageName) {

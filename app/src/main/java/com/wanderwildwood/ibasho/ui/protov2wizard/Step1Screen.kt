@@ -75,7 +75,7 @@ fun Step1Screen(
             TextMMD(stringResource(R.string.proto_v2_wizard_step1_text_password))
         }
         item {
-            TextMMD(stringResource(R.string.Settings_FMD_Server_User_ID) + " " + username)
+            TextMMD(stringResource(R.string.label_value, stringResource(R.string.server_username), username))
         }
         item {
             TextFieldMMD(
