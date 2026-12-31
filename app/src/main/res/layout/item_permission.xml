@@ -42,6 +42,7 @@
         android:id="@+id/ic_check"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/permission_allowed"
         android:src="@drawable/ic_check" />
 
 </LinearLayout>

@@ -1,69 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One command: its name, what it does, and a mark that there is more behind the press. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/margin_normal"
-    android:layout_marginVertical="@dimen/margin_small">
+    android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/command_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="@dimen/margin_small">
+        android:background="?selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/margin_normal"
+        android:paddingVertical="12dp">
 
-        <TextView
-            android:id="@+id/usage"
-            style="@style/TextAppearance.Material3.TitleMedium"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_small"
-            android:drawablePadding="10dp"
-            tools:drawableStartCompat="@drawable/ic_location"
-            tools:text="camera [on | off]" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/description_short"
-            style="@style/TextAppearance.Material3.TitleSmall"
+            <TextView
+                android:id="@+id/name"
+                style="@style/TextAppearance.Material3.TitleLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                tools:text="bluetooth" />
+
+            <TextView
+                android:id="@+id/description_short"
+                style="@style/TextAppearance.Material3.BodyLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="Turn Bluetooth on or off" />
+
+            <TextView
+                android:id="@+id/needs_permission"
+                style="@style/TextAppearance.Material3.BodyLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/command_needs_permission"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_warning"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="Short description" />
-
-        <TextView
-            android:id="@+id/description_long"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_normal"
-            tools:text="Long description" />
-
-        <TextView
-            android:id="@+id/permissions_required_title"
-            style="@style/TextAppearance.Material3.TitleSmall"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_normal"
-            android:text="@string/required_permissions_title" />
-
-        <LinearLayout
-            android:id="@+id/permissions_required_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <TextView
-            android:id="@+id/permissions_optional_title"
-            style="@style/TextAppearance.Material3.TitleSmall"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_small"
-            android:text="@string/optional_permissions_title" />
-
-        <LinearLayout
-            android:id="@+id/permissions_optional_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
+            android:layout_marginStart="@dimen/margin_small"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <com.wanderwildwood.ibasho.ui.common.DottedRuleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/margin_normal" />
+
+</LinearLayout>

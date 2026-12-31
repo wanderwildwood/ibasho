@@ -454,6 +454,8 @@
     <string name="perm_unused_app_description">Android takes permissions back from apps nobody opens for a few months. Whereabouts works without being opened, so switch off \"Remove permissions and free up space\" for it, or it may stop working in a few months.</string>
 
     <!-- Permissions: Other strings -->
+    <string name="command_needs_permission">Needs a permission</string>
+    <string name="permission_allowed">Allowed</string>
     <string name="required_permissions_title">Required permissions</string>
     <string name="optional_permissions_title">Optional permissions</string>
     <string name="grant">Allow</string>

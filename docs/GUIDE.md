@@ -15,7 +15,7 @@ screen will do.
 | | |
 |---|---|
 | ![Setting up: texts only, or texts and a server](../screenshots/1-setup.png) | ![Ready: what a phone you trust can text it](../screenshots/2-ready.png) |
-| ![The commands it answers, and what each needs](../screenshots/3-commands.png) | ![Settings: Server, Sharing my place, Commands and more](../screenshots/4-settings.png) |
+| ![The commands it answers](../screenshots/3-commands.png) | ![Settings: Server, Sharing my place, Commands and more](../screenshots/4-settings.png) |
 
 ## Family
 

@@ -1,50 +1,29 @@
 package com.wanderwildwood.ibasho.ui.home
 
 import android.view.View
-import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.wanderwildwood.ibasho.R
 import com.wanderwildwood.ibasho.commands.Command
-import com.wanderwildwood.ibasho.ui.setupPermissionsList
 
 
 class CommandListViewHolder(
-    private val activity: AppCompatActivity,
     itemView: View,
+    private val onOpen: (Command) -> Unit,
 ) : RecyclerView.ViewHolder(itemView) {
 
     fun bind(item: Command) {
         val context = itemView.context
 
-        itemView.findViewById<TextView>(R.id.usage).apply {
-            text = item.usage
-            val drawable = ContextCompat.getDrawable(context, item.icon)
-            setCompoundDrawablesRelativeWithIntrinsicBounds(drawable, null, null, null)
-        }
-
+        itemView.findViewById<TextView>(R.id.name).text = item.keyword
         itemView.findViewById<TextView>(R.id.description_short).text =
             context.getString(item.shortDescription)
 
-        val textViewLongDescription = itemView.findViewById<TextView>(R.id.description_long)
-        val longDesc = item.longDescription
-        if (longDesc != null) {
-            textViewLongDescription.text = context.getString(longDesc)
-            textViewLongDescription.visibility = View.VISIBLE
-        } else {
-            textViewLongDescription.visibility = View.GONE
-        }
+        // Only what the command cannot run without; the optional ones wait in the dialog.
+        itemView.findViewById<View>(R.id.needs_permission).isVisible =
+            item.missingRequiredPermissions().isNotEmpty()
 
-        // Required permissions
-        val permReqTitle = itemView.findViewById<TextView>(R.id.permissions_required_title)
-        val permReqList = itemView.findViewById<LinearLayout>(R.id.permissions_required_list)
-        setupPermissionsList(activity, permReqTitle, permReqList, item.requiredPermissions)
-
-        // Optional permissions
-        val permOptTitle = itemView.findViewById<TextView>(R.id.permissions_optional_title)
-        val permOptList = itemView.findViewById<LinearLayout>(R.id.permissions_optional_list)
-        setupPermissionsList(activity, permOptTitle, permOptList, item.optionalPermissions)
+        itemView.findViewById<View>(R.id.command_row).setOnClickListener { onOpen(item) }
     }
 }
