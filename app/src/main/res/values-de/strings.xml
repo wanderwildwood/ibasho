@@ -1,0 +1,898 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Generic -->
+    <string name="loading">Lädt…</string>
+    <string name="help">Hilfe</string>
+    <string name="copied">Kopiert</string>
+    <string name="accept">Akzeptieren</string>
+    <string name="add">Hinzufügen</string>
+    <string name="Edit">Bearbeiten</string>
+    <string name="Enable">Aktivieren</string>
+    <string name="Delete">Löschen</string>
+    <string name="Delete_armed">Löschen: noch einmal drücken</string>
+    <string name="label">Bezeichnung</string>
+    <string name="save">Speichern</string>
+    <string name="select">Auswählen</string>
+
+    <string name="Fused">Kombiniert</string>
+    <string name="GPS">GPS</string>
+    <string name="Cell">Mobilfunk</string>
+    <string name="dont_show_again">Nicht mehr anzeigen</string>
+    <string name="back">Zurück</string>
+
+    <!-- Generic errors -->
+    <string name="request_failed_title">Netzwerkanfrage fehlgeschlagen</string>
+    <string name="request_failed_status_code">Statuscode</string>
+    <string name="request_failed_response_body">Antworttext</string>
+    <string name="request_failed_exception">Ausnahme</string>
+    <!-- A label and its value on one line, e.g. "Server version: 0.17.0" or "Status code: 404".
+         %1$s is one of the labels above or below, %2$s is what the server or the app reported -->
+    <string name="label_value">%1$s: %2$s</string>
+
+    <!-- MainActivity -->
+    <string name="bottom_nav_commands">Befehle</string>
+    <string name="bottom_nav_transports">Kanäle</string>
+    <string name="bottom_nav_settings">Einstellungen</string>
+
+    <!-- Settings (main screen, with the list) -->
+    <string name="Settings_Settings">Einstellungen</string>
+    <string name="Settings_FMDConfig">Befehlseinstellungen</string>
+    <string name="Settings_Access_Control">Zugriffskontrolle</string>
+    <string name="Settings_Appearance">Sprache und dunkler Modus</string>
+    <string name="Settings_Import">Einstellungen importieren</string>
+    <string name="Settings_Export">Einstellungen exportieren</string>
+    <string name="Settings_Logs">Protokolle</string>
+    <string name="Settings_Debugging">Fehlersuche</string>
+    <string name="Settings_About">Über</string>
+
+    <!-- Says what it cannot do, not that something went wrong, and names the
+         other setting people will reasonably think already covers this. -->
+    <string name="background_restricted_title">Hintergrundnutzung ist eingeschränkt</string>
+    <string name="background_restricted_text">Android lässt diese App nicht im Hintergrund laufen, deshalb kann sie nicht melden, wo das Telefon ist. Akku-Nutzung im Hintergrund zuzulassen ist eine separate Einstellung und deckt das nicht ab.</string>
+    <string name="background_restricted_button">Einstellungen öffnen</string>
+    <string name="background_restricted_text_kompakt">Dieses Telefon lässt die App nicht im Hintergrund laufen, deshalb kann sie nicht melden, wo das Telefon ist. Um das zu beheben, öffne unten DuraSpeed, tippe auf Öffnen und schalte Whereabouts ein. Befehle per SMS funktionieren weiterhin.</string>
+    <string name="kompakt_help_button">DuraSpeed öffnen</string>
+    <string name="upload_stall_title">Regelmäßige Uploads</string>
+    <string name="upload_stall_ok">Standorte erreichen den Server.</string>
+    <string name="upload_stall_none_yet">Es wurde noch nichts gesendet.</string>
+    <string name="upload_stall_none_yet_no_location">Es wurde noch nichts gesendet: Dieses Telefon darf seinen Standort vielleicht nicht nutzen (siehe Standort oben).</string>
+    <string name="upload_stall_off">Nicht in Gebrauch.</string>
+    <string name="upload_stall_not_running">Seit %1$s hat nichts den Server erreicht: Das Telefon hat die App am Laufen im Hintergrund gehindert.</string>
+    <string name="upload_stall_not_running_kompakt">Seit %1$s hat nichts den Server erreicht: Dieses Telefon hindert Apps am Laufen im Hintergrund. Um das zu beheben, öffne unten DuraSpeed, tippe auf Öffnen und schalte Whereabouts ein. Befehle per SMS funktionieren weiterhin.</string>
+    <string name="upload_stall_not_running_kompaktos">Seit %1$s hat nichts den Server erreicht: Das Telefon hat die App am Laufen im Hintergrund gehindert. Wenn das immer wieder passiert, öffne unten die App Kompakt, dann SpeedGuard, und füge Whereabouts unter Nie schließen hinzu.</string>
+    <string name="speedguard_button">Kompakt öffnen</string>
+    <string name="upload_stall_no_fix">Die App läuft, aber seit %1$s hat kein Standort den Server erreicht. Entweder bekommt das Telefon keine Positionsbestimmung (GPS braucht freien Himmel; drinnen schalte eine Mobilfunk- oder Wi-Fi-Quelle ein), oder der Server nimmt die Uploads nicht an: Prüfe, ob er läuft und seine Adresse stimmt.</string>
+
+    <!-- About. Order fixed by the house style: name and version, what it sends,
+         the licence in full, what is bundled and under what, then the source. -->
+    <!-- Title of the About dialog. %1$s is the version number, e.g. 0.1.6. Keep the app's name as it is -->
+    <string name="about_title">Whereabouts %1$s</string>
+    <string name="about_close">Schließen</string>
+    <string name="about_what">Zeigt, wo deine Familie ist, für die, die mit dir teilen, und findet dieses Telefon, wenn es verloren geht: wo es ist, ein Klingeln, sobald du es erlaubst, eine Sperre, wenn du sie einschaltest. Es arbeitet über einen Server, den du oder jemand, den du kennst, betreibt.</string>
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="about_feed_the_llamas">Feed the llamas</string>
+    <string name="about_sends">Der Standort dieses Telefons geht nur an den von dir eingestellten Server, zuerst auf dem Telefon verschlüsselt; wenn du „Meinen Ort teilen“ einschaltest, geht der vollständige Standortdatensatz (Ort, Genauigkeit, Höhe, Geschwindigkeit, Richtung, Akkustand und Zeit) an die Personen auf diesem Server, die du anhakst, versiegelt, sodass nur sie ihn öffnen können; per SMS an die Nummern, die du erlaubst, wenn sie fragen, und, wenn du es Benachrichtigungen lesen lässt, als Antwort in der Messaging-App, die einen Befehl mit deinem Passwort gebracht hat. Nur dein Passwort kann lesen, was auf dem Server ist, und es lässt sich nicht zurücksetzen. Benannte Orte bleiben auf diesem Telefon.</string>
+    <string name="about_sends_network">Mobilfunk- und Wi-Fi-Ortung, aus, bis du sie einschaltest oder in einem Befehl danach fragst, fragt BeaconDB und OpenCelliD, die ungefähr erfahren, wo du bist.</string>
+    <string name="about_privacy_title">Datenschutz</string>
+    <string name="about_privacy_permissions">Der Standort wird gelesen, wenn du danach fragst, wenn ein Befehl von einer erlaubten Nummer danach fragt, und für den Upload auf deinen Server, auch im Hintergrund. Textnachrichten werden nur gelesen, um Befehle von den Nummern zu finden, die du erlaubst, und nur als Antworten gesendet. Kontakte werden nur für den Kontakt gelesen, den du auswählst. Bluetooth wird verwendet, wenn ein Befehl es ein- oder ausschaltet oder scannt. Benachrichtigungen zeigen die Hinweise der App, und der Benachrichtigungslistener liest Benachrichtigungen anderer Apps nur, um das Befehlswort zu erkennen, antwortet dann auf einen Befehl über die eigene Antwortfunktion dieser App und schließt deren Benachrichtigung. Die Geräteverwaltung erlaubt der App nur, den Bildschirm zu sperren, und nichts weiter: Sie kann das Telefon nicht löschen. Nicht stören und die Anzeige über anderen Apps dienen dem Klingeln. Der Telefonstatus dient den Mobilfunkmasten in deiner Nähe. Dein Fingerabdruck oder deine Bildschirmsperre wird nur vor dem Export einer Sicherung abgefragt. Die Berechtigung zum Schreiben sicherer Einstellungen erteilst du per adb, root oder Shizuku, und sie wird nur verwendet, um den Standort für einen Befehl ein- und auszuschalten. Die Ausnahme von der Akku-Optimierung wird angefordert, damit Antworten nicht verzögert werden.</string>
+    <string name="about_privacy_close">Es gibt keine Werbung, keine Analysen und keine Verfolgung. An den Hersteller der App wird nichts gesendet. Sicherungen und Exporte gehen nur dorthin, wohin du sie speichern möchtest. „Feed the llamas“ unter Über öffnet eine Spenden-Seite (square.link) im Browser, nur wenn du darauf tippst. Die App sendet nichts dorthin; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_terms_title">Bedingungen</string>
+    <string name="about_terms_free">Diese App ist freie Software unter der GNU General Public License, Version 3 oder später.</string>
+    <string name="about_terms_warranty">Sie kommt ohne Gewährleistung: Nutzung auf eigenes Risiko. Sie kann helfen, ein verlorenes Telefon zu finden, aber sie kann es nicht versprechen. Eine Spende über „Feed the llamas“ ist freiwillig und schaltet nichts frei: Die App ist mit und ohne Spende gleich.</string>
+    <string name="about_built_on">Baut auf FindMyDevice von Nulide auf, unter derselben Lizenz.</string>
+    <!-- Toast when the llama row is pressed and nothing on the phone can open a web page -->
+    <string name="about_no_browser_address">Es ist kein Browser installiert. Die Adresse lautet %1$s.</string>
+    <string name="setup_about">Datenschutz, Bedingungen und Lizenzen</string>
+    <string name="setup_page_unavailable">Die Seite konnte nicht geladen werden, deshalb kann die Richtlinie nicht angezeigt werden. Prüfe die Serveradresse und deine Verbindung und versuche es dann erneut.</string>
+    <string name="setup_page_loading">Die Datenschutzrichtlinie wird geladen. Akzeptieren ist verfügbar, sobald sie angezeigt wurde.</string>
+    <string name="setup_page_not_https">Die Datenschutzrichtlinie wird nur über https angezeigt. Verwende eine https-Serveradresse.</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_back">Zurück</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s braucht hier keinen Lizenztext.</string>
+    <string name="licences_licence">Whereabouts ist freie Software unter der GNU General Public License, Version 3 oder später. Copyright wander wildwood. Baut auf FindMyDevice von Nulide auf, unter derselben Lizenz. Was darunter liegt, behält seine eigenen Lizenzen, unten aufgeführt.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+
+    <!-- Settings: General -->
+    <string name="Settings_FMDCommand_Description">Das Wort, mit dem eine SMS an dieses Telefon beginnt, damit die App weiß, dass die SMS für sie ist.</string>
+    <string name="Toast_Empty_FMDCommand">Leerer Befehl nicht erlaubt, Standard wird verwendet.</string>
+    <string name="Settings_Ringer_Tone_Description">Der Ton, den „Klingeln“ abspielt.</string>
+    <string name="sound_chooser_silent">Lautlos</string>
+    <string name="sound_chooser_default">Standard</string>
+    <string name="sound_chooser_done">Fertig</string>
+    <string name="sound_chooser_cannot_play">Dieser Ton konnte nicht abgespielt werden.</string>
+    <string name="Settings_Select_Ringtone">Ton auswählen</string>
+    <string name="Settings_no_ringtone_picker">Auf diesem Telefon ist keine Tonauswahl installiert.</string>
+    <string name="Settings_Lockscreenmessage_Description">Sperrbildschirm-Nachricht:\nWird auf dem Sperrbildschirm angezeigt, wenn ein Befehl das Telefon sperrt.</string>
+
+    <!-- Settings: FMD Server -->
+    <string name="Settings_FMD_Server_General">Allgemein</string>
+    <string name="Settings_FMD_Server_Server_URL">Serveradresse:</string>
+    <string name="Settings_FMD_Server_User_ID">Benutzername:</string>
+    <string name="Settings_FMD_Server_Fingerprint">Schlüssel:</string>
+    <string name="Settings_FMD_Server_Connection_Status">Verbindung:</string>
+    <string name="Settings_FMD_Server_Connection_Status_Success">Funktioniert</string>
+    <string name="Settings_FMDServer_Change_Password_Button">Passwort ändern</string>
+    <string name="Settings_FMDServer_Logout_Button">Abmelden</string>
+    <string name="Settings_FMDServer_Delete_Account">Konto löschen</string>
+    <!-- Armed labels. The words are "<the action> — tap again": the button has
+         just changed under the reader\'s thumb, so restating what a second tap is
+         would be three syllables to pare. Where a warning cannot fit the label it
+         takes the dash and the question follows a semicolon. -->
+    <string name="Settings_FMDServer_Delete_Account_Armed">Löschen — die Standorte gehen ebenfalls verloren; noch einmal tippen</string>
+    <string name="Settings_FMDServer_Logout_Armed">Abmelden — noch einmal tippen</string>
+    <string name="Settings_FMDServer_Unregister_Success">Das Konto und was der Server enthielt, sind gelöscht.</string>
+    <string name="Settings_FMDServer_Push_Distributor">Verteiler: %s</string>
+    <string name="push_description">Der Server weckt dieses Telefon per Push, um ihm Befehle zu geben. Whereabouts bringt Push eingebaut mit. Eine andere UnifiedPush-App wie Sunup oder ntfy kann es stattdessen übernehmen.</string>
+    <string name="push_source">Push-Dienst: %s</string>
+    <string name="push_source_title">Push-Dienst</string>
+    <string name="push_source_built_in">Eingebaut</string>
+    <string name="push_source_another_app">Andere App</string>
+    <string name="push_pick_app_title">Push-App</string>
+    <string name="push_distributor_built_in">eingebaut, über Mozillas Push-Dienst</string>
+    <string name="push_built_in_waiting">Warte auf eine Antwort von Mozillas Push-Dienst. Befehle kommen erst an, wenn er antwortet.</string>
+    <string name="push_no_other_app">Es ist keine andere Push-App installiert, deshalb erreichen Befehle vom Server dieses Telefon nicht. Installiere eine wie Sunup oder ntfy oder wähle Eingebaut.</string>
+    <string name="push_another_app_not_chosen">Noch keine Push-App registriert. Tippe auf Registrieren, um eine zu wählen.</string>
+    <string name="push_connection_channel">Push-Verbindung</string>
+    <string name="push_connection_channel_description">Wird angezeigt, während Whereabouts seine eigene Verbindung zum Push-Dienst offen hält.</string>
+    <string name="push_connection_notification_title">Push-Verbindung offen</string>
+    <string name="connection_turn_off">Verbindung ausschalten</string>
+    <string name="connection_turn_on">Verbindung einschalten</string>
+    <string name="connection_switch_description">Verbindung zum Server</string>
+    <string name="connection_switch_label">Verbindung</string>
+    <string name="connection_tile_label">Whereabouts</string>
+    <string name="connection_turned_off">Verbindung aus. Der Server erreicht dieses Telefon nicht, und es werden keine Standorte hochgeladen, bis du sie wieder einschaltest. Befehle per SMS funktionieren weiterhin.</string>
+    <string name="connection_turned_on">Verbindung an.</string>
+    <string name="push_connection_notification_text">Hält eine Verbindung zu Mozillas Push-Dienst offen, damit der Server dieses Telefon erreichen kann.</string>
+    <string name="Settings_FMDServer_Push_Url">Push-URL: %s</string>
+    <string name="Settings_FMDServer_Push_Open_Help">Mehr Informationen zu Push</string>
+    <string name="Settings_FMDServer_Push_Register">Registrieren</string>
+    <string name="Settings_FMDServer_Push_Register_Again">Erneut registrieren</string>
+    <string name="Settings_FMDServer_Check_Interval_Title">Intervall der Verbindungsprüfung</string>
+    <string name="Settings_FMDServer_Check_Interval_Description">Whereabouts prüft alle X Stunden die Verbindung zum Server. Setze dies auf 0, um die Verbindungsprüfung auszuschalten.</string>
+    <string name="Settings_FMDServer_Check_Notify_After_Title">Maximal erlaubte Zeit ohne Verbindung</string>
+    <string name="Settings_FMDServer_Check_Notify_After_Description">Whereabouts benachrichtigt dich, wenn die letzte erfolgreiche Verbindung zum Server mehr als X Stunden her ist. Dies hat keine Wirkung, wenn die Verbindungsprüfung ausgeschaltet ist.</string>
+    <string name="Settings_FMDServer_Update_Interval_Title">Intervall für Standort-Uploads im Hintergrund</string>
+    <string name="Settings_FMDServer_Update_Interval_Description">Whereabouts sendet den Ort dieses Telefons alle X Minuten.</string>
+    <string name="Settings_FMDServer_Update_Interval_Description_Constraint">Werte unter 15 Minuten werden nicht empfohlen.</string>
+    <string name="Settings_FMDServer_Location_Type_Title">Standortquelle</string>
+    <string name="Settings_FMDServer_Location_Type_Description">Die Quelle(n), aus denen die Standortdaten im Hintergrund in regelmäßigen Abständen hochgeladen werden.\nIst keine ausgewählt, werden keine Standorte regelmäßig hochgeladen. (Die Webseite kann weiterhin danach fragen, wenn Push eingerichtet ist.)</string>
+    <string name="Settings_FMDServer_LOW_BAT_Upload_Title">Upload bei schwachem Akku</string>
+    <string name="Settings_FMDServer_LOW_BAT_Upload_Description">Sendet den Ort dieses Telefons, wenn sein Akku schwach wird.</string>
+    <string name="password_set">Passwort festlegen</string>
+    <string name="password_change">Passwort ändern</string>
+    <string name="password_enter">Passwort eingeben</string>
+    <string name="password_old">Altes Passwort</string>
+    <string name="password_new">Neues Passwort</string>
+    <string name="server_password_hint">Dieses Passwort kann nicht zurückgesetzt werden, und es ist das Einzige, was deine Standorte lesen kann.</string>
+    <string name="password_min_length">Mindestens 8 Zeichen. Es kann nicht zurückgesetzt werden, und es ist das Einzige, was deine Standorte lesen kann.</string>
+    <string name="password_error_min_length">Mindestens 8 Zeichen.</string>
+    <string name="password_match_command_keyword">Das Passwort darf keiner der Befehle sein.</string>
+    <string name="pw_change_success">Passwort geändert</string>
+    <string name="pw_change_empty">Das Passwort darf nicht leer sein.</string>
+    <string name="pw_change_wrong_password">Falsches Passwort</string>
+    <string name="pw_change_network_failed">Passwortänderung wegen eines Netzwerkfehlers fehlgeschlagen.</string>
+    <string name="server_login_attempts_title">Fehlgeschlagene Anmeldeversuche am Server</string>
+    <string name="server_login_attempts_text">Jemand hat versucht, sich an deinem Serverkonto „%s“ anzumelden. Wegen mehrerer falscher Passwörter ist das Konto nun für 10 Minuten gesperrt.</string>
+    <string name="server_login_attempts_text_time">Jemand hat um %2$s versucht, sich an deinem Serverkonto „%1$s“ anzumelden. Wegen mehrerer Fehlversuche ist das Konto nun für 10 Minuten gesperrt.</string>
+    <string name="server_message_other_title">Serverankündigung</string>
+    <string name="server_message_other_text">Der Betreiber des Servers hat folgende Nachricht veröffentlicht:\n\n%s</string>
+    <string name="server_version_upgrade_required_title">Server-Aktualisierung erforderlich</string>
+    <string name="server_version_upgrade_required_text">Der Server, den du verwendest, hat Version {CURRENT}, aber diese App benötigt mindestens {MIN}. Befehle vom Server funktionieren vielleicht nicht mehr. Aktualisiere den Server.</string>
+    <string name="server_connectivity_lost_title">Verbindung zum Server verloren</string>
+    <string name="server_connectivity_lost_text">Der Server unter %1$s ist nicht mehr erreichbar. Die letzte erfolgreiche Verbindung war um %2$s.</string>
+    <string name="server_connectivity_check_not_enabled_title">Verbindungsprüfung zum Server aktivieren</string>
+    <string name="server_connectivity_check_not_enabled_text">Whereabouts kann regelmäßig prüfen, ob der Server noch erreichbar ist. Das ist aus, bis du es einschaltest. Eingeschaltet erfährst du, wenn der Server nicht erreichbar ist.</string>
+    <string name="server_apparently_deleted_text">Whereabouts kann sich nicht an deinem Serverkonto „%s“ anmelden. Es sieht so aus, als wurde das Konto vom Server gelöscht.</string>
+
+    <!-- FMD Server registration/login -->
+    <string name="server_version">Serverversion</string>
+    <string name="server_version_error">Fehler beim Abrufen der Serverversion</string>
+    <string name="server_version_error_low_version">Mindestens Serverversion {MIN} ist erforderlich, aber der gewählte Server hat Version {CURRENT}. Fortfahren auf eigenes Risiko.</string>
+    <!-- Toast when logging in or registering seemed to work but left no account behind -->
+    <string name="server_login_no_user_id">Fehlgeschlagen: keine Benutzer-ID</string>
+    <string name="Settings_FMDServer_AddAccount">Server: Anmelden</string>
+    <string name="Settings_FMDServer_Info">Melde dich am Server deiner Familie an oder lege dort ein Konto an, um euch hier zu sehen. Wenn dir jemand eine Einladung geschickt hat, verwende stattdessen „Mit Einladung beitreten“ auf dem Hauptbildschirm: Das erledigt all das für dich. Der Server kann diesem Telefon auch Befehle senden und seinen Ort auf einer Karte zeigen. Wie du einen eigenen Server betreibst, steht auf der Website.</string>
+    <string name="Settings_FMDServer_open_website">Server-Website</string>
+    <string name="Settings_FMDServer_Server_Url">Serveradresse</string>
+    <string name="Settings_FMDServer_Login">Anmelden</string>
+    <string name="Settings_FMDServer_Register">Registrieren</string>
+    <string name="Settings_FMDServer_Alert_PrivacyPolicy_Title">Datenschutzrichtlinie</string>
+    <string name="server_username">Benutzername</string>
+    <string name="password">Passwort</string>
+    <string name="password_again">Passwort erneut</string>
+    <string name="password_mismatch">Die beiden Passwörter unterscheiden sich.</string>
+    <string name="Settings_FMDServer_Error_id_or_pw_empty">Benutzername und Passwort dürfen nicht leer sein.</string>
+    <string name="registration_token">Registrierungstoken</string>
+    <string name="registration_token_hint">Nur wenn der Server danach fragt.</string>
+    <string name="server_registration_token_error">Netzwerkanfrage mit HTTP 401 fehlgeschlagen. Das kann passieren, wenn der Server ein Registrierungstoken verlangt und das von dir angegebene Token falsch war.</string>
+
+    <!-- FMD Server migration proto v2 -->
+    <string name="proto_v2_start_title">Serverprotokoll v2</string>
+    <string name="proto_v2_start_text">Dein Konto kann auf das Protokoll v2 des Servers umgestellt werden, was die Ende-zu-Ende-Verschlüsselung verbessert.</string>
+    <string name="proto_v2_start_button">Migration starten</string>
+
+    <string name="proto_v2_wizard_title">Migrationsassistent</string>
+    <string name="proto_v2_wizard_error">Ein Fehler ist aufgetreten:</string>
+
+    <string name="proto_v2_wizard_step1_button_more_info">Mehr Informationen</string>
+    <string name="proto_v2_wizard_step1_text_risk">Es besteht das Risiko eines Datenverlusts, wenn die Migration unterbrochen wird. Bevor du beginnst:\n1. Exportiere die Einstellungen dieser App.\n2. Melde dich auf der Webseite an und exportiere deine Daten (Standorte, Bilder).</string>
+    <string name="proto_v2_wizard_step1_button_open_web">%s öffnen</string>
+    <string name="proto_v2_wizard_step1_text_password">Um die Migration zu starten, gib das Passwort für dein Konto ein.</string>
+    <string name="proto_v2_wizard_step1_text_keep_app_open">Lass die App geöffnet, bis die Migration abgeschlossen ist.</string>
+
+    <string name="proto_v2_wizard_step2_text_intro">Dein Konto wird auf die neue Version umgestellt.</string>
+    <string name="proto_v2_wizard_step2_text_data">Wähle, was mit deinen vorhandenen Daten auf dem Server geschehen soll (Standorte, Bilder). Du kannst entweder:\n1. Die Daten löschen (schnell)\n2. Die Daten migrieren (langsam)</string>
+    <string name="proto_v2_wizard_step2_text_data_migration">Wenn du die Daten migrierst, werden alle Standorte und Bilder heruntergeladen, mit v1 entschlüsselt, mit v2 neu verschlüsselt und wieder hochgeladen. Das dauert einige Zeit.</string>
+    <string name="proto_v2_wizard_step2_text_num_locations">Anzahl der Standorte: %d</string>
+    <string name="proto_v2_wizard_step2_text_num_pictures">Anzahl der Bilder: %d</string>
+    <string name="proto_v2_wizard_step2_button_delete_data">Daten löschen</string>
+    <string name="proto_v2_wizard_step2_button_migrate_data">Daten migrieren</string>
+    <string name="proto_v2_wizard_step2_button_delete_data_armed">Daten löschen — noch einmal tippen</string>
+    <string name="proto_v2_wizard_step2_text_migration_in_progress">Migration läuft…</string>
+
+    <string name="proto_v2_wizard_step3_button_close">Assistent beenden</string>
+
+    <!-- Settings: Access control -->
+    <string name="access_tab_phone_number">Telefonnummern</string>
+    <string name="access_tab_sms_password">SMS-Passwörter</string>
+    <string name="access_tab_notification_password">Benachrichtigungspasswörter</string>
+
+    <string name="access_permission_hint">Jede Nummer und jedes Passwort kann nur die dafür angehakten Befehle ausführen. Neue beginnen mit den einfachen Befehlen.</string>
+
+    <string name="access_phone_number_hint">Diese Nummern können Whereabouts per SMS Befehle senden, als „%s Befehl“.</string>
+    <string name="access_phone_number_empty">Noch keine Telefonnummern. Füge eine mit einer Schaltfläche unten hinzu.</string>
+
+    <string name="access_sms_password_hint">Wer eines dieser Passwörter kennt, kann von jeder Nummer aus per SMS Befehle senden, als „%s Passwort Befehl“.</string>
+    <string name="access_sms_password_add">SMS-Passwort hinzufügen</string>
+    <string name="access_sms_password_used_by">Verwendet von</string>
+    <string name="access_sms_password_expiry">Ablaufzeit</string>
+    <string name="access_sms_password_granted_info">Zugriff gewährt. Du kannst Whereabouts nun 10 Minuten lang nutzen, ohne das Passwort in deine Nachrichten aufzunehmen. Ein neues Passwort, das du sendest, bevor dein aktueller Zugriff abläuft, wird ignoriert.</string>
+
+    <string name="access_notification_password_hint">Die Passwörter in dieser Liste können verwendet werden, um von jeder App aus auf Whereabouts zuzugreifen, die eine Benachrichtigung mit der Schnellaktion „Antworten“ zeigt (etwa Messenger-Apps). Der Benachrichtigungstext sollte „%s Passwort Befehl“ sein.</string>
+    <string name="access_notification_password_add">Benachrichtigungspasswort hinzufügen</string>
+
+    <string name="access_password_empty">Noch keine Passwörter. Füge eines mit der Schaltfläche unten hinzu.</string>
+    <string name="access_password_exists">Dieses Passwort existiert bereits: %s</string>
+    <string name="access_add_password_label_message">Wähle eine Bezeichnung, damit du das Passwort erkennen kannst. Das Passwort wird nach dem Speichern dieses Eintrags nicht erneut angezeigt.</string>
+
+    <string name="fmd_permission_allowed_commands_title">Erlaubte Befehle wählen</string>
+    <string name="fmd_permission_allowed_commands_description_server">Wähle, welche Befehle dieses Serverkonto ausführen darf. Bei einer neuen Einrichtung ist Sperren aus, bis du es hier einschaltest: Es kann jede beliebige Nachricht auf den Bildschirm bringen.</string>
+
+    <!-- Settings: Allowed contacts -->
+    <string name="WhiteList_Add_Contact">Kontakt hinzufügen</string>
+    <string name="tip_first_contact_added">Deine erste Nummer ist hinzugefügt. Whereabouts beantwortet nun eine SMS, die mit „%1$s“ von der erlaubten Telefonnummer beginnt. Sende zum Beispiel „%2$s help“ oder „%3$s flash“. Wenn alles funktioniert, antwortet die App.</string>
+    <string name="Toast_Duplicate_contact">Dieser Kontakt existiert bereits.</string>
+    <string name="WhiteList_no_contact_picker">Auf diesem Telefon ist keine Kontakte-App installiert.</string>
+    <string name="allowlist_add_phone_number">Telefonnummer hinzufügen</string>
+    <string name="allowlist_phone_number_name">Name</string>
+    <string name="allowlist_phone_number">Telefonnummer</string>
+    <!-- One allowed contact in the list. %1$s is the name given to it, %2$s its phone number -->
+    <string name="allowlist_entry">%1$s (%2$s)</string>
+    <string name="allowlist_delete_title_phone_number">Telefonnummer löschen?</string>
+    <string name="allowlist_delete_title_password">Passwort löschen?</string>
+    <string name="allowlist_delete_message">Sobald dieser Eintrag gelöscht ist, kann er nicht mehr auf Whereabouts zugreifen. Du kannst ihn später erneut hinzufügen, wenn du es dir anders überlegst.</string>
+    <string name="allowlist_reset_title">Erlaubte Kontakte zurückgesetzt</string>
+    <string name="allowlist_reset_text">Nach einem Absturz wurden die erlaubten Nummern gelöscht. Füge sie unter Zugriffskontrolle erneut hinzu.</string>
+    <string name="allowlist_invalid_number">Dies ist keine Telefonnummer, die die App verwenden kann. Prüfe sie und gib die Ländervorwahl mit an.</string>
+
+    <!-- Settings: Temporary allowed contacts -->
+    <string name="temporary_allowlist_expired">Dein vorübergehender Zugriff auf Whereabouts ist abgelaufen. Um Whereabouts weiter zu nutzen, sende das Passwort erneut.</string>
+
+    <!-- Settings: OpenCelliD -->
+    <string name="locate_by_cell_title">Ortung per Mobilfunkmasten und Wi-Fi</string>
+    <string name="locate_by_cell_description">Wenn dies an ist, fragt auch ein einfacher Ortungsbefehl BeaconDB (und OpenCelliD, wenn du unten einen Schlüssel einträgst), wo die Mobilfunkmasten und Wi-Fi-Netze sind, die das Telefon sieht. Das hilft drinnen, und die Dienste erfahren ungefähr, wo das Telefon ist. „locate cell“ und „locate all“ sowie bei der regelmäßigen Serverübertragung angehaktes Mobilfunk fragen sie unabhängig davon, was hier steht.</string>
+    <string name="network_info_general">Whereabouts kann die Dienste BeaconDB und OpenCelliD nutzen, um anhand der umgebenden Mobilfunkmasten (beide) und Wi-Fi-Netze (nur BeaconDB) eine Standortschätzung zu erhalten. Für jede Standortabfrage ist eine Internetverbindung erforderlich.</string>
+    <string name="network_info_privacy">Datenschutz: Beachte, dass BeaconDB und OpenCelliD bei jeder Abfrage deinen Standort erfahren. Ihre eigenen Datenschutzrichtlinien sagen mehr.</string>
+    <string name="beacondb_open_website">BeaconDB-Website öffnen</string>
+    <string name="OpenCellId_open_website">OpenCelliD-Website öffnen</string>
+    <string name="network_crowdsourcing_description">Du kannst zu BeaconDB und OpenCelliD beitragen, indem du Mobilfunkmasten- und Wi-Fi-Daten sammelst und hochlädst. Weitere Informationen findest du in der Dokumentation.</string>
+    <string name="network_crowdsourcing_button">Dokumentation öffnen</string>
+    <string name="opencellid_api_key_description">Für OpenCelliD musst du ein Konto auf der OpenCelliD-Website anlegen und dein eigenes API-Zugriffstoken holen.</string>
+    <string name="OpenCellId_test_opencellid">OpenCelliD-Verbindung testen</string>
+    <string name="OpenCellId_test_no_connection">Keine Mobilfunkverbindung</string>
+
+    <!-- Settings: Appearance -->
+    <string name="appearance_language">Sprache</string>
+    <string name="appearance_language_choose">Sprache wählen</string>
+    <string name="appearance_language_system_default">Systemstandard</string>
+
+    <!-- Settings: Import/export -->
+    <string name="export_authenticate_title">Authentifiziere dich, um die Sicherung zu exportieren</string>
+    <string name="export_password_enter_title">Verschlüsselungspasswort eingeben</string>
+    <string name="export_password_message">Wähle ein Passwort, um die exportierte Sicherung zu verschlüsseln.</string>
+    <string name="export_password_rule">Mindestens 8 Zeichen. Heb es sicher auf: Ohne es lässt sich die Sicherung nicht öffnen.</string>
+    <string name="import_password_wrong">Das ist nicht das Passwort für diese Sicherung.</string>
+    <string name="import_password_message">Gib das Passwort ein, mit dem die Sicherung verschlüsselt wurde.</string>
+    <string name="export_success">Export erfolgreich</string>
+    <string name="export_failed">Export fehlgeschlagen</string>
+    <string name="Settings_Import_Success">Import erfolgreich</string>
+    <string name="Settings_Import_Failed">Import fehlgeschlagen</string>
+    <string name="import_success_message">Die Einstellungen wurden erfolgreich importiert.</string>
+    <string name="import_failed_message">Der Import ist fehlgeschlagen oder nur teilweise erfolgreich. Die Protokolle sagen mehr.</string>
+
+    <!-- Settings: Logs -->
+    <string name="log_view_title">Protokolle</string>
+    <string name="log_view_export">Protokolle exportieren</string>
+    <string name="log_view_clear">Protokolle leeren</string>
+    <string name="log_view_clear_confirm">Möchtest du wirklich alle Protokolleinträge löschen?</string>
+
+    <!-- Settings: Debugging -->
+    <!-- Make all debug settings untranslatable: If you are technical enough to debug, you understand English. -->
+
+    <!-- Settings: About -->
+    <string name="about">Über</string>
+    <string name="about_app_icon_description">App-Symbol</string>
+    <string name="about_documentation">Dokumentation</string>
+    <string name="about_donate">Spenden</string>
+    <string name="about_source_code">Quellcode</string>
+    <string name="app_description">Finde dein Telefon, wenn es verloren geht: Sieh, wo es ist, lass es klingeln oder sperre es. Per SMS oder über die Webseite deines Servers. Der größte Teil dieses Codes stammt von Nulide, aus FindMyDevice.</string>
+
+    <!-- Crypto update boarding -->
+    <string name="notify_crypto_update_title">Handlung erforderlich</string>
+    <string name="notify_crypto_update_text">Du musst einige Einstellungen aktualisieren, um Whereabouts weiter zu nutzen. Tippe zum Öffnen.</string>
+    <string name="server_unregister_failed_title">Abmelden fehlgeschlagen</string>
+    <string name="server_unregister_failed_body">Abmelden fehlgeschlagen mit folgendem Fehler: {ERROR}\n\nDu kannst trotzdem fortfahren, aber dein Konto wurde vielleicht nicht vom Server gelöscht. Wenn du fortfährst, wird das Konto von diesem Telefon entfernt.</string>
+    <string name="server_unregister_continue_anyway">Trotzdem fortfahren</string>
+    <string name="server_unregister_dont_continue">Nicht fortfahren</string>
+
+    <!-- FMD Edge launch info -->
+
+    <!-- Commands -->
+
+    <string name="cmd_missing_fmd_permissions">Kann „%s“ nicht ausführen: Es ist für dich nicht erlaubt.</string>
+    <string name="cmd_missing_android_permissions">Kann „%1$s“ nicht ausführen: Die folgenden Android-Berechtigungen sind Whereabouts nicht erteilt: %2$s.</string>
+
+    <string name="cmd_bluetooth_description_short">Bluetooth ein- oder ausschalten</string>
+    <string name="cmd_bluetooth_response_no_bluetooth">Dieses Telefon hat kein Bluetooth.</string>
+    <string name="cmd_bluetooth_response_on">Bluetooth eingeschaltet.</string>
+    <string name="cmd_bluetooth_response_off">Bluetooth ausgeschaltet.</string>
+    <string name="cmd_bluetooth_response_is_on">Bluetooth ist an.</string>
+    <string name="cmd_bluetooth_response_is_off">Bluetooth ist aus.</string>
+
+    <string name="cmd_bluetoothscan_description_short">Nach Bluetooth-Geräten suchen</string>
+    <string name="cmd_bluetoothscan_description_long">Erhalte eine Liste der Bluetooth-Geräte, die gerade in der Nähe sind.</string>
+    <string name="cmd_bluetoothscan_response">Bluetooth-Geräte in der Nähe:\n\n%1$s</string>
+    <string name="cmd_bluetoothscan_response_item">Name: %1$s\nAdresse: %2$s</string>
+
+
+
+    <string name="cmd_flash_description_short">Kameraleuchte blinken lassen</string>
+
+    <string name="cmd_gps_description_short">Standort ein- oder ausschalten</string>
+    <string name="cmd_gps_response_on">Standortdienste eingeschaltet.</string>
+    <string name="cmd_gps_response_off">Standortdienste ausgeschaltet.</string>
+    <string name="cmd_gps_response_is_on">Standortdienste sind an.</string>
+    <string name="cmd_gps_response_is_off">Standortdienste sind aus.</string>
+
+    <string name="cmd_help_description_short">Hilfe anzeigen</string>
+    <string name="cmd_help_message_start">Whereabouts-Befehle:</string>
+
+    <string name="cmd_locate_description_short">Finde, wo das Telefon ist</string>
+    <string name="cmd_locate_description_long">Finde, wo das Telefon ist, aus einer oder mehreren Quellen. GPS hat die höchste Genauigkeit, funktioniert aber nicht immer. Der „fused“-Anbieter ist von Android definiert und nutzt eine Kombination von Quellen (oft Wi-Fi oder Mobilfunkmasten). Der „cell“-Anbieter fragt die öffentlichen Dienste OpenCelliD und BeaconDB nach den Standorten der umgebenden Mobilfunkmasten. Ein einfacher Ortungsbefehl nutzt ihn nur, wenn „Ortung per Mobilfunkmasten und Wi-Fi“ an ist.</string>
+    <string name="cmd_locate_response_location_off">Ortung nicht möglich: Der Standort ist ausgeschaltet.</string>
+    <string name="cmd_locate_response_gps_will_follow">GPS-Koordinaten werden in Kürze gesendet.</string>
+    <string name="cmd_locate_response_opencellid_failed">OpenCelliD hat keinen Ort geliefert. Das kann passieren, wenn der Mobilfunkmast nicht in der Datenbank ist.\n\nVersuche diesen Link: %1$s\n\n%2$s</string>
+    <string name="cmd_locate_response_beacondb_failed">Fehler beim Abrufen des Standorts von BeaconDB. Das kann passieren, wenn der Mobilfunkmast nicht in der Datenbank ist.\n\n%s</string>
+    <string name="cmd_locate_response_gps_fail">Abrufen einer frischen GPS-Position fehlgeschlagen. Vielleicht wegen einer Zeitüberschreitung.</string>
+    <string name="cmd_locate_provider_disabled">Der angeforderte Standortanbieter „%s“ ist deaktiviert.</string>
+    <string name="cmd_locate_last_known_location_text">Zuletzt bekannter Standort</string>
+    <string name="cmd_locate_last_known_location_not_available">Kein zuletzt bekannter Standort. Fordere den neuesten Standort an, um eine Standortaktualisierung zu erzwingen.</string>
+
+    <string name="cmd_lock_description_short">Das Telefon sperren</string>
+    <string name="cmd_lock_description_long">Sperrt das Telefon, mit einer Nachricht auf dem Sperrbildschirm, wenn du eine angibst. Danach öffnet es nur noch die eigene PIN oder das Passwort des Telefons, kein Fingerabdruck.</string>
+    <string name="cmd_lock_response">Das Telefon sollte jetzt gesperrt sein.</string>
+
+    <string name="cmd_ring_description_short">Das Telefon klingeln lassen</string>
+    <string name="cmd_ring_response">Das Telefon sollte jetzt klingeln.</string>
+
+    <string name="cmd_ringermode_description_short">Klingelmodus ändern</string>
+    <string name="cmd_ringermode_description_long">Beachte, dass „silent“ auch den Modus Nicht stören aktiviert. Das ist erwartetes Verhalten und von Android so festgelegt.</string>
+    <string name="cmd_ringermode_response_empty">Der aktuelle Klingelmodus ist „%s“.</string>
+    <string name="cmd_ringermode_response">Der Klingelmodus wurde von „%1$s“ (alt) auf „%2$s“ (neu) geändert.</string>
+
+    <string name="cmd_nodisturb_description_short">Nicht stören ein- oder ausschalten</string>
+    <string name="cmd_nodisturb_response_on">Modus Nicht stören eingeschaltet.</string>
+    <string name="cmd_nodisturb_response_off">Modus Nicht stören ausgeschaltet.</string>
+
+    <string name="cmd_stats_description_short">Netzwerkstatistik abrufen</string>
+    <string name="cmd_stats_description_long">Netzwerkdetails vom Telefon abrufen. Zum Beispiel seine IP-Adresse und eine Liste der umgebenden Wi-Fi-Netze.</string>
+    <string name="cmd_stats_response">Netzwerkstatistik:\n\nGeräte-IPs:\n%1$s\n\nWi-Fi-Netze:\n%2$s</string>
+    <string name="cmd_stats_wifi_entry">SSID: %1$s\nBSSID: %2$s</string>
+
+    <!-- Location reply sent back to the asker -->
+    <string name="location_reply_lat">Breite: %1$s</string>
+    <string name="location_reply_lon">Länge: %1$s</string>
+    <string name="location_reply_accuracy">Genauigkeit: %1$.1f m</string>
+    <string name="location_reply_altitude">Höhe: %1$.1f m</string>
+    <string name="location_reply_bearing">Richtung: %1$.0f</string>
+    <string name="location_reply_speed">Geschwindigkeit: %1$.1f m/s = %2$.1f km/h</string>
+    <string name="location_reply_time">Zeit: %1$s</string>
+    <string name="location_reply_battery">Akku: %1$d %%</string>
+
+    <!-- Permissions -->
+
+    <!-- Permissions: Names -->
+    <string name="perm_battery_optimizations_name">Akku</string>
+    <string name="perm_bluetooth_connect_name">Bluetooth verbinden</string>
+    <string name="perm_bluetooth_scan_name">Bluetooth scannen</string>
+    <string name="perm_device_admin_name">Geräteverwaltung</string>
+    <string name="perm_device_admin_explanation">Whereabouts nutzt dies nur, um den Bildschirm zu sperren, wenn du ihm den Sperrbefehl sendest. Es kann das Telefon nicht löschen.</string>
+    <string name="perm_do_not_disturb_access_name">Zugriff auf Nicht stören</string>
+    <string name="perm_location_name">Standort</string>
+    <string name="perm_location_description">Wo dieses Telefon ist, auch wenn die App geschlossen ist, damit es seinen Ort senden kann. Wähle „Immer zulassen“ und lass „Standort genau bestimmen“ an.</string>
+    <string name="perm_notification_access_name">Benachrichtigungszugriff</string>
+    <string name="perm_overlay_name">Über anderen Apps anzeigen</string>
+    <string name="perm_post_notification_name">Benachrichtigungen</string>
+    <string name="perm_sms_name">SMS</string>
+    <string name="perm_unused_app_name">Wenn die App nicht geöffnet wird</string>
+    <string name="perm_write_secure_settings_name">In sichere Einstellungen schreiben</string>
+
+    <!-- Permissions: Descriptions -->
+    <string name="Permission_IGNORE_BATTERY_OPTIMIZATION">Android pausiert Apps, die es für untätig hält. Schalte die Akku-Optimierung für Whereabouts aus, damit es weiterarbeitet, während das Telefon schläft.</string>
+    <string name="Permission_POST_NOTIFICATIONS">Whereabouts zeigt ab und zu eine Benachrichtigung, zum Beispiel wenn jemand fragt, wo dieses Telefon ist.</string>
+    <string name="perm_unused_app_description">Android nimmt Apps, die niemand monatelang öffnet, Berechtigungen weg. Whereabouts arbeitet, ohne geöffnet zu werden, deshalb schalte „Berechtigungen entfernen und Speicherplatz freigeben“ dafür aus, sonst funktioniert es vielleicht in ein paar Monaten nicht mehr.</string>
+
+    <!-- Permissions: Other strings -->
+    <string name="required_permissions_title">Erforderliche Berechtigungen</string>
+    <string name="optional_permissions_title">Optionale Berechtigungen</string>
+    <string name="grant">Erlauben</string>
+    <string name="grant_write_secure_settings_title">Schreibzugriff auf sichere Einstellungen erteilen</string>
+    <string name="grant_write_secure_settings_description">Diese Berechtigung kann nur mit Androids Befehlszeilenwerkzeug „pm grant“ erteilt werden. Du kannst es von einem Computer über adb ausführen. Du kannst es auch auf dem Telefon selbst mit root oder Shizuku ausführen.\n\nBenutzer-ID: %d</string>
+    <string name="grant_via_adb">Über ADB erteilen</string>
+    <string name="grant_via_root">Über root erteilen</string>
+    <string name="grant_via_shizuku">Über Shizuku erteilen</string>
+    <string name="perm_root_denied">Root-Zugriff verweigert</string>
+    <string name="perm_shizuku_failed">Erteilen über Shizuku fehlgeschlagen</string>
+
+    <!-- Transports -->
+
+    <string name="transport_sms_title">SMS</string>
+    <string name="transport_sms_description">Sende diesem Telefon Befehle per SMS. Schreibe ihm zum Beispiel „%s help“, und Whereabouts antwortet per SMS.</string>
+    <string name="transport_sms_description_auth">Nur unter Telefonnummern in der Zugriffskontrolle aufgeführte Nummern können Befehle senden. Von einer anderen Nummer lege unter SMS-Passwörter ein Passwort fest und gib es an: „%s dein-passwort help“. Diese Nummer kann dann für die nächsten 10 Minuten Befehle ohne das Passwort senden.</string>
+    <string name="transport_sms_description_note">SMS können dich und die Person, die dir schreibt, Geld kosten. Sie funktionieren erst, wenn die SIM-Karte entsperrt ist (etwa nach einem Neustart).</string>
+
+    <string name="transport_notification_reply_title">Antwort per Benachrichtigung</string>
+    <string name="transport_notification_reply_description">Du kannst Whereabouts erlauben, deine Benachrichtigungen zu lesen, um auf Befehle zu horchen. Whereabouts kann dann über Androids eingebaute Antwortfunktion für Benachrichtigungen antworten. So kannst du Whereabouts über eine Messaging-App deiner Wahl steuern, solange sie Benachrichtigungen veröffentlicht, auf die man antworten kann. Zum Beispiel kannst du eine Signal-Nachricht „%s dein-passwort help“ an dein Telefon senden.</string>
+    <string name="transport_notification_reply_description_auth">Die Steuerung von Whereabouts per Benachrichtigungsantwort erfordert ein festgelegtes Passwort. Jede Nachricht muss ein korrektes Passwort enthalten.</string>
+    <!-- Stands in for the app a command came from, in the "was executed by" notification, when that app is not known -->
+    <string name="transport_notification_reply_destination_unknown">Benachrichtigungsantwort</string>
+
+    <string name="transport_fmd_server_description">Der Server gibt dir eine Webseite, um diesem Telefon Befehle zu senden und zu sehen, wo es ist. Du betreibst ihn selbst. Daten werden verschlüsselt auf dem Server gespeichert, geschützt durch dein Passwort.</string>
+    <string name="transport_fmd_server_description_auth">Wer deinen Benutzernamen und dein Passwort kennt, kann sich am Server anmelden und diesem Telefon Befehle senden.</string>
+    <string name="transport_fmd_server_description_note">Die Nutzung des Servers braucht eine Internetverbindung. Das kann ein Mobilfunknetz (dann muss die SIM entsperrt sein) oder Wi-Fi sein.</string>
+
+    <string name="transport_inapp_title">In der App</string>
+    <string name="transport_inapp_description">Sende Befehle aus Whereabouts heraus, um sie auszuprobieren. Die Antwort kommt als Hinweis.</string>
+    <string name="transport_inapp_send_command_title">Befehl in der App senden</string>
+    <string name="transport_inapp_send_command_command_placeholder">Befehl</string>
+    <string name="transport_inapp_send_command_button_send">Senden</string>
+
+    <!-- Notification Channels -->
+    <string name="Notification_Usage">Nutzung</string>
+    <string name="Notification_Usage_Description">Benachrichtigungen, wenn Whereabouts Befehle empfängt</string>
+    <string name="Pin_Usage">Passwortnutzung</string>
+    <string name="Notification_Pin_Usage_Description">Eine Benachrichtigung, wenn jemand ein Passwort verwendet, um Whereabouts einen Befehl zu senden</string>
+    <string name="Notification_Server_Description">Benachrichtigungen zum Server</string>
+    <string name="Notification_Security">Sicherheit</string>
+    <string name="Notification_Security_Description">Benachrichtigungen über Sicherheitsupdates</string>
+    <string name="Notification_FAIL">Fehler</string>
+    <string name="Notification_Fail_Description">Benachrichtigungen, wenn etwas fehlschlägt, etwa die Verbindung zum Server</string>
+    <string name="Notification_InApp">Kanal für Befehle in der App</string>
+    <string name="Notification_InApp_Description">Benachrichtigungen vom Kanal für Befehle in der App</string>
+    <string name="Notification_ExecutionService">Befehlsausführung</string>
+    <string name="Notification_ExecutionService_Description">Benachrichtigungen für gerade ausgeführte Befehle</string>
+
+    <!-- Usage notifications -->
+    <string name="usage_notification_title">Befehl ausgeführt</string>
+    <string name="usage_notification_text">Der Befehl „%s“ wurde ausgeführt.</string>
+    <string name="usage_notification_text_source">„%2$s“ hat den Befehl „%1$s“ ausgeführt.</string>
+    <string name="executing_title">Befehl wird ausgeführt</string>
+    <string name="executing_text">„%2$s“ führt den Befehl „%1$s“ aus.</string>
+
+    <!-- Setup warnings -->
+    <string name="setup_warnings_title">Einrichtungshinweise</string>
+    <string name="setup_recommendations_title">Empfehlungen</string>
+    <string name="missing_permissions_title">Berechtigungen</string>
+    <string name="missing_permissions_description">Whereabouts braucht diese, um zu funktionieren.</string>
+    <string name="missing_push_title">Push-Nachrichten sind aus</string>
+    <string name="missing_push_title_ok">Push-Nachrichten</string>
+    <string name="missing_push_description_ok">Der Server kann dieses Telefon wecken, für Befehle und wenn jemand fragt, wo es ist.</string>
+    <string name="server_connectivity_check_text_ok">Whereabouts prüft ab und zu, ob der Server erreichbar ist, und sagt dir, wenn nicht.</string>
+    <string name="background_restricted_text_ok">Android lässt Whereabouts im Hintergrund laufen.</string>
+    <string name="server_connectivity_check_title_ok">Serverprüfung</string>
+    <string name="background_restricted_title_ok">Hintergrundnutzung</string>
+    <string name="missing_push_description">Der Server kann dieses Telefon nicht wecken, deshalb warten Befehle und „Wo bist du gerade?“-Fragen, bis Whereabouts geöffnet wird.</string>
+    <string name="missing_push_set_up">Push einrichten</string>
+
+    <!-- Notifications-->
+    <string name="push_registration_failed_title">Push-Registrierung fehlgeschlagen</string>
+    <string name="push_registration_upload_failed_text">Die Push-URL konnte nicht an den Server gesendet werden. Bis dahin erreichen Befehle vom Server dieses Telefon nicht. Öffne Einstellungen, Server und tippe auf „Erneut registrieren“.</string>
+
+
+    <!-- Lock screen message-->
+    <string name="Locked_Lock_Screen">Whereabouts\nDieses Telefon ist gesperrt.\nNachricht vom Besitzer:</string>
+    <string name="LockScreen_Usage_detectd">LockScreenMessage: Nutzung erkannt.</string>
+    <string name="LockScreen_Backbutton_pressed">LockScreenMessage: Zurück-Taste gedrückt.</string>
+
+    <!-- RingerActivity -->
+    <string name="ringer_stop_ringing">KLINGELN BEENDEN</string>
+    <string name="ringer_cannot_play">DER KLINGELTON KONNTE NICHT ABGESPIELT WERDEN. ZUM SCHLIESSEN TIPPEN.</string>
+
+    <!-- Crash activity -->
+    <string name="crashed_title">Absturzbericht</string>
+    <string name="crashed_text">Whereabouts ist abgestürzt. Das hat es protokolliert:</string>
+    <string name="crashed_send_log">Protokoll senden</string>
+    <string name="crashed_copy_log">Protokoll kopieren</string>
+    <string name="crashed_open_issuetracker">Fehlerverfolgung öffnen</string>
+    <string name="crashed_continue_without">Ohne Bericht fortfahren</string>
+
+    <!-- Varia -->
+    <string name="invalid_url">Ungültige URL</string>
+
+    <string name="server_login_lost_title">Melde dich erneut an deinem Server an</string>
+    <string name="server_login_lost_text">Dieses Telefon konnte seine gespeicherte Serveranmeldung nicht lesen, deshalb wurde sie gelöscht. Öffne Einstellungen → Server und melde dich erneut an. Bis dahin erreicht dein Server dieses Telefon nicht.</string>
+    <string name="wrong_passwords_paused_title">Passwörter eine Stunde lang pausiert</string>
+    <string name="wrong_passwords_paused_text">Innerhalb einer Stunde kamen %1$d falsche Passwörter per %2$s. Bis diese Stunde vorbei ist, wird kein auf diesem Weg gesendetes Passwort akzeptiert. Nummern auf der Erlaubnisliste und dein Server funktionieren weiterhin.</string>
+    <string name="wrong_passwords_sender_paused_title">Passwörter eines Absenders pausiert</string>
+    <string name="wrong_passwords_sender_paused_text">%1$d falsche Passwörter hintereinander kamen von einem Absender per %2$s. Für die nächste Stunde werden die Passwörter dieses Absenders nicht geprüft. Passwörter von allen anderen schon.</string>
+
+    <!-- The setup guide. -->
+    <string name="setup_title">Einrichtung</string>
+    <string name="setup_intro">Whereabouts findet dieses Telefon, wenn es verloren geht. Wie soll es erreichbar sein?</string>
+    <string name="setup_choose_texts">Nur SMS</string>
+    <string name="setup_choose_texts_text">Ein Telefon, dem du vertraust, schreibt diesem, und es antwortet mit seinem Ort oder klingelt. Sonst ist nichts einzurichten.</string>
+    <string name="setup_choose_server">SMS und ein Server</string>
+    <string name="setup_choose_server_text">Außerdem eine Webseite mit Karte und Schaltflächen. Braucht ein Konto auf einem Server, den du oder jemand, den du kennst, betreibt.</string>
+    <string name="setup_later">Später</string>
+    <string name="setup_allow_title">SMS und Standort</string>
+    <string name="setup_allow_text">Um eine SMS zu lesen und zu beantworten und um zu sagen, wo das Telefon ist, auch wenn es niemand benutzt. Der Standort fragt zweimal: Wähle beim zweiten Mal Immer zulassen.</string>
+    <string name="setup_allow">Erlauben</string>
+    <string name="setup_allowed">Erlaubt</string>
+    <string name="setup_next">Weiter</string>
+    <string name="setup_skip">Überspringen</string>
+    <string name="setup_number_title">Ein Telefon, dem du vertraust</string>
+    <string name="setup_number_text">Nur die Nummern hier können dieses Telefon fragen, wo es ist. Füge dein eigenes anderes Telefon hinzu oder jemanden, mit dem du zusammenwohnst.</string>
+    <string name="setup_number_name">Name</string>
+    <string name="setup_number_number">Telefonnummer</string>
+    <string name="setup_number_add">Diese Nummer hinzufügen</string>
+    <string name="setup_number_contacts">Aus Kontakten wählen</string>
+    <string name="setup_ring_title">Klingeln</string>
+    <string name="setup_ring_text">Damit es laut klingeln kann, auch wenn das Telefon lautlos ist. Lass das weg, wenn du es nur finden möchtest.</string>
+    <string name="setup_server_title">Der Server</string>
+    <string name="setup_server_text">Melde dich an einem Konto auf dem Server an oder lege dort eines an. Du brauchst seine Adresse und ein Passwort, das niemand sonst kennt: Es ist das Einzige, was die Standorte dieses Telefons lesen kann.</string>
+    <string name="setup_server_login">Anmelden oder registrieren</string>
+    <string name="setup_server_done">Angemeldet als %s.</string>
+    <string name="setup_kompakt_title">Auf einem Kompakt</string>
+    <string name="setup_kompakt_text">Das Kompakt hindert Apps am Arbeiten im Hintergrund. Bis Whereabouts in DuraSpeed eingeschaltet ist, beantwortet dieses Telefon SMS, sendet seinen Standort aber nicht von selbst an den Server.</string>
+    <string name="setup_kompakt_restricted">Dieses Telefon bremst es gerade aus.</string>
+    <string name="setup_kompakt_clear">Dieses Telefon lässt es laufen.</string>
+    <string name="setup_done_title">Bereit</string>
+    <string name="setup_done_text">Schreibe von einem Telefon, dem du vertraust, an dieses:\n\n%1$s locate\nEs antwortet mit seinem Ort.\n\n%2$s ring\nEs klingelt, auch lautlos.\n\n%3$s help\nEs listet alles andere auf.</string>
+    <string name="setup_done_server">Oder öffne die Webseite deines Servers, um es auf einer Karte zu sehen.</string>
+    <string name="setup_done_kompakt">Wenn es einmal nach längerer Nichtnutzung nicht mehr antwortet, hat das Kompakt es geschlossen. Der Abschnitt „On a Mudita Kompakt“ in der README enthält die einmalige Lösung.</string>
+    <string name="setup_done_later">Alles hier lässt sich in den Einstellungen ändern, und diese Anleitung lässt sich dort erneut öffnen.</string>
+    <string name="setup_finish">Fertig</string>
+    <string name="Settings_Setup_Guide">Einrichtungsassistent</string>
+
+    <!-- Share where you are, once, with another app that asks (ShareLocationActivity) -->
+    <string name="share_location_title">Teilen, wo du bist</string>
+    <string name="share_location_question">Whereabouts soll %1$s teilen, wo du bist?</string>
+    <string name="share_location_package">Das Paket der App: %1$s</string>
+    <string name="share_location_explain">Whereabouts holt jetzt eine Position und übergibt sie an %1$s. Nichts wird gespeichert, und nichts wird irgendwohin sonst gesendet.</string>
+    <string name="share_location_share">Teilen</string>
+    <string name="share_location_finding">Standort wird ermittelt…</string>
+    <string name="share_location_no_fresh_fix">Es kam keine frische Position an.</string>
+    <plurals name="share_location_last_known_age">
+        <item quantity="one">Die letzte, die Whereabouts hat, ist %d Minute alt.</item>
+        <item quantity="other">Die letzte, die Whereabouts hat, ist %d Minuten alt.</item>
+    </plurals>
+    <string name="share_location_share_last">Diese teilen</string>
+    <string name="share_location_no_permission">Whereabouts hat keinen Standortzugriff. Öffne Whereabouts, um ihn zu erlauben, und versuche es dann erneut.</string>
+
+    <!-- Restricted settings (Android 13+), only while in force for this app -->
+    <string name="restricted_settings_hint">Android blockiert dies für aus einer Datei installierte Apps.\nÖffne App-Info, tippe auf ⋮, dann auf Eingeschränkte Einstellungen zulassen, und versuche es erneut.</string>
+    <string name="restricted_settings_app_info">App-Info</string>
+
+    <!-- Family (docs/PLAN-family.md) -->
+    <string name="Settings_Family">Meinen Ort teilen</string>
+    <string name="family_title">Meinen Ort teilen</string>
+    <string name="family_share_my_place">Teilen, wo dieses Telefon zuletzt war</string>
+    <string name="family_share_off_text">Aus. Niemand in der Familie sieht, wo dieses Telefon ist. Schalte es ein, um zu wählen, wer es darf.</string>
+    <string name="family_share_on_text">An. Die unten angehakten Personen sehen, wo dieses Telefon zuletzt war, versiegelt, sodass nur sie es öffnen können. Es wird kein Verlauf gespeichert. Jemand Neues in der Familie wird angehakt, sobald dieses Telefon das nächste Mal nachsieht, und kann wieder abgehakt werden.</string>
+    <string name="family_share_with_them">Meinen Ort mit ihnen teilen</string>
+    <string name="family_saving">Speichert…</string>
+    <string name="family_change_failed">Das hat den Server nicht erreicht. Versuche es erneut, wenn das Telefon online ist.</string>
+    <string name="family_looking">Sieht nach…</string>
+    <string name="family_load_failed">Der Server war nicht erreichbar. Ziehe nach unten, um es erneut zu versuchen.</string>
+    <string name="family_empty">Noch hat niemand sonst ein Konto auf diesem Server. Lade sie unter Einstellungen, Jemanden einladen ein.</string>
+    <string name="family_pull_hint">Ziehe nach unten, um erneut nachzusehen.</string>
+    <string name="family_needs_account">Teilen setzt voraus, dass dieses Telefon bei einem Server angemeldet ist. Alle, die am selben Server angemeldet sind, sind Familie.</string>
+    <string name="family_server_settings">Servereinstellungen</string>
+    <string name="family_open_in_map">In einer Karte öffnen</string>
+    <string name="family_map">Karte</string>
+    <string name="family_list">Liste</string>
+    <string name="family_no_map_app">Es ist keine Karten-App installiert.</string>
+    <string name="family_age_just_now">gerade eben</string>
+    <string name="family_age_minutes">vor %1$d min</string>
+    <string name="family_age_hours">vor %1$d h</string>
+    <string name="family_seen_place">Teilt mit dir. Letzter Ort %1$s.</string>
+    <string name="family_seen_place_battery">Teilt mit dir. Letzter Ort %1$s, Akku %2$d%%.</string>
+    <string name="family_seen_not_sharing">Teilt nicht mit dir.</string>
+    <string name="family_seen_not_sent_yet">Noch kein Ort an dich gesendet.</string>
+    <string name="family_seen_paused">Hat das Teilen ausgeschaltet.</string>
+    <string name="family_seen_not_set_up">Hat das Teilen noch nicht eingerichtet.</string>
+    <string name="family_seen_key_changed">Ihr Schlüssel hat sich geändert, deshalb wird ihr Ort nicht angezeigt.</string>
+    <string name="family_seen_unreadable">Was sie geteilt haben, konnte nicht geöffnet werden.</string>
+    <string name="family_key_changed_text">Ihr Schlüssel ist nicht der, den dieses Telefon zuerst gesehen hat. Das passiert, wenn ein Konto gelöscht und unter demselben Namen neu angelegt wird; es könnte auch bedeuten, dass der Server jemand anderen als sie ausgibt. Bevor du ihm traust, bitte sie, den Schlüssel am Fuß ihres Bildschirms „Meinen Ort teilen“ vorzulesen, und prüfe, ob er mit dem neuen Schlüssel unten übereinstimmt.</string>
+    <string name="family_trust">Ihrem neuen Schlüssel vertrauen</string>
+    <string name="family_trust_armed">Ihrem neuen Schlüssel vertrauen — noch einmal tippen</string>
+
+    <!-- The main screen: the family, one entry a person. -->
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_about">Über</string>
+    <string name="home_near_you">In deiner Nähe</string>
+    <string name="home_miles_from_you">Etwa %1$s mi von dir</string>
+    <string name="home_km_from_you">Etwa %1$s km von dir</string>
+    <string name="home_at_coordinates">Bei %1$s</string>
+    <string name="home_seen">%1$s</string>
+    <string name="home_seen_battery">%1$s · Akku %2$d%%</string>
+    <string name="home_not_sharing">Teilt nicht mit dir</string>
+    <string name="home_paused">Hat das Teilen ausgeschaltet</string>
+    <string name="home_not_set_up">Hat das Teilen noch nicht eingerichtet</string>
+    <string name="home_key_changed">Ihr Schlüssel hat sich geändert. Tippe, um ihn zu prüfen.</string>
+    <string name="home_unreadable">Was sie geteilt haben, konnte nicht geöffnet werden</string>
+    <string name="home_looking">Sieht nach…</string>
+    <string name="home_load_failed">Der Server war nicht erreichbar. Ziehe nach unten, um es erneut zu versuchen.</string>
+    <string name="home_empty">Noch ist niemand sonst beigetreten. Sende ihnen eine Einladung mit „Jemanden einladen“ unten.</string>
+    <string name="home_finish_join">Der Beitritt ist nicht abgeschlossen: Standort und Teilen sind noch einzurichten. Tippe, um weiterzumachen.</string>
+    <string name="home_my_place_no_location">Dein Ort: Teilen ist an, aber dieses Telefon darf seinen Standort vielleicht nicht nutzen, deshalb wird nichts gesendet. Tippe, um es zu erlauben.</string>
+    <string name="home_my_place_off">Dein Ort: nicht geteilt. Tippe, um zu wählen, wer ihn sieht.</string>
+    <string name="home_my_place_no_one">Dein Ort: Teilen ist an, aber noch niemand ist ausgewählt.</string>
+    <string name="home_my_place_with">Dein Ort: geteilt mit %1$s</string>
+    <string name="home_and">und</string>
+    <string name="home_attention">Dieses Telefon braucht Aufmerksamkeit</string>
+    <string name="home_where_now">Wo bist du gerade?</string>
+    <string name="home_where_now_note">Zeigt den neuesten Ort, den jede Person gesendet hat.</string>
+    <string name="home_where_now_ask_note">Fragt jedes Telefon, das gefragt werden kann, nach einem frischen Ort.</string>
+    <string name="home_asking">Fragt…</string>
+    <string name="home_not_sent_yet">Noch kein Ort an dich gesendet</string>
+    <string name="person_not_sent_yet">Noch kein Ort an dich gesendet. Er kommt mit der nächsten Aktualisierung des Telefons.</string>
+    <!-- "Where are you now?": what asking one person found -->
+    <string name="ask_line_waiting">Gefragt. Warte auf einen frischen Ort.</string>
+    <string name="ask_line_answered">Hat einen frischen Ort gesendet</string>
+    <string name="ask_line_no_answer">Gefragt, aber noch kein frischer Ort angekommen</string>
+    <string name="ask_line_on_its_own">Aktualisiert sich von selbst</string>
+    <string name="ask_line_asking_off">Fragen ist aus</string>
+    <string name="ask_line_not_sharing">Teilt nicht mit dir</string>
+    <string name="ask_line_paused">Hat das Teilen ausgeschaltet</string>
+    <string name="ask_line_try_in">Vor einem Moment gefragt. Versuche es in %1$d s erneut.</string>
+    <string name="ask_line_failed">Konnte nicht fragen. Versuche es später erneut.</string>
+    <string name="person_ask">Fragen, wo %1$s gerade ist</string>
+    <string name="person_ask_note">Ihr Telefon sieht einmal nach und sendet seinen Ort an alle, mit denen es teilt.</string>
+    <string name="person_asking_off">%1$s hat das Fragen ausgeschaltet.</string>
+    <!-- The asked phone -->
+    <string name="ask_note_title">%1$s hat gefragt, wo du bist</string>
+    <string name="ask_note_text">Dieses Telefon sendet seinen Ort an die Personen, mit denen du teilst.</string>
+    <string name="ask_channel">Gefragt, wo du bist</string>
+    <string name="ask_channel_description">Eine Benachrichtigung, wenn jemand, mit dem du teilst, dieses Telefon nach einem frischen Ort fragt.</string>
+    <string name="family_let_ask">Familie fragen lassen, wo ich bin</string>
+    <string name="family_let_ask_off_note">Fragen ist aus: Niemand kann dieses Telefon nach einem frischen Ort fragen, und die Personen, mit denen du teilst, sehen den Ort, den es von selbst sendet. Eingeschaltet wird es unter Einstellungen, Familie fragen lassen, wo ich bin.</string>
+    <string name="family_let_ask_no_push">Dieses Telefon hat keine Push-Verbindung, deshalb kann es noch niemand fragen. Sie wird unter Einstellungen, Server eingerichtet.</string>
+    <string name="home_welcome_title">Willkommen</string>
+    <string name="home_welcome_text">Whereabouts zeigt, wo deine Familie ist, und findet dieses Telefon, wenn es verloren geht. Nichts wird geteilt, bis du dich entscheidest, es zu teilen.</string>
+    <string name="home_get_started">Ohne Einladung einrichten</string>
+    <string name="home_no_server_text">Dieses Telefon beantwortet SMS von den Nummern, denen du vertraust. Um deine Familie hier zu sehen, tritt dem Server deiner Familie bei.</string>
+    <string name="home_join_server">Einem Familien-Server beitreten</string>
+    <string name="home_needs_current_text">Um deine Familie zu sehen, braucht das Serverkonto dieses Telefons eine einmalige Umstellung auf die neuere Verschlüsselung des Servers.</string>
+    <string name="home_upgrade_account">Konto aktualisieren</string>
+
+    <!-- One person's own screen. -->
+    <string name="person_accuracy">Genau auf %1$d m</string>
+    <string name="person_accuracy_feet">Genau auf %1$d ft</string>
+    <string name="person_accuracy_miles">Genau auf %1$s mi</string>
+    <string name="person_accuracy_km">Genau auf %1$s km</string>
+    <string name="person_share_with">Meinen Ort mit %1$s teilen</string>
+    <string name="person_share_turns_on">Wenn du dies anhake, wird auch das Teilen für alle eingeschaltet, die du gewählt hast.</string>
+    <string name="person_gone">%1$s ist nicht mehr auf diesem Server.</string>
+    <string name="person_name_place">Diesem Ort einen Namen geben</string>
+    <string name="person_change_place">%1$s ändern</string>
+
+    <!-- Named places, kept on this phone. -->
+    <string name="places_title">Orte</string>
+    <string name="places_empty">Noch keine Orte. Benenne die Orte, an denen deine Familie kommt und geht, etwa Zuhause oder Schule, und der Hauptbildschirm sagt, wer dort ist.</string>
+    <string name="places_add">Ort hinzufügen</string>
+    <string name="places_on_this_phone">Orte werden nur auf diesem Telefon gespeichert.</string>
+    <string name="places_is_here">%1$s ist hier</string>
+    <string name="places_are_here">%1$s sind hier</string>
+    <string name="place_add_title">Neuer Ort</string>
+    <string name="place_change_title">Ort ändern</string>
+    <string name="place_name">Name, etwa Zuhause oder Schule</string>
+    <string name="place_where">Wo</string>
+    <string name="place_where_none">Noch nicht gewählt.</string>
+    <string name="place_where_saved">Wie gespeichert.</string>
+    <string name="place_where_me_now">Wo dieses Telefon jetzt ist.</string>
+    <string name="place_where_me_known">Wo dieses Telefon war, %1$s.</string>
+    <string name="place_where_person">Wo %1$s war, %2$s.</string>
+    <string name="place_where_typed">Wie eingegeben.</string>
+    <string name="place_finding">Standort dieses Telefons wird ermittelt… Draußen kann das eine halbe Minute dauern, drinnen länger.</string>
+    <string name="place_use_me">Wo ich jetzt bin</string>
+    <string name="place_use_person">Wo %1$s ist</string>
+    <string name="place_type">Koordinaten eingeben</string>
+    <string name="place_type_label">Breitengrad, Längengrad</string>
+    <string name="place_type_use">Diese verwenden</string>
+    <string name="place_type_bad">Das sind keine Koordinaten. Schreibe sie als 37.3875, -122.0840.</string>
+    <string name="place_size">Größe</string>
+    <string name="place_save">Speichern</string>
+    <string name="place_change_where">Wo ändern</string>
+    <string name="place_where_choose">Wo ist der Ort?</string>
+    <string name="place_smaller">Kleiner</string>
+    <string name="place_larger">Größer</string>
+    <string name="place_needs_name">Gib dem Ort einen Namen.</string>
+    <string name="place_needs_center">Wähle, wo der Ort ist.</string>
+    <string name="place_name_taken">Ein anderer Ort hat diesen Namen bereits.</string>
+    <string name="place_no_permission">Dieses Telefon darf seinen Standort nicht nutzen. Erlaube es in den Einstellungen des Telefons: Apps, Whereabouts, Berechtigungen, Standort.</string>
+    <string name="place_no_fix">Dieses Telefon konnte seinen Standort nicht finden. Versuche es draußen erneut oder verwende den Ort von jemand anderem.</string>
+    <string name="place_delete">Diesen Ort löschen</string>
+    <string name="place_delete_armed">Diesen Ort löschen — noch einmal tippen</string>
+    <string name="place_at">Bei %1$s</string>
+    <string name="place_at_since">Bei %1$s seit %2$s</string>
+    <string name="place_at_since_yesterday">Bei %1$s seit gestern, %2$s</string>
+    <string name="place_within_feet">Innerhalb von %1$d ft</string>
+    <string name="place_within_miles">Innerhalb von %1$s mi</string>
+    <string name="place_within_meters">Innerhalb von %1$d m</string>
+    <string name="place_within_km">Innerhalb von %1$s km</string>
+
+    <!-- Arrive and leave notes, and the low-battery heads-up (slice notes) -->
+    <string name="notes_title">Ankunfts- und Verlassenshinweise</string>
+    <string name="notes_on">Sag mir, wenn jemand kommt oder geht</string>
+    <string name="notes_on_note">Dieses Telefon sieht etwa alle 15 Minuten nach, und zwar an den auf diesem Telefon benannten Orten.</string>
+    <string name="notes_battery_row">Auch bei schwachem Akku</string>
+    <string name="notes_battery_row_note" formatted="false">Unter 15 %, einmal jedes Mal, wenn er so weit fällt.</string>
+    <string name="notes_who">Über wen</string>
+    <string name="notes_places">An welchen Orten</string>
+    <string name="notes_no_places">Noch keine Orte benannt.</string>
+    <string name="notes_name_place">Ort benennen</string>
+    <string name="notes_kompakt">Auf einem Kompakt kommen Hinweise erst, wenn Whereabouts in DuraSpeed eingeschaltet ist.</string>
+    <string name="notes_no_one">Noch niemand teilt seinen Ort mit diesem Telefon.</string>
+    <string name="notes_note_arrived">%1$s ist bei %2$s angekommen</string>
+    <string name="notes_note_left">%1$s hat %2$s verlassen</string>
+    <string name="notes_note_seen_at">Gesehen bei %1$s</string>
+    <string name="notes_note_battery">Der Akku von %1$s steht bei %2$d%%</string>
+    <string name="notes_note_battery_last_at">Zuletzt bei %1$s, %2$s</string>
+    <string name="notes_note_battery_last_seen">Zuletzt gesehen %1$s</string>
+    <string name="notes_channel">Ankunfts- und Verlassenshinweise</string>
+    <string name="notes_channel_description">Wenn jemand aus der Familie an einem benannten Ort ankommt oder ihn verlässt oder der Akku schwach wird.</string>
+
+    <!-- Steady sharing, on Sharing my place (slice notes) -->
+    <string name="steady_heading">Wie oft</string>
+    <string name="steady_every_15">Alle 15 min</string>
+    <string name="steady_every_30">Alle 30 min</string>
+    <string name="steady_every_60">Jede Stunde</string>
+    <string name="steady_note">Häufiger hält deinen Ort frischer und verbraucht mehr Akku.</string>
+    <string name="steady_now_off">Jetzt sendet dieses Telefon seinen Ort nur, wenn es gefragt wird.</string>
+    <string name="steady_now_off_no_ask">Jetzt sendet dieses Telefon seinen Ort nicht an die Familie. Wähle oben, wie oft.</string>
+    <string name="steady_now_other">Jetzt alle %1$d min, wie unter Einstellungen, Server eingestellt.</string>
+    <string name="steady_motion">Auch bald, nachdem dieses Telefon sich zu bewegen beginnt</string>
+    <string name="steady_motion_note">Höchstens einmal alle 15 min.</string>
+
+    <!-- Settings as its own screen, and the old first screen behind it. -->
+    <string name="Settings_This_Phone">Dieses Telefon finden</string>
+    <string name="this_phone_title">Dieses Telefon</string>
+    <string name="family_fingerprint">Schlüssel: %1$s</string>
+    <string name="family_fingerprint_new">Neuer Schlüssel: %1$s</string>
+    <string name="family_fingerprint_first">Schlüssel, den dieses Telefon zuerst gesehen hat: %1$s</string>
+    <string name="family_my_key">Schlüssel dieses Telefons: %1$s. Wer deinen Schlüssel prüft, vergleicht ihn damit.</string>
+    <string name="person_key_changed">Ihr Schlüssel hat sich geändert, deshalb wird ihr Ort nicht angezeigt.</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreib an %1$s</string>
+    <string name="about_no_mail_app">Es ist keine E-Mail-App installiert. Die Adresse lautet %1$s.</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood gemacht, einem unabhängigen Entwickler: eine Person, kein Unternehmen. Damit ist wander wildwood verantwortlich für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon. Nach außen geht nur das oben Beschriebene: der zuerst verschlüsselte Standort an deinen eigenen Server; wenn du „Meinen Ort teilen“ einschaltest, eine versiegelte Kopie des letzten Standortdatensatzes (der Ort mit Genauigkeit, Höhe, Geschwindigkeit und Richtung, der Akkustand und die Zeit) für jede Person auf deinem Server, die du anhakst, die nur sie öffnen können (der Server erfährt, mit wem du teilst und wann jeder Ort aufgezeichnet wurde, nicht wo); wenn jemand „Wo bist du gerade?“ fragt oder du sie fragst, speichert der Server für zehn Minuten, wer wen gefragt hat und wann, nie den Ort; eine Einladung, die du selbst sendest und die die Adresse deines Servers und dessen Registrierungstoken enthält; SMS-Antworten an die Nummern, die du erlaubst, mit dem Standort oder der Antwort auf ihren Befehl; wenn du es Benachrichtigungen lesen lässt, Antworten über die Benachrichtigung einer anderen App an den, der einen Befehl mit deinem Passwort gesendet hat; eine Verbindung zu Mozillas Push-Dienst, damit dein Server das Telefon wecken kann, ohne Befehl darin; und, wenn du Mobilfunk- und Wi-Fi-Ortung einschaltest oder in einem Befehl danach fragst, eine Anfrage an BeaconDB oder OpenCelliD mit den Mobilfunkmasten und Wi-Fi-Netzen, die das Telefon sieht. Der Entwickler erhält nichts.</string>
+    <string name="privacy_contact_title">Wie du uns erreichst</string>
+    <string name="privacy_contact">Schreib an email@wanderthe.dev, zu deinen Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung oder einen Widerspruch gegen ihre Verarbeitung, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App das Gespeicherte auf deinem Telefon und einem eigenen Server hält, kannst du das meiste selbst tun: dein Konto und die darin gespeicherten Standorte unter Servereinstellungen löschen, die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren. Was Mozillas Push-Dienst, BeaconDB und OpenCelliD erhalten, decken deren eigene Datenschutzrichtlinien ab. Dein eigener Server ist deiner: Was er aufbewahrt, liegt bei dir.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App gibt dem Entwickler keine personenbezogenen Daten, also braucht der Entwickler dafür keine Rechtsgrundlage nach der DSGVO. Was die App auf diesem Telefon tut, tut sie für dich und deine eigene Nutzung. Wenn sie einen Dienst oder Server kontaktiert, tut sie das, um eine von dir genutzte Funktion bereitzustellen (Artikel 6 Absatz 1 Buchstabe b DSGVO).</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in den Android-Einstellungen löschst oder die App deinstallierst. Alles, was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird. Wie lange ein Dienst oder Server eine Anfrage aufbewahrt, bestimmt der, der ihn betreibt.</string>
+    <string name="privacy_home">Wenn Home, der Launcher des Autors, auf dem Telefon ist, folgt die App dessen Dunkelmodus-Schalter. Sie fragt Home nur, ob der dunkle Modus an ist, und die Antwort bleibt auf dem Telefon.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="settings_dark">Dunkler Modus</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+    <!-- Command words as typed, the same in every language. -->
+
+    <!-- Join and invite (slice join, 2026-12-05) -->
+    <string name="home_join_invite">Mit Einladung beitreten</string>
+    <string name="home_join_invite_note">Jemand aus deiner Familie kann dir eine Einladung aus seinem Whereabouts schicken. Ohne eine kannst du dieses Telefon auch allein einrichten.</string>
+    <string name="home_my_place_everyone">Dein Ort: geteilt mit allen hier</string>
+    <string name="home_my_place_connection_off">Dein Ort: nicht gesendet. Die Verbindung ist ausgeschaltet, deshalb sieht die Familie dein Teilen als pausiert und kann nicht fragen, wo du bist. Tippe, um sie einzuschalten.</string>
+    <string name="family_share_connection_off_text">An, aber die Verbindung ist ausgeschaltet: Nichts wird gesendet, und die Familie sieht dein Teilen als pausiert, bis sie wieder an ist. Tippe, um sie einzuschalten.</string>
+    <string name="home_my_place_not_sent">Dein Ort: noch nicht gesendet. Er geht an die Familie, sobald dieses Telefon findet, wo es ist.</string>
+    <string name="home_my_place_nothing_set">Dein Ort: nicht gesendet. Dieses Telefon ist so eingestellt, dass es ihn nicht von selbst sendet. Tippe, um zu wählen, wie oft.</string>
+    <string name="family_share_everyone">Alle hier jetzt</string>
+    <string name="invite_title">Jemanden einladen</string>
+    <string name="invite_text">Schicke jemandem, den du hier haben möchtest, eine Einladung. Auf einem Android-Telefon mit Whereabouts öffnet der Link die App mit diesem Server schon eingetragen, und sie wählen nur noch einen Namen.</string>
+    <string name="invite_token_field">Registrierungstoken</string>
+    <string name="invite_token_note">Das Registrierungstoken des Servers, von dem, der den Server eingerichtet hat. Es kann von hier aus nicht geprüft werden, deshalb bleibt es sichtbar: Wenn eine Einladung abgelehnt zurückkommt, korrigiere es hier und schicke eine neue.</string>
+    <string name="invite_share_note">Dein Ort wird nicht von selbst mit ihnen geteilt. Wenn sie beitreten, fragt dein Hauptbildschirm, ob mit ihnen geteilt werden soll. Wer die Nachricht hat, kann hier ein Konto anlegen, deshalb schicke sie nur an die Person, die du meinst.</string>
+    <string name="invite_iphone_title">Für ein iPhone</string>
+    <string name="invite_iphone_text">Ein iPhone sendet seinen Ort mit der App Overland über die Overland-Brücke dieses Servers. Wer den Server betreut, legt das Konto der Person auf der Brücke an; das ergibt einen Link, der Overland mit einem Tipp einrichtet; schicke ihnen diesen Link ebenfalls.</string>
+    <string name="invite_share">Einladung teilen</string>
+    <string name="invite_no_server">Um jemanden einzuladen, muss dieses Telefon zuerst in einer Familie sein.</string>
+    <string name="invite_message">%1$s lädt dich ein, mit Whereabouts gegenseitig eure Orte zu sehen.\n\nAuf einem Android-Telefon: Installiere Whereabouts und öffne dann diesen Link. Wenn er sich stattdessen im Browser öffnet, kopiere diese ganze Nachricht, öffne Whereabouts und wähle „Mit Einladung beitreten“.\n%2$s\n\nAuf einem iPhone: Installiere Overland aus dem App Store und bitte dann %1$s um den Einrichtungs-Link.</string>
+
+    <string name="join_title">Einer Familie beitreten</string>
+    <string name="join_title_plain">Dieser Familie beitreten</string>
+    <string name="join_from_title">Der Familie von %1$s beitreten</string>
+    <string name="join_already_title">Dieses Telefon ist bereits in einer Familie</string>
+    <string name="join_already_text">Es ist als %1$s auf %2$s dabei. Um einer anderen Familie beizutreten, melde dich zuerst unter Einstellungen, Server ab.</string>
+    <string name="join_to_family">Zur Familie</string>
+    <string name="join_paste_title">Einladung einfügen</string>
+    <string name="join_paste_text">Kopiere die Einladungsnachricht, die du bekommen hast, die ganze Nachricht oder nur ihren Link, und füge sie hier ein.</string>
+    <string name="join_paste_field">Einladung</string>
+    <string name="join_paste_button">Kopiertes einfügen</string>
+    <string name="join_paste_wrong">Darin ist kein Einladungslink. Kopiere die ganze Nachricht und versuche es erneut.</string>
+    <string name="join_name_text">Der Server der Familie ist %1$s. Gib deinen Namen ein, wie ihn die anderen sehen sollen, etwa Ada Whitlock, und ein eigenes Passwort.</string>
+    <string name="join_name_field">Dein Name</string>
+    <string name="join_name_wrong">Verwende Buchstaben oder Zahlen, höchstens %1$d davon.</string>
+    <string name="join_button">Beitreten</string>
+    <string name="join_joining">Trete bei…</string>
+    <string name="join_privacy_text">Mit dem Beitritt stimmst du der Datenschutzerklärung dieses Servers zu.</string>
+    <string name="join_privacy_button">Datenschutzerklärung lesen</string>
+    <string name="join_error_token">Der Server hat das Registrierungstoken der Einladung nicht angenommen. Es wurde vielleicht falsch eingegeben, oder der Server hat ein neues. Bitte um eine neue Einladung.</string>
+    <string name="join_error_name">Der Server wollte den Namen %1$s nicht annehmen. Vielleicht hat ihn jemand schon: Versuche einen Anfangsbuchstaben anzuhängen, etwa Ada-W.</string>
+    <string name="join_error_reach">%1$s war nicht erreichbar. Prüfe, ob dieses Telefon online ist, und versuche es dann erneut.</string>
+    <string name="join_error_unsure">Der Server hat keine klare Antwort gegeben, deshalb beginnt der Beitritt von vorn. Versuche es in einer Minute erneut. Wenn es dann sagt, dein Name sei vergeben, hänge einen Anfangsbuchstaben an, etwa Ada-W.</string>
+    <string name="join_error_other">Der Server sagte Nein (%1$d). Versuche es später erneut oder bitte um eine neue Einladung.</string>
+    <string name="join_password_title">Du bist dabei</string>
+    <string name="join_not_now">Nicht jetzt</string>
+    <string name="join_open_settings">Einstellungen öffnen</string>
+    <string name="join_location_title">Wo dieses Telefon ist</string>
+    <string name="join_location_text">Um deinen Ort mit der Familie zu teilen, muss Whereabouts sehen, wo dieses Telefon ist, auch wenn die App geschlossen ist. Wähle „Immer zulassen“ und lass „Standort genau bestimmen“ an.</string>
+    <string name="join_location_none">Noch nicht erlaubt</string>
+    <string name="join_location_rough">Erlaubt, aber nur grob. Öffne die Einstellungen und schalte unter Standort „Standort genau bestimmen“ ein.</string>
+    <string name="join_location_open_only">Nur erlaubt, solange die App offen ist</string>
+    <string name="join_location_all">Immer erlaubt</string>
+    <string name="join_location_action_all">Immer zulassen</string>
+    <string name="join_notes_title">Benachrichtigungen</string>
+    <string name="join_notes_text">Für Ankunfts- und Verlassenshinweise und wenn der Akku von jemandem schwach wird. Was genau, wählst du später.</string>
+    <string name="join_notes_off">Ausgeschaltet</string>
+    <string name="join_battery_title">Akku</string>
+    <string name="join_battery_text">Android pausiert Apps, die es für untätig hält. Lass Whereabouts im Hintergrund laufen, sonst erreicht dein Ort die Familie nicht mehr.</string>
+    <string name="join_battery_optimized">Android pausiert es vielleicht</string>
+    <string name="join_battery_restricted">Im Hintergrund eingeschränkt</string>
+    <string name="join_name_seen_as">Dein Konto auf dem Server: %1$s</string>
+    <string name="join_password_field">Dein Passwort</string>
+    <string name="join_password_show">Passwort anzeigen</string>
+    <string name="join_password_note">Mindestens %1$d Zeichen. Du brauchst es, um die Familie am Computer auf der Webseite zu sehen oder dich auf einem anderen Telefon anzumelden. Dieses Telefon behält es nicht, deshalb schreib es auf, falls du es brauchen könntest.</string>
+    <string name="join_password_empty">Gib ein eigenes Passwort mit mindestens %1$d Zeichen ein.</string>
+    <string name="join_password_short">Das Passwort braucht mindestens %1$d Zeichen.</string>
+    <string name="join_password_is_name">Verwende ein Passwort, das nicht dein Name ist.</string>
+    <string name="join_in_text">Dein Konto %1$s wird auf %2$s angelegt.</string>
+    <string name="join_in_next">Als Nächstes kommen ein paar Dinge, die dieses Telefon braucht, um seinen Ort zu teilen, eine Seite pro Stück, und dann, mit wem geteilt werden soll.</string>
+    <string name="join_ring_title">Klingeln bei Verlust</string>
+    <string name="join_ring_text">Damit dieses Telefon von der Webseite des Servers laut klingeln kann, wenn es verloren geht, auch wenn es lautlos ist. Android fragt nach zwei Dingen, eine Seite pro Stück: Anzeige über anderen Apps und Zugriff auf Nicht stören. Für das Teilen deines Orts braucht es sie nicht.</string>
+    <string name="join_ring_none">Noch nicht erlaubt</string>
+    <string name="join_ring_half">Eines von beiden erlaubt</string>
+    <string name="join_ring_all">Erlaubt</string>
+    <string name="join_unused_title">Wenn die App nicht geöffnet wird</string>
+    <string name="join_unused_text">Android nimmt Apps, die niemand monatelang öffnet, Berechtigungen weg. Whereabouts arbeitet, ohne geöffnet zu werden, deshalb schalte „Berechtigungen entfernen und Speicherplatz freigeben“ unter Nicht genutzte Apps auf seiner Einstellungsseite aus.</string>
+    <string name="join_unused_on">Android nimmt die Berechtigungen vielleicht weg</string>
+    <string name="join_unused_off">Behalten</string>
+    <string name="join_duraspeed_title">DuraSpeed</string>
+    <string name="join_duraspeed_text">Auf einem Kompakt stoppt DuraSpeed Apps im Hintergrund. Öffne es und schalte Whereabouts in seiner Liste ein.</string>
+    <string name="join_duraspeed_note">Andere Apps können diesen Schalter nicht sehen, deshalb wird diese Seite einmal und nicht wieder gezeigt.</string>
+    <string name="join_share_title">Dein Ort</string>
+    <string name="join_share_everyone">Meinen Ort mit allen hier teilen</string>
+    <string name="join_share_on_text">Alle hier sehen jetzt, wo dieses Telefon zuletzt war, etwa alle 30 Minuten. Nur der letzte Ort wird gespeichert, nie ein Verlauf. Wer später beitritt, sieht ihn auch, und du siehst seinen. Du kannst das unter „Meinen Ort teilen“ ändern.</string>
+    <string name="join_share_no_location_text">Teilen ist an, aber dieses Telefon darf seinen Standort vielleicht noch nicht nutzen, deshalb wird nichts gesendet. Sobald es darf, sehen alle hier, wo dieses Telefon zuletzt war, etwa alle 30 Minuten. Nur der letzte Ort wird gespeichert, nie ein Verlauf. Wer später beitritt, sieht ihn auch, und du siehst seinen. Du kannst das unter „Meinen Ort teilen“ ändern.</string>
+    <string name="join_share_allow_location">Standort erlauben</string>
+    <string name="join_share_off_text">Niemand sieht deinen Ort. Du kannst Personen unter „Meinen Ort teilen“ wählen.</string>
+    <string name="join_share_failed">Teilen konnte gerade nicht eingeschaltet werden. Du kannst es unter „Meinen Ort teilen“ einschalten.</string>
+    <string name="join_finish_anyway">Ohne fortfahren</string>
+</resources>
