@@ -37,9 +37,8 @@ import kotlin.Unit;
 /**
  * Finding this phone: the commands it answers, the channels they come by, and its Settings tab.
  * It was the first screen until Family took that place (2026-12-05); it is now opened from
- * Settings, and from the notifications about commands. The Settings tab was taken out in hunt
- * round 5 and put back at David's word (12-05); inside this screen it leaves out the row that
- * opens this screen. The checks made when the app opens (crash
+ * Settings, and from the notifications about commands. Inside this screen the Settings tab
+ * leaves out the row that opens this screen. The checks made when the app opens (crash
  * report, setup guide, server version, waiting commands, push) moved to MainActivity with it.
  */
 public class ThisPhoneActivity extends FmdActivity {
